@@ -1,0 +1,182 @@
+[
+    {
+        "merged": "com.carely.hospital.app-debug-4:/layout_activity_login.xml.flat",
+        "source": "com.carely.hospital.app-main-6:/layout/activity_login.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_calendar.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_calendar.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_teal_card.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_teal_card.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_edit.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_edit.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_appointment_robert.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_appointment_robert.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_content_admin.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\content_admin.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_google.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_google.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_input_field.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_input_field.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_medical_cross.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_medical_cross.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_review_profile.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_review_profile.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_add_calendar.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_add_calendar.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_people.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_people.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_icon_button.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_icon_button.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_appointment_anna.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_appointment_anna.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_content_patient.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\content_patient.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_medical_logo.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_medical_logo.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_chevron_right.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_chevron_right.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_role_default.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_role_default.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_appointment_michael.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_appointment_michael.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_button.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_button.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_status.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_status.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_notification.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_notification.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_profile.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_profile.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_content_doctor.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\content_doctor.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_card_selectable.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_card_selectable.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_card.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_card.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_button_outline.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_button_outline.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_doctor_emma.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_doctor_emma.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_avatar.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_avatar.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_heart.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_heart.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_doctor_maya.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_doctor_maya.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_mint_card.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_mint_card.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_doctor.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_doctor.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_role_selected.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_role_selected.xml"
+    },
+    {
+        "merged": "com.carely.hospital.app-debug-4:/layout_activity_doctor.xml.flat",
+        "source": "com.carely.hospital.app-main-6:/layout/activity_doctor.xml"
+    },
+    {
+        "merged": "com.carely.hospital.app-debug-4:/layout_activity_patient.xml.flat",
+        "source": "com.carely.hospital.app-main-6:/layout/activity_patient.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_button_secondary.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_button_secondary.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_bg_divider.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\bg_divider.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_home.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_home.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_appointment_julia.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_appointment_julia.xml"
+    },
+    {
+        "merged": "com.carely.hospital.app-debug-4:/layout_activity_admin.xml.flat",
+        "source": "com.carely.hospital.app-main-6:/layout/activity_admin.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_activity_login.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\activity_login.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_row_doctor_alex.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\row_doctor_alex.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\drawable_ic_vneid.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\drawable\\ic_vneid.xml"
+    },
+    {
+        "merged": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-debug-4:\\layout_activity_main.xml.flat",
+        "source": "C:\\Users\\minhd\\.gradle\\daemon\\9.3.0\\com.carely.hospital.app-main-6:\\layout\\activity_main.xml"
+    }
+]

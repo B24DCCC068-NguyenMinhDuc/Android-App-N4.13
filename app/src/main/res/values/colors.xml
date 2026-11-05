@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="screen">#F7FAF9</color>
+    <color name="text_primary">#173B3A</color>
+    <color name="text_muted">#788D8A</color>
+    <color name="teal">#147D72</color>
+    <color name="teal_dark">#0D655D</color>
+    <color name="mint">#E3F4EF</color>
+    <color name="mint_deep">#B8E2D8</color>
+    <color name="line">#E4EEEB</color>
+    <color name="coral">#F58C74</color>
+    <color name="coral_soft">#FFF0EC</color>
+    <color name="blue">#7894C1</color>
+    <color name="blue_soft">#EDF2FB</color>
+    <color name="amber">#8B6B38</color>
+    <color name="amber_soft">#FBF0D7</color>
+    <color name="vneid_red">#C62828</color>
+    <color name="red_cross">#E53935</color>
+</resources>
