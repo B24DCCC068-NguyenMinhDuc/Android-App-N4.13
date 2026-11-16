@@ -7,14 +7,6 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/**
- * Singleton Retrofit client configured for Supabase.
- *
- * ┌─────────────────────────────────────────────────────────────┐
- * │  TODO: Replace these two values with your Supabase project  │
- * │        Settings → API → Project URL / anon public key       │
- * └─────────────────────────────────────────────────────────────┘
- */
 public final class SupabaseClient {
 
     // ▼▼▼ PASTE YOUR VALUES HERE ▼▼▼
