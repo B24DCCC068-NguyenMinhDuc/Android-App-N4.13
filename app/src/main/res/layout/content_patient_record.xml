@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen"
+    android:fillViewport="true"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBackPatientRecord"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Quay lại"
+                android:src="@drawable/ic_arrow_back" />
+
+            <TextView
+                style="@style/CarelyPageTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:text="Hồ sơ bệnh án"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/CarelyCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvRecordAvatar"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
+                    android:text="RO"
+                    android:textColor="@color/teal_dark"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvRecordNameCode"
+                        style="@style/CarelyCardTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Robert Olson · BN-202604" />
+
+                    <TextView
+                        android:id="@+id/tvRecordDemographics"
+                        style="@style/CarelyBodyMuted"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="45 tuổi · Nam · Nhóm máu O+" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="12dp"
+                android:background="@color/line" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <TextView style="@style/CarelyBodyMuted" android:layout_width="100dp" android:layout_height="wrap_content" android:text="SĐT" />
+                <TextView android:id="@+id/tvRecordPhone" style="@style/CarelyBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0912 345 678" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <TextView style="@style/CarelyBodyMuted" android:layout_width="100dp" android:layout_height="wrap_content" android:text="Địa chỉ" />
+                <TextView android:id="@+id/tvRecordAddress" style="@style/CarelyBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chưa cập nhật" android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <TextView style="@style/CarelyBodyMuted" android:layout_width="100dp" android:layout_height="wrap_content" android:text="Số BHYT" />
+                <TextView android:id="@+id/tvRecordInsurance" style="@style/CarelyBody" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chưa cập nhật" android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            style="@style/CarelyCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/CarelySectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tiền sử bệnh &amp; Dị ứng" />
+
+            <TextView
+                style="@style/CarelyBodyMuted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Tiền sử bệnh" />
+
+            <TextView
+                android:id="@+id/tvRecordHistory"
+                style="@style/CarelyBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Tăng huyết áp độ 1, Rối loạn lipid máu."
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CarelyBodyMuted"
+                    android:layout_width="100dp"
+                    android:layout_height="wrap_content"
+                    android:text="Dị ứng thuốc" />
+
+                <TextView
+                    android:id="@+id/tvRecordAllergy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_allergy_badge"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="! Penicillin"
+                    android:textColor="@color/vneid_red"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/CarelySectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lịch sử khám" />
+
+            <TextView
+                android:id="@+id/tvVisitCount"
+                style="@style/CarelyBodyMuted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="2 lần khám" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/containerMedicalHistory"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/CarelySectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Đơn thuốc đã kê &amp; Lời dặn" />
+
+        <LinearLayout
+            style="@style/CarelyCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="16dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvRecordPrescriptionDetails"
+                style="@style/CarelyBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="• Amlodipin 5 mg (30 viên) - 1 viên/ngày sau ăn sáng\n• Vitamin B1 50 mg (20 viên) - 1 viên x 2 lần/ngày" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="10dp"
+                android:background="@color/line" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lời dặn bác sĩ:"
+                android:textColor="@color/teal_dark"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvRecordDoctorAdvice"
+                style="@style/CarelyBodyMuted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Ăn nhạt, đo huyết áp mỗi ngày. Tái khám ngày 01/07." />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
