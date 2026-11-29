@@ -7,6 +7,7 @@
 
     <!-- Top Header Bar -->
     <LinearLayout
+        android:id="@+id/topHeaderBar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:gravity="center_vertical"
@@ -58,17 +59,51 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Content Area -->
+    <!-- Content Area Container -->
     <FrameLayout
+        android:id="@+id/containerPatientContent"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <include layout="@layout/content_patient" />
+        <include
+            android:id="@+id/layoutHome"
+            layout="@layout/content_patient"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <include
+            android:id="@+id/layoutBooking"
+            layout="@layout/view_patient_booking"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/layoutSchedule"
+            layout="@layout/view_patient_schedule"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/layoutRecords"
+            layout="@layout/view_patient_records"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/layoutProfile"
+            layout="@layout/view_patient_profile"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
     </FrameLayout>
 
-    <!-- Bottom Navigation Bar -->
+    <!-- Bottom Navigation Bar (4 Tabs) -->
     <LinearLayout
+        android:id="@+id/bottomNavBar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:background="@color/white"
@@ -77,6 +112,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- Tab 1: Trang chủ -->
         <LinearLayout
             android:id="@+id/navHome"
             android:layout_width="0dp"
@@ -92,7 +128,7 @@
                 android:id="@+id/navHomeIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="Home tab"
+                android:contentDescription="Trang chủ"
                 android:src="@drawable/ic_home" />
 
             <TextView
@@ -100,12 +136,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Home"
+                android:text="Trang chủ"
                 android:textColor="@color/teal"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Tab 2: Lịch khám -->
         <LinearLayout
             android:id="@+id/navSchedule"
             android:layout_width="0dp"
@@ -121,7 +158,7 @@
                 android:id="@+id/navScheduleIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="Schedule tab"
+                android:contentDescription="Lịch khám"
                 android:src="@drawable/ic_calendar" />
 
             <TextView
@@ -129,11 +166,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Schedule"
+                android:text="Lịch khám"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <!-- Tab 3: Bệnh án -->
         <LinearLayout
             android:id="@+id/navPeople"
             android:layout_width="0dp"
@@ -149,19 +187,20 @@
                 android:id="@+id/navPeopleIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="People tab"
-                android:src="@drawable/ic_people" />
+                android:contentDescription="Bệnh án"
+                android:src="@drawable/ic_medical_record" />
 
             <TextView
                 android:id="@+id/navPeopleLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="People"
+                android:text="Bệnh án"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <!-- Tab 4: Cá nhân -->
         <LinearLayout
             android:id="@+id/navProfile"
             android:layout_width="0dp"
@@ -177,7 +216,7 @@
                 android:id="@+id/navProfileIcon"
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="Profile tab"
+                android:contentDescription="Cá nhân"
                 android:src="@drawable/ic_profile" />
 
             <TextView
@@ -185,7 +224,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Profile"
+                android:text="Cá nhân"
                 android:textColor="@color/text_muted"
                 android:textSize="11sp" />
         </LinearLayout>

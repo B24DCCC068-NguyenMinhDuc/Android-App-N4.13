@@ -13,85 +13,121 @@
         android:padding="20dp"
         android:paddingBottom="32dp">
 
+        <!-- Date Eyebrow -->
         <TextView
-            style="@style/Text.Eyebrow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="MONDAY, JUNE 24" />
+            android:letterSpacing="0.08"
+            android:text="THỨ HAI, 24 THÁNG 6"
+            android:textAllCaps="true"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
+        <!-- Greeting -->
         <TextView
-            style="@style/Text.PageTitle"
+            android:id="@+id/tvGreetingName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Good morning, Sarah" />
+            android:text="Chào buổi sáng, Sarah"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
+        <!-- Subtitle -->
         <TextView
-            style="@style/Text.BodyMuted"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="How are you feeling today?" />
+            android:text="Chăm sóc sức khỏe, an tâm mỗi ngày."
+            android:textColor="@color/text_muted"
+            android:textSize="14sp" />
 
         <!-- Health Overview Card -->
-        <LinearLayout
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:background="@drawable/bg_teal_card"
-            android:minHeight="140dp"
-            android:orientation="vertical"
             android:padding="20dp">
 
-            <ImageView
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/bg_avatar"
-                android:contentDescription="Health status"
-                android:padding="8dp"
-                android:src="@drawable/ic_heart" />
-
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Health overview"
-                android:textColor="@color/mint_deep"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_toStartOf="@id/ivHeartCircle"
+                android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="All looking good"
-                android:textColor="@color/white"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tổng quan sức khỏe"
+                    android:textColor="@color/mint_deep"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Last updated today at 8:20 AM"
-                android:textColor="@color/mint_deep"
-                android:textSize="12sp" />
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Mọi chỉ số\nđều tốt"
+                    android:textColor="@color/white"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
-        <!-- Next Appointment Section -->
-        <TextView
-            style="@style/Text.SectionTitle"
-            android:layout_width="wrap_content"
+            <FrameLayout
+                android:id="@+id/ivHeartCircle"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_avatar">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Heart Icon"
+                    android:src="@drawable/ic_heart"
+                    android:tint="@color/white" />
+            </FrameLayout>
+        </RelativeLayout>
+
+        <!-- Next Appointment Header -->
+        <RelativeLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Next appointment" />
+            android:layout_marginTop="24dp">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lịch khám tiếp theo"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:text="01 lịch hẹn"
+                android:textColor="@color/text_muted"
+                android:textSize="13sp" />
+        </RelativeLayout>
+
+        <!-- Next Appointment Card -->
         <LinearLayout
             style="@style/Card.Selectable"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -99,9 +135,10 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <!-- Date Badge -->
                 <LinearLayout
-                    android:layout_width="56dp"
-                    android:layout_height="62dp"
+                    android:layout_width="54dp"
+                    android:layout_height="60dp"
                     android:background="@drawable/bg_mint_card"
                     android:gravity="center"
                     android:orientation="vertical">
@@ -117,12 +154,13 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="JUN"
+                        android:text="TH6"
                         android:textColor="@color/teal_dark"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
+                <!-- Info -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -133,17 +171,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status"
-                        android:text="Confirmed"
-                        android:textColor="@color/teal"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Dr. Maya Chen"
+                        android:text="BS. Maya Chen"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
@@ -152,16 +180,18 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="Cardiology · 10:30 AM"
+                        android:text="Tim mạch · 10:30"
+                        android:textColor="@color/text_muted"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Phòng 302"
                         android:textColor="@color/text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="View appointment"
-                    android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
 
             <View
@@ -170,28 +200,31 @@
                 android:layout_marginTop="14dp"
                 android:background="@color/line" />
 
-            <LinearLayout
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Friday, June 28"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp" />
+                android:layout_marginTop="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Room 302"
-                    android:textColor="@color/text_muted"
+                    android:background="@drawable/bg_status"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="✓ Đã xác nhận"
+                    android:textColor="@color/teal"
                     android:textSize="12sp"
                     android:textStyle="bold" />
-            </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="Thứ sáu, 28 tháng 6"
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
+            </RelativeLayout>
         </LinearLayout>
 
         <!-- Book Appointment Action Button -->
@@ -204,19 +237,36 @@
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="+ Book an appointment"
+            android:text="+ Đặt lịch khám"
             android:textColor="@color/white"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
-        <!-- Care Team Section -->
-        <TextView
-            style="@style/Text.SectionTitle"
-            android:layout_width="wrap_content"
+        <!-- Care Team Section Header -->
+        <RelativeLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Your care team" />
+            android:layout_marginTop="24dp">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Đội ngũ bác sĩ"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:text="Đồng hành cùng bạn"
+                android:textColor="@color/text_muted"
+                android:textSize="13sp" />
+        </RelativeLayout>
+
+        <!-- Doctor Cards Scroll -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -229,123 +279,105 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <!-- Doctor Card 1 -->
+                <!-- Doctor 1 -->
                 <LinearLayout
                     style="@style/Card.Selectable"
                     android:layout_width="140dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
+                    android:gravity="start"
                     android:orientation="vertical"
                     android:padding="16dp">
 
+                    <View
+                        android:layout_width="24dp"
+                        android:layout_height="3dp"
+                        android:background="@color/teal" />
+
                     <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:text="MC"
-                        android:textColor="@color/teal_dark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="BS. Maya\nChen"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Tim mạch"
+                        android:textColor="@color/teal"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center"
-                        android:text="Dr. Maya Chen"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:text="Cardiologist"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- Doctor Card 2 -->
+                <!-- Doctor 2 -->
                 <LinearLayout
                     style="@style/Card.Selectable"
                     android:layout_width="140dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:gravity="center"
+                    android:gravity="start"
                     android:orientation="vertical"
                     android:padding="16dp">
 
+                    <View
+                        android:layout_width="24dp"
+                        android:layout_height="3dp"
+                        android:background="@color/teal" />
+
                     <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:text="AR"
-                        android:textColor="@color/teal_dark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="BS. Alex\nRivera"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Nội tổng quát"
+                        android:textColor="@color/teal"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center"
-                        android:text="Dr. Alex Rivera"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:text="General care"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- Doctor Card 3 -->
+                <!-- Doctor 3 -->
                 <LinearLayout
                     style="@style/Card.Selectable"
                     android:layout_width="140dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:gravity="center"
+                    android:gravity="start"
                     android:orientation="vertical"
                     android:padding="16dp">
 
+                    <View
+                        android:layout_width="24dp"
+                        android:layout_height="3dp"
+                        android:background="@color/teal" />
+
                     <TextView
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:text="EW"
-                        android:textColor="@color/teal_dark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="BS. Emma\nWilson"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Nhi khoa"
+                        android:textColor="@color/teal"
                         android:textSize="12sp"
                         android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center"
-                        android:text="Dr. Emma Wilson"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:text="Nutritionist"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </HorizontalScrollView>
