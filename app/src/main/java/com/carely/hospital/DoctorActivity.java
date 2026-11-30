@@ -5,30 +5,25 @@ import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.BaseAdapter;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.carely.hospital.data.SessionManager;
-import com.carely.hospital.data.api.SupabaseClient;
 import com.carely.hospital.data.model.Appointment;
-import com.carely.hospital.data.model.Patient;
 import com.carely.hospital.data.repository.AppointmentRepository;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
+import java.util.TimeZone;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -37,22 +32,17 @@ import retrofit2.Response;
 @SuppressLint("SetTextI18n")
 public class DoctorActivity extends Activity {
 
+    private static final long ONE_HOUR_MILLIS = 60L * 60L * 1000L;
+
     private ImageView navHomeIcon, navScheduleIcon, navExamIcon, navPeopleIcon, navProfileIcon;
     private TextView navHomeLabel, navScheduleLabel, navExamLabel, navPeopleLabel, navProfileLabel;
     private View tabHomeContent, tabScheduleContent, tabWaitingContent, tabPatientsContent, tabProfileContent;
 
-    private final List<String[]> allPatients = new ArrayList<>();
-    private final List<String[]> filteredPatients = new ArrayList<>();
-    private BaseAdapter patientsAdapter;
-    private TextView tvTotalMyPatients, chipFilterAll, chipFilterTreating, chipFilterFollowUp;
-    private String currentFilterStatus = "all";
-    private String currentSearchKeyword = "";
-
-    private final List<Appointment> waitingAppointments = new ArrayList<>();
-    private BaseAdapter waitingAdapter;
-
     private SessionManager sessionManager;
     private AppointmentRepository appointmentRepository;
+    private DoctorProfileController profileController;
+    private DoctorScheduleController scheduleController;
+    private DoctorPatientsController patientsController;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,51 +53,32 @@ public class DoctorActivity extends Activity {
         sessionManager.restoreSession();
         appointmentRepository = new AppointmentRepository();
 
+        DoctorApiHelper apiHelper = new DoctorApiHelper(sessionManager);
+        profileController = new DoctorProfileController(this, sessionManager, apiHelper);
+        scheduleController = new DoctorScheduleController(this, sessionManager, apiHelper, profileController.getRoom());
+        patientsController = new DoctorPatientsController(this, apiHelper, this::openExamScreen);
+
         tabHomeContent = findViewById(R.id.tabHomeContent);
         tabScheduleContent = findViewById(R.id.tabScheduleContent);
         tabWaitingContent = findViewById(R.id.tabWaitingContent);
         tabPatientsContent = findViewById(R.id.tabPatientsContent);
         tabProfileContent = findViewById(R.id.tabProfileContent);
 
-        TextView headerInitials = findViewById(R.id.headerInitials);
-        if (headerInitials != null) {
-            String initials = sessionManager.getInitials();
-            if (initials != null && !initials.isEmpty()) {
-                headerInitials.setText(initials);
-            }
-            headerInitials.setOnClickListener(view -> selectBottomTab("profile"));
-        }
-
-        TextView tvDoctorGreeting = findViewById(R.id.tvDoctorGreeting);
-        if (tvDoctorGreeting != null) {
-            String fullName = sessionManager.getFullName();
-            if (fullName != null && !fullName.isEmpty()) {
-                tvDoctorGreeting.setText("Xin chào, " + fullName);
-            }
-        }
+        updateRealDashboardDate();
 
         View registerScheduleButton = findViewById(R.id.registerScheduleButton);
         if (registerScheduleButton != null) {
             registerScheduleButton.setOnClickListener(view -> selectBottomTab("schedule"));
         }
 
-        View reviewProfileButton = findViewById(R.id.reviewProfileButton);
-        if (reviewProfileButton != null) {
-            reviewProfileButton.setOnClickListener(view -> selectBottomTab("profile"));
-        }
-
-        View editProfileButton = findViewById(R.id.editProfileButton);
-        if (editProfileButton != null) {
-            editProfileButton.setOnClickListener(view -> selectBottomTab("profile"));
-        }
-
         View btnStartNextExam = findViewById(R.id.btnStartNextExam);
         if (btnStartNextExam != null) {
             btnStartNextExam.setOnClickListener(view -> {
-                if (!waitingAppointments.isEmpty()) {
-                    openExamScreen(waitingAppointments.get(0));
+                List<Appointment> waiting = patientsController.getWaitingAppointments();
+                if (!waiting.isEmpty()) {
+                    openExamScreen(waiting.get(0));
                 } else {
-                    startActivity(new Intent(DoctorActivity.this, MedicalExamActivity.class));
+                    Toast.makeText(this, "Hiện không có lịch hẹn chờ khám", Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -120,153 +91,63 @@ public class DoctorActivity extends Activity {
         }
 
         setupBottomNavigation();
-        setupPatientsList();
-        setupWaitingList();
+        profileController.init(() -> selectBottomTab("profile"));
+        patientsController.init();
+        scheduleController.init();
+        updateDashboardOverview();
         loadDataFromSupabase();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        updateRealDashboardDate();
+        profileController.bindIdentityUI();
+        profileController.syncFromSupabase();
         loadDataFromSupabase();
+    }
+
+    private void updateRealDashboardDate() {
+        TextView tvDate = findViewById(R.id.tvDoctorDashboardDate);
+        if (tvDate == null) return;
+
+        Calendar now = Calendar.getInstance();
+        String dayName = DoctorScheduleController.getVietnameseDayOfWeek(now.get(Calendar.DAY_OF_WEEK)).toUpperCase(Locale.ROOT);
+        int dayOfMonth = now.get(Calendar.DAY_OF_MONTH);
+        int month = now.get(Calendar.MONTH) + 1;
+        tvDate.setText(dayName + ", " + dayOfMonth + " THÁNG " + month);
     }
 
     private void loadDataFromSupabase() {
         String doctorId = sessionManager.getUserId();
         if (doctorId == null || doctorId.isEmpty()) {
-            loadFallbackDemoData();
+            patientsController.updateFromAppointments(new ArrayList<>());
+            updateDashboardOverview();
+            scheduleController.loadFromSupabase();
             return;
         }
 
         appointmentRepository.getAppointmentsForDoctor(doctorId).enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<List<Appointment>> call, Response<List<Appointment>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    bindAppointmentsData(response.body());
-                } else {
-                    fetchAllOrFallback();
-                }
+                List<Appointment> data = (response.isSuccessful() && response.body() != null)
+                        ? response.body()
+                        : new ArrayList<>();
+                patientsController.updateFromAppointments(data);
+                updateDashboardOverview();
             }
 
             @Override
             public void onFailure(Call<List<Appointment>> call, Throwable t) {
-                loadFallbackDemoData();
+                patientsController.updateFromAppointments(new ArrayList<>());
+                updateDashboardOverview();
             }
         });
+
+        scheduleController.loadFromSupabase();
     }
 
-    private void fetchAllOrFallback() {
-        appointmentRepository.getAllAppointments().enqueue(new Callback<>() {
-            @Override
-            public void onResponse(Call<List<Appointment>> call, Response<List<Appointment>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    bindAppointmentsData(response.body());
-                } else {
-                    loadFallbackDemoData();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<Appointment>> call, Throwable t) {
-                loadFallbackDemoData();
-            }
-        });
-    }
-
-    private void bindAppointmentsData(List<Appointment> appointments) {
-        waitingAppointments.clear();
-        Map<String, String[]> uniquePatients = new LinkedHashMap<>();
-
-        for (Appointment appt : appointments) {
-            String status = appt.getStatus();
-            if (!"completed".equalsIgnoreCase(status) && !"cancelled".equalsIgnoreCase(status)) {
-                waitingAppointments.add(appt);
-            }
-
-            String pId = appt.getPatientId() != null ? appt.getPatientId() : appt.getPatientName();
-            if (!uniquePatients.containsKey(pId)) {
-                String pName = appt.getPatientName();
-                String initials = getInitialsFromName(pName);
-                String ageGender = buildPatientMeta(appt.getPatient());
-                String condition = appt.getReason().isEmpty() ? "Khám tổng quát" : appt.getReason();
-                String lastVisit = "Lịch hẹn: " + appt.getDisplayTime();
-                String filterTag = "completed".equalsIgnoreCase(status) ? "followup" : "treating";
-
-                uniquePatients.put(pId, new String[]{
-                        initials, pName, ageGender, condition, lastVisit, filterTag
-                });
-            }
-        }
-
-        waitingAdapter.notifyDataSetChanged();
-        updateDashboardOverview(appointments);
-        loadAllPatientsFromSupabase(uniquePatients);
-    }
-
-    private void loadFallbackDemoData() {
-        List<Appointment> demoList = new ArrayList<>();
-
-        Appointment a1 = new Appointment();
-        a1.setAppointmentDate("2026-11-29T09:30:00+00:00");
-        a1.setStatus("confirmed");
-        a1.setReason("Tái khám tim mạch");
-        Patient p1 = new Patient();
-        p1.setFullName("Robert Olson");
-        p1.setGender("45 tuổi · Nam");
-        p1.setPhone("0912 345 678");
-        p1.setAllergies("Penicillin");
-        a1.setPatient(p1);
-
-        Appointment a2 = new Appointment();
-        a2.setAppointmentDate("2026-11-29T10:15:00+00:00");
-        a2.setStatus("confirmed");
-        a2.setReason("Khám định kỳ");
-        Patient p2 = new Patient();
-        p2.setFullName("Julia Peterson");
-        p2.setGender("32 tuổi · Nữ");
-        p2.setPhone("0987 654 321");
-        a2.setPatient(p2);
-
-        Appointment a3 = new Appointment();
-        a3.setAppointmentDate("2026-11-29T11:00:00+00:00");
-        a3.setStatus("confirmed");
-        a3.setReason("Khám lần đầu · Đau họng");
-        Patient p3 = new Patient();
-        p3.setFullName("Michael Scott");
-        p3.setGender("58 tuổi · Nam");
-        p3.setPhone("0901 222 333");
-        a3.setPatient(p3);
-
-        Appointment a4 = new Appointment();
-        a4.setAppointmentDate("2026-11-29T13:30:00+00:00");
-        a4.setStatus("confirmed");
-        a4.setReason("Tái khám huyết áp");
-        Patient p4 = new Patient();
-        p4.setFullName("Anna Cooper");
-        p4.setGender("29 tuổi · Nữ");
-        p4.setPhone("0933 444 555");
-        a4.setPatient(p4);
-
-        demoList.add(a1);
-        demoList.add(a2);
-        demoList.add(a3);
-        demoList.add(a4);
-
-        waitingAppointments.clear();
-        waitingAppointments.addAll(demoList);
-        waitingAdapter.notifyDataSetChanged();
-
-        updateDashboardOverview(demoList);
-
-        allPatients.clear();
-        allPatients.add(new String[]{"RO", "Robert Olson", "45 tuổi · Nam", "Tăng huyết áp", "Khám gần nhất: 17/06/2026", "followup"});
-        allPatients.add(new String[]{"JP", "Julia Peterson", "32 tuổi · Nữ", "Khám định kỳ", "Khám gần nhất: 20/06/2026", "treating"});
-        allPatients.add(new String[]{"MS", "Michael Scott", "58 tuổi · Nam", "Viêm họng cấp", "Khám gần nhất: 15/06/2026", "treating"});
-        allPatients.add(new String[]{"AC", "Anna Cooper", "29 tuổi · Nữ", "Rối loạn tiền đình", "Khám gần nhất: 22/06/2026", "followup"});
-        applyPatientFilters();
-    }
-
-    private void updateDashboardOverview(List<Appointment> allAppointments) {
+    private void updateDashboardOverview() {
         TextView tvSummary = findViewById(R.id.tvDoctorAppointmentSummary);
         TextView tvTodayCount = findViewById(R.id.tvTodayAppointmentCount);
         TextView tvNextAvatar = findViewById(R.id.tvNextPatientAvatar);
@@ -274,46 +155,56 @@ public class DoctorActivity extends Activity {
         TextView tvNextTimeRoom = findViewById(R.id.tvNextPatientTimeRoom);
         TextView tvAfternoonNote = findViewById(R.id.tvAfternoonAppointmentsNote);
         LinearLayout containerToday = findViewById(R.id.containerTodayAppointments);
+        View cardNext = findViewById(R.id.cardNextAppointment);
 
-        int waitingCount = waitingAppointments.size();
+        List<Appointment> waiting = patientsController.getWaitingAppointments();
+
+        if (cardNext instanceof ViewGroup && ((ViewGroup) cardNext).getChildCount() > 0) {
+            View firstChild = ((ViewGroup) cardNext).getChildAt(0);
+            if (firstChild instanceof TextView) {
+                ((TextView) firstChild).setText(
+                        waiting.isEmpty() ? "LỊCH HẸN TIẾP THEO" : "LỊCH HẸN TIẾP THEO · ĐANG CHỜ"
+                );
+            }
+        }
 
         if (tvSummary != null) {
-            tvSummary.setText("Bạn có " + waitingCount + " lịch hẹn hôm nay");
+            tvSummary.setText("Bạn có " + waiting.size() + " lịch hẹn đang chờ khám");
         }
         if (tvTodayCount != null) {
-            tvTodayCount.setText(allAppointments.size() + " lịch hẹn");
+            tvTodayCount.setText(waiting.size() + " lịch hẹn");
         }
 
-        if (!waitingAppointments.isEmpty()) {
-            Appointment next = waitingAppointments.get(0);
+        if (!waiting.isEmpty()) {
+            Appointment next = waiting.get(0);
             String name = next.getPatientName();
             String reason = next.getReason().isEmpty() ? "Khám bệnh" : next.getReason();
 
-            if (tvNextAvatar != null) tvNextAvatar.setText(getInitialsFromName(name));
+            if (tvNextAvatar != null) tvNextAvatar.setText(DoctorProfileController.getInitials(name));
             if (tvNextTitle != null) tvNextTitle.setText(name + " - " + reason);
-            if (tvNextTimeRoom != null) tvNextTimeRoom.setText(next.getDisplayTime() + " · Phòng 302");
+            if (tvNextTimeRoom != null) tvNextTimeRoom.setText(next.getDisplayTime() + " · " + profileController.getRoom());
         } else {
             if (tvNextAvatar != null) tvNextAvatar.setText("--");
             if (tvNextTitle != null) tvNextTitle.setText("Chưa có lịch hẹn tiếp theo");
-            if (tvNextTimeRoom != null) tvNextTimeRoom.setText("Danh sách chờ trống");
+            if (tvNextTimeRoom != null) tvNextTimeRoom.setText("Không có bệnh nhân đang chờ");
         }
 
         if (containerToday != null) {
             containerToday.removeAllViews();
 
-            if (allAppointments.isEmpty()) {
+            if (waiting.isEmpty()) {
                 TextView emptyView = new TextView(this);
-                emptyView.setText("Chưa có lịch hẹn nào");
+                emptyView.setText("Không còn lịch hẹn chờ khám hôm nay");
                 emptyView.setTextColor(getColor(R.color.text_muted));
                 emptyView.setPadding(0, 36, 0, 36);
                 emptyView.setGravity(Gravity.CENTER);
                 containerToday.addView(emptyView);
             } else {
-                for (int i = 0; i < allAppointments.size(); i++) {
-                    Appointment appt = allAppointments.get(i);
+                for (int i = 0; i < waiting.size(); i++) {
+                    Appointment appt = waiting.get(i);
                     containerToday.addView(createDashboardAppointmentRow(appt));
 
-                    if (i < allAppointments.size() - 1) {
+                    if (i < waiting.size() - 1) {
                         View divider = new View(this);
                         divider.setLayoutParams(new LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT, 2));
@@ -357,8 +248,7 @@ public class DoctorActivity extends Activity {
 
         TextView tvSub = new TextView(this);
         String reason = appt.getReason().isEmpty() ? "Khám tổng quát" : appt.getReason();
-        String statusLabel = "completed".equalsIgnoreCase(appt.getStatus()) ? "Đã khám" : "Chờ khám";
-        tvSub.setText(reason + " · " + statusLabel);
+        tvSub.setText(reason + " · Chờ khám");
         tvSub.setTextColor(getColor(R.color.text_muted));
         tvSub.setTextSize(13f);
 
@@ -378,69 +268,23 @@ public class DoctorActivity extends Activity {
         return row;
     }
 
-    private void loadAllPatientsFromSupabase(Map<String, String[]> appointmentPatientsMap) {
-        SupabaseClient.api().getAllPatients("*", "created_at.desc").enqueue(new Callback<>() {
-            @Override
-            public void onResponse(Call<List<Patient>> call, Response<List<Patient>> response) {
-                Map<String, String[]> mergedMap = new LinkedHashMap<>(appointmentPatientsMap);
-
-                if (response.isSuccessful() && response.body() != null) {
-                    for (Patient p : response.body()) {
-                        String pId = p.getId() != null ? p.getId() : p.getFullName();
-                        if (!mergedMap.containsKey(pId)) {
-                            String name = p.getFullName() != null ? p.getFullName() : "Bệnh nhân";
-                            mergedMap.put(pId, new String[]{
-                                    getInitialsFromName(name),
-                                    name,
-                                    buildPatientMeta(p),
-                                    "Hồ sơ hệ thống",
-                                    "Đã đăng ký",
-                                    "treating"
-                            });
-                        }
-                    }
-                }
-
-                allPatients.clear();
-                allPatients.addAll(mergedMap.values());
-                applyPatientFilters();
-            }
-
-            @Override
-            public void onFailure(Call<List<Patient>> call, Throwable t) {
-                allPatients.clear();
-                allPatients.addAll(appointmentPatientsMap.values());
-                applyPatientFilters();
-            }
-        });
-    }
-
-    private String getInitialsFromName(String name) {
-        if (name == null || name.trim().isEmpty()) return "BN";
-        String[] parts = name.trim().split("\\s+");
-        if (parts.length == 1) {
-            return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase();
-        }
-        return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
-    }
-
-    private String buildPatientMeta(Patient patient) {
-        if (patient == null) return "Bệnh nhân Carely";
-        String gender = patient.getGender() != null ? patient.getGender() : "";
-        String phone = patient.getPhone() != null ? patient.getPhone() : "";
-        if (!gender.isEmpty() && !phone.isEmpty()) return gender + " · " + phone;
-        if (!gender.isEmpty()) return gender;
-        if (!phone.isEmpty()) return "SĐT: " + phone;
-        return "Bệnh nhân Carely";
-    }
-
     private void openExamScreen(Appointment appt) {
+        if ("completed".equalsIgnoreCase(appt.getStatus())) {
+            Toast.makeText(this, "Bệnh nhân này đã hoàn thành khám bệnh", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!isWithinOneHourWindow(appt.getAppointmentDate())) {
+            Toast.makeText(this, "Không trong thời gian khám bệnh của bệnh nhân này", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String name = appt.getPatientName();
         Intent intent = new Intent(DoctorActivity.this, MedicalExamActivity.class);
         intent.putExtra("appointment_id", appt.getId());
         intent.putExtra("patient_id", appt.getPatientId());
         intent.putExtra("time", appt.getDisplayTime());
-        intent.putExtra("initials", getInitialsFromName(name));
+        intent.putExtra("initials", DoctorProfileController.getInitials(name));
         intent.putExtra("name", name);
         intent.putExtra("reason", appt.getReason());
 
@@ -452,147 +296,54 @@ public class DoctorActivity extends Activity {
         startActivity(intent);
     }
 
-    private void setupPatientsList() {
-        ListView lvDoctorPatients = findViewById(R.id.lvDoctorPatients);
-        tvTotalMyPatients = findViewById(R.id.tvTotalMyPatients);
-        chipFilterAll = findViewById(R.id.chipFilterAll);
-        chipFilterTreating = findViewById(R.id.chipFilterTreating);
-        chipFilterFollowUp = findViewById(R.id.chipFilterFollowUp);
-        EditText edtSearchPatient = findViewById(R.id.edtSearchPatient);
+    private boolean isWithinOneHourWindow(String appointmentDateStr) {
+        if (appointmentDateStr == null || appointmentDateStr.trim().isEmpty()) {
+            return true;
+        }
 
-        if (lvDoctorPatients == null) return;
+        long apptMillis = parseIsoTimestamp(appointmentDateStr.trim());
+        if (apptMillis <= 0L) {
+            return true;
+        }
 
-        patientsAdapter = new BaseAdapter() {
-            @Override
-            public int getCount() {
-                return filteredPatients.size();
-            }
+        long diff = Math.abs(System.currentTimeMillis() - apptMillis);
+        return diff <= ONE_HOUR_MILLIS;
+    }
 
-            @Override
-            public Object getItem(int position) {
-                return filteredPatients.get(position);
-            }
+    private long parseIsoTimestamp(String raw) {
+        String normalized = raw;
+        if (normalized.contains(".")) {
+            int dotIdx = normalized.indexOf('.');
+            int tzIdx = normalized.indexOf('+', dotIdx);
+            if (tzIdx < 0) tzIdx = normalized.indexOf('-', dotIdx);
+            if (tzIdx < 0) tzIdx = normalized.indexOf('Z', dotIdx);
+            normalized = (tzIdx > 0)
+                    ? normalized.substring(0, dotIdx) + normalized.substring(tzIdx)
+                    : normalized.substring(0, dotIdx);
+        }
 
-            @Override
-            public long getItemId(int position) {
-                return position;
-            }
-
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                if (convertView == null) {
-                    convertView = getLayoutInflater().inflate(R.layout.item_doctor_patient, parent, false);
-                }
-                String[] p = filteredPatients.get(position);
-                ((TextView) convertView.findViewById(R.id.tvPatientListAvatar)).setText(p[0]);
-                ((TextView) convertView.findViewById(R.id.tvPatientListName)).setText(p[1]);
-                ((TextView) convertView.findViewById(R.id.tvPatientListAgeGender)).setText(p[2]);
-                ((TextView) convertView.findViewById(R.id.tvPatientListCondition)).setText(p[3]);
-                ((TextView) convertView.findViewById(R.id.tvPatientListLastVisit)).setText(p[4]);
-                return convertView;
-            }
+        String[] patterns = {
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd'T'HH:mm:ss",
+                "yyyy-MM-dd HH:mm:ssXXX",
+                "yyyy-MM-dd HH:mm:ss"
         };
 
-        lvDoctorPatients.setAdapter(patientsAdapter);
-
-        if (chipFilterAll != null) chipFilterAll.setOnClickListener(v -> filterPatients("all"));
-        if (chipFilterTreating != null) chipFilterTreating.setOnClickListener(v -> filterPatients("treating"));
-        if (chipFilterFollowUp != null) chipFilterFollowUp.setOnClickListener(v -> filterPatients("followup"));
-
-        if (edtSearchPatient != null) {
-            edtSearchPatient.addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    currentSearchKeyword = s != null ? s.toString().trim().toLowerCase() : "";
-                    applyPatientFilters();
+        for (String pattern : patterns) {
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat(pattern, Locale.US);
+                if (pattern.endsWith("'Z'")) {
+                    sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
                 }
-
-                @Override
-                public void afterTextChanged(Editable s) {}
-            });
-        }
-    }
-
-    private void filterPatients(String status) {
-        currentFilterStatus = status;
-        applyPatientFilters();
-    }
-
-    private void applyPatientFilters() {
-        filteredPatients.clear();
-        for (String[] p : allPatients) {
-            boolean matchStatus = currentFilterStatus.equals("all") || p[5].equals(currentFilterStatus);
-            boolean matchKeyword = currentSearchKeyword.isEmpty()
-                    || p[1].toLowerCase().contains(currentSearchKeyword)
-                    || p[2].toLowerCase().contains(currentSearchKeyword)
-                    || p[3].toLowerCase().contains(currentSearchKeyword);
-
-            if (matchStatus && matchKeyword) {
-                filteredPatients.add(p);
-            }
-        }
-        patientsAdapter.notifyDataSetChanged();
-        if (tvTotalMyPatients != null) {
-            tvTotalMyPatients.setText(filteredPatients.size() + " bệnh nhân");
-        }
-
-        updateChipStyle(chipFilterAll, currentFilterStatus.equals("all"));
-        updateChipStyle(chipFilterTreating, currentFilterStatus.equals("treating"));
-        updateChipStyle(chipFilterFollowUp, currentFilterStatus.equals("followup"));
-    }
-
-    private void updateChipStyle(TextView chip, boolean selected) {
-        if (chip == null) return;
-        chip.setBackgroundResource(selected ? R.drawable.bg_button : R.drawable.bg_chip_unselected);
-        chip.setTextColor(getColor(selected ? R.color.white : R.color.text_muted));
-        chip.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
-    }
-
-    private void setupWaitingList() {
-        ListView lvWaitingPatients = findViewById(R.id.lvWaitingPatients);
-        if (lvWaitingPatients == null) return;
-
-        waitingAdapter = new BaseAdapter() {
-            @Override
-            public int getCount() {
-                return waitingAppointments.size();
-            }
-
-            @Override
-            public Object getItem(int position) {
-                return waitingAppointments.get(position);
-            }
-
-            @Override
-            public long getItemId(int position) {
-                return position;
-            }
-
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                if (convertView == null) {
-                    convertView = getLayoutInflater().inflate(R.layout.item_patient_waiting, parent, false);
+                Date parsed = sdf.parse(normalized);
+                if (parsed != null) {
+                    return parsed.getTime();
                 }
-                Appointment appt = waitingAppointments.get(position);
-                String name = appt.getPatientName();
-
-                ((TextView) convertView.findViewById(R.id.tvAppointmentTime)).setText(appt.getDisplayTime());
-                ((TextView) convertView.findViewById(R.id.tvAvatarInitials)).setText(getInitialsFromName(name));
-                ((TextView) convertView.findViewById(R.id.tvPatientName)).setText(name);
-                ((TextView) convertView.findViewById(R.id.tvExamReason)).setText(
-                        appt.getReason().isEmpty() ? "Khám bệnh theo lịch hẹn" : appt.getReason()
-                );
-
-                Button btnStart = convertView.findViewById(R.id.btnStartExam);
-                btnStart.setOnClickListener(v -> openExamScreen(appt));
-                return convertView;
+            } catch (Exception ignored) {
             }
-        };
-
-        lvWaitingPatients.setAdapter(waitingAdapter);
+        }
+        return -1L;
     }
 
     private void setupBottomNavigation() {

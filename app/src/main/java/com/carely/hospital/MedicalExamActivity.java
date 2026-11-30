@@ -16,6 +16,11 @@ import android.widget.Toast;
 import com.carely.hospital.data.SessionManager;
 import com.carely.hospital.data.api.SupabaseClient;
 import com.carely.hospital.data.model.Appointment;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -23,6 +28,20 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class MedicalExamActivity extends Activity {
+
+    private static class MedicineEntry {
+        final String name;
+        final String dosage;
+        final String quantity;
+        final String usage;
+
+        MedicineEntry(String name, String dosage, String quantity, String usage) {
+            this.name = name;
+            this.dosage = dosage;
+            this.quantity = quantity;
+            this.usage = usage;
+        }
+    }
 
     private EditText edtSymptoms, edtDiagnosis, edtTreatmentPlan, edtBloodPressure, edtHeartRate;
 
@@ -39,6 +58,8 @@ public class MedicalExamActivity extends Activity {
     private String savedTreatment = "";
     private String savedBloodPressure = "";
     private String savedHeartRate = "";
+
+    private final List<MedicineEntry> prescribedMedicines = new ArrayList<>();
 
     private SessionManager sessionManager;
 
@@ -173,7 +194,13 @@ public class MedicalExamActivity extends Activity {
         EditText edtNewQty = findViewById(R.id.edtNewMedicineQty);
         EditText edtNewUsage = findViewById(R.id.edtNewMedicineUsage);
 
-        updateMedicineCount(containerMedicines, tvMedicineCount);
+        if (containerMedicines != null) {
+            containerMedicines.removeAllViews();
+            for (MedicineEntry entry : prescribedMedicines) {
+                renderMedicineRow(containerMedicines, tvMedicineCount, entry);
+            }
+        }
+        updateMedicineCount(tvMedicineCount);
 
         if (btnBackPrescription != null) {
             btnBackPrescription.setOnClickListener(v -> showExamStep());
@@ -198,14 +225,14 @@ public class MedicalExamActivity extends Activity {
                     return;
                 }
 
-                addMedicineItemView(
-                        containerMedicines,
-                        tvMedicineCount,
+                MedicineEntry entry = new MedicineEntry(
                         name,
-                        TextUtils.isEmpty(dosage) ? "1 viên / ngày" : dosage,
+                        TextUtils.isEmpty(dosage) ? "1 viên / lần" : dosage,
                         TextUtils.isEmpty(qty) ? "10 viên" : qty,
-                        TextUtils.isEmpty(usage) ? "Uống sau ăn." : usage
+                        TextUtils.isEmpty(usage) ? "Uống sau ăn" : usage
                 );
+                prescribedMedicines.add(entry);
+                renderMedicineRow(containerMedicines, tvMedicineCount, entry);
 
                 edtNewName.setText("");
                 edtNewDosage.setText("");
@@ -218,14 +245,129 @@ public class MedicalExamActivity extends Activity {
         if (btnSaveMedicalRecord != null) {
             btnSaveMedicalRecord.setOnClickListener(v -> {
                 btnSaveMedicalRecord.setEnabled(false);
-                completeAppointmentOnSupabase(btnSaveMedicalRecord);
+                btnSaveMedicalRecord.setText("Đang lưu bệnh án...");
+                saveFullExamRecordToSupabase(btnSaveMedicalRecord);
             });
         }
     }
 
+    private void saveFullExamRecordToSupabase(Button btnSave) {
+        String doctorId = sessionManager.getUserId();
+
+        if (TextUtils.isEmpty(patientId) || TextUtils.isEmpty(doctorId)) {
+            completeAppointmentOnSupabase(btnSave);
+            return;
+        }
+
+        JsonObject vitalSigns = new JsonObject();
+        if (!savedBloodPressure.isEmpty()) vitalSigns.addProperty("blood_pressure", savedBloodPressure);
+        if (!savedHeartRate.isEmpty()) vitalSigns.addProperty("heart_rate", savedHeartRate);
+
+        JsonObject recordBody = new JsonObject();
+        if (!TextUtils.isEmpty(appointmentId)) recordBody.addProperty("appointment_id", appointmentId);
+        recordBody.addProperty("patient_id", patientId);
+        recordBody.addProperty("doctor_id", doctorId);
+        recordBody.addProperty("symptoms", savedSymptoms);
+        recordBody.addProperty("diagnosis", savedDiagnosis);
+        recordBody.addProperty("notes", savedTreatment);
+        recordBody.add("vital_signs", vitalSigns);
+
+        SupabaseClient.api().createMedicalRecord(recordBody).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<List<JsonObject>> call, Response<List<JsonObject>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    JsonObject created = response.body().get(0);
+                    String medicalRecordId = created.has("id") && !created.get("id").isJsonNull()
+                            ? created.get("id").getAsString()
+                            : null;
+
+                    if (medicalRecordId != null && !prescribedMedicines.isEmpty()) {
+                        savePrescriptionToSupabase(medicalRecordId, btnSave);
+                    } else {
+                        completeAppointmentOnSupabase(btnSave);
+                    }
+                } else {
+                    resetSaveButton(btnSave);
+                    Toast.makeText(MedicalExamActivity.this, "Lỗi lưu hồ sơ bệnh án (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<JsonObject>> call, Throwable t) {
+                resetSaveButton(btnSave);
+                Toast.makeText(MedicalExamActivity.this, "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void savePrescriptionToSupabase(String medicalRecordId, Button btnSave) {
+        JsonObject prescriptionBody = new JsonObject();
+        prescriptionBody.addProperty("medical_record_id", medicalRecordId);
+        prescriptionBody.addProperty("notes", savedTreatment);
+
+        SupabaseClient.api().createPrescription(prescriptionBody).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<List<JsonObject>> call, Response<List<JsonObject>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    JsonObject created = response.body().get(0);
+                    String prescriptionId = created.has("id") && !created.get("id").isJsonNull()
+                            ? created.get("id").getAsString()
+                            : null;
+
+                    if (prescriptionId != null) {
+                        savePrescriptionItemsToSupabase(prescriptionId, btnSave);
+                    } else {
+                        completeAppointmentOnSupabase(btnSave);
+                    }
+                } else {
+                    resetSaveButton(btnSave);
+                    Toast.makeText(MedicalExamActivity.this, "Lỗi tạo đơn thuốc (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<JsonObject>> call, Throwable t) {
+                resetSaveButton(btnSave);
+                Toast.makeText(MedicalExamActivity.this, "Lỗi lưu đơn thuốc: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void savePrescriptionItemsToSupabase(String prescriptionId, Button btnSave) {
+        JsonArray items = new JsonArray();
+        for (MedicineEntry entry : prescribedMedicines) {
+            JsonObject item = new JsonObject();
+            item.addProperty("prescription_id", prescriptionId);
+            item.addProperty("medicine_name", entry.name);
+            item.addProperty("dosage", entry.dosage + " (" + entry.quantity + ")");
+            item.addProperty("frequency", entry.usage);
+            item.addProperty("duration_days", parseDaysFromQuantity(entry.quantity));
+            item.addProperty("price", 0);
+            items.add(item);
+        }
+
+        SupabaseClient.api().createPrescriptionItems(items).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<List<JsonObject>> call, Response<List<JsonObject>> response) {
+                if (response.isSuccessful()) {
+                    completeAppointmentOnSupabase(btnSave);
+                } else {
+                    resetSaveButton(btnSave);
+                    Toast.makeText(MedicalExamActivity.this, "Lỗi lưu danh sách thuốc (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<JsonObject>> call, Throwable t) {
+                resetSaveButton(btnSave);
+                Toast.makeText(MedicalExamActivity.this, "Lỗi lưu chi tiết thuốc: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
     private void completeAppointmentOnSupabase(Button btnSave) {
         if (TextUtils.isEmpty(appointmentId)) {
-            Toast.makeText(this, "Đã lưu bệnh án và đơn thuốc thành công", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Đã lưu bệnh án và đơn thuốc thành công!", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -237,24 +379,41 @@ public class MedicalExamActivity extends Activity {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
-                    Toast.makeText(MedicalExamActivity.this, "Đã lưu bệnh án & cập nhật trạng thái lên Supabase!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MedicalExamActivity.this, "Đã lưu bệnh án, đơn thuốc & hoàn tất ca khám!", Toast.LENGTH_SHORT).show();
                     finish();
                 } else {
-                    btnSave.setEnabled(true);
-                    Toast.makeText(MedicalExamActivity.this, "Lỗi cập nhật Supabase (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    resetSaveButton(btnSave);
+                    Toast.makeText(MedicalExamActivity.this, "Lỗi cập nhật trạng thái lịch hẹn (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Call<Void> call, Throwable t) {
-                btnSave.setEnabled(true);
+                resetSaveButton(btnSave);
                 Toast.makeText(MedicalExamActivity.this, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void addMedicineItemView(LinearLayout container, TextView tvCount,
-                                     String name, String dosage, String qty, String usage) {
+    private void resetSaveButton(Button btnSave) {
+        btnSave.setEnabled(true);
+        btnSave.setText("Hoàn tất & Lưu bệnh án");
+    }
+
+    private int parseDaysFromQuantity(String qty) {
+        if (TextUtils.isEmpty(qty)) return 5;
+        String digits = qty.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) return 5;
+        try {
+            int val = Integer.parseInt(digits);
+            return val > 0 ? val : 5;
+        } catch (NumberFormatException e) {
+            return 5;
+        }
+    }
+
+    private void renderMedicineRow(LinearLayout container, TextView tvCount, MedicineEntry entry) {
+        if (container == null) return;
         View itemView = LayoutInflater.from(this).inflate(R.layout.item_prescription_medicine, container, false);
 
         TextView tvName = itemView.findViewById(R.id.tvMedicineName);
@@ -263,23 +422,24 @@ public class MedicalExamActivity extends Activity {
         TextView tvUsage = itemView.findViewById(R.id.tvMedicineUsage);
         ImageButton btnDelete = itemView.findViewById(R.id.btnDeleteMedicine);
 
-        tvName.setText(name);
-        tvDosage.setText(dosage);
-        tvQty.setText(qty);
-        tvUsage.setText(usage);
+        tvName.setText(entry.name);
+        tvDosage.setText(entry.dosage);
+        tvQty.setText(entry.quantity);
+        tvUsage.setText(entry.usage);
 
         btnDelete.setOnClickListener(v -> {
+            prescribedMedicines.remove(entry);
             container.removeView(itemView);
-            updateMedicineCount(container, tvCount);
+            updateMedicineCount(tvCount);
         });
 
         container.addView(itemView);
-        updateMedicineCount(container, tvCount);
+        updateMedicineCount(tvCount);
     }
 
-    private void updateMedicineCount(LinearLayout container, TextView tvCount) {
-        if (container != null && tvCount != null) {
-            tvCount.setText(container.getChildCount() + " loại thuốc");
+    private void updateMedicineCount(TextView tvCount) {
+        if (tvCount != null) {
+            tvCount.setText(prescribedMedicines.size() + " loại thuốc");
         }
     }
 }
