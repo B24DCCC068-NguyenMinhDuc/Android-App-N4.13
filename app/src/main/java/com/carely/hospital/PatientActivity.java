@@ -1,96 +1,232 @@
 package com.carely.hospital;
 
-import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
-public class PatientActivity extends Activity {
+public class PatientActivity extends BaseActivity {
 
-    private ImageView navHomeIcon, navScheduleIcon, navPeopleIcon, navProfileIcon;
-    private TextView navHomeLabel, navScheduleLabel, navPeopleLabel, navProfileLabel;
+    private View layoutHome;
+    private View layoutBooking;
+    private View layoutSchedule;
+    private View layoutRecords;
+    private View layoutProfile;
+
+    // Booking Doctor selection views
+    private View cardDoctor1;
+    private View cardDoctor2;
+    private ImageView ivCheckDoctor1;
+    private ImageView ivCheckDoctor2;
+    private TextView tvBookingSummary;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_patient);
 
-        View bookAppointmentButton = findViewById(R.id.bookAppointmentButton);
-        if (bookAppointmentButton != null) {
-            bookAppointmentButton.setOnClickListener(
-                    view -> Toast.makeText(this, "Connect your booking flow here", Toast.LENGTH_SHORT).show()
-            );
-        }
+        // Bind content layout containers
+        layoutHome = findViewById(R.id.layoutHome);
+        layoutBooking = findViewById(R.id.layoutBooking);
+        layoutSchedule = findViewById(R.id.layoutSchedule);
+        layoutRecords = findViewById(R.id.layoutRecords);
+        layoutProfile = findViewById(R.id.layoutProfile);
 
+        // Bind header controls
         View notificationButton = findViewById(R.id.notificationButton);
         if (notificationButton != null) {
             notificationButton.setOnClickListener(
-                    view -> Toast.makeText(this, "No new notifications", Toast.LENGTH_SHORT).show()
+                    view -> showToast("Không có thông báo mới")
             );
         }
 
         View headerInitials = findViewById(R.id.headerInitials);
         if (headerInitials != null) {
-            headerInitials.setOnClickListener(
-                    view -> Toast.makeText(this, "Patient Profile clicked", Toast.LENGTH_SHORT).show()
-            );
+            headerInitials.setOnClickListener(view -> selectBottomTab("profile"));
         }
 
+        // Setup bottom nav bar
         setupBottomNavigation();
+
+        // Populate user session info
+        populateUserData();
+
+        // Setup screen listeners
+        setupHomeScreen();
+        setupBookingScreen();
+        setupScheduleScreen();
+        setupRecordsScreen();
+        setupProfileScreen();
     }
 
-    private void setupBottomNavigation() {
-        navHomeIcon = findViewById(R.id.navHomeIcon);
-        navScheduleIcon = findViewById(R.id.navScheduleIcon);
-        navPeopleIcon = findViewById(R.id.navPeopleIcon);
-        navProfileIcon = findViewById(R.id.navProfileIcon);
+    private void populateUserData() {
+        String fullName = sessionManager.getFullName();
+        String email = sessionManager.getEmail();
+        String initials = sessionManager.getInitials();
 
-        navHomeLabel = findViewById(R.id.navHomeLabel);
-        navScheduleLabel = findViewById(R.id.navScheduleLabel);
-        navPeopleLabel = findViewById(R.id.navPeopleLabel);
-        navProfileLabel = findViewById(R.id.navProfileLabel);
+        if (fullName == null || fullName.trim().isEmpty()) {
+            fullName = "Sarah Miller";
+        }
+        if (initials == null || initials.trim().isEmpty()) {
+            initials = "SM";
+        }
 
-        View navHome = findViewById(R.id.navHome);
-        View navSchedule = findViewById(R.id.navSchedule);
-        View navPeople = findViewById(R.id.navPeople);
-        View navProfile = findViewById(R.id.navProfile);
+        // Header Initials
+        TextView tvHeaderInitials = findViewById(R.id.headerInitials);
+        if (tvHeaderInitials != null) {
+            tvHeaderInitials.setText(initials);
+        }
 
-        if (navHome != null) navHome.setOnClickListener(v -> selectBottomTab("home"));
-        if (navSchedule != null) navSchedule.setOnClickListener(v -> selectBottomTab("schedule"));
-        if (navPeople != null) navPeople.setOnClickListener(v -> selectBottomTab("people"));
-        if (navProfile != null) navProfile.setOnClickListener(v -> selectBottomTab("profile"));
+        // Home Greeting Name
+        TextView tvGreetingName = findViewById(R.id.tvGreetingName);
+        if (tvGreetingName != null) {
+            tvGreetingName.setText("Chào buổi sáng, " + fullName.split(" ")[0]);
+        }
+
+        // Profile screen data
+        TextView tvProfileFullName = findViewById(R.id.tvProfileFullName);
+        TextView tvProfileAvatarInitials = findViewById(R.id.tvProfileAvatarInitials);
+        TextView tvProfileEmail = findViewById(R.id.tvProfileEmail);
+
+        if (tvProfileFullName != null) tvProfileFullName.setText(fullName);
+        if (tvProfileAvatarInitials != null) tvProfileAvatarInitials.setText(initials);
+        if (tvProfileEmail != null && email != null && !email.isEmpty()) {
+            tvProfileEmail.setText(email);
+        }
     }
 
-    private void selectBottomTab(String tab) {
-        boolean isHome = tab.equals("home");
-        boolean isSchedule = tab.equals("schedule");
-        boolean isPeople = tab.equals("people");
-        boolean isProfile = tab.equals("profile");
+    private void setupHomeScreen() {
+        View bookAppointmentButton = findViewById(R.id.bookAppointmentButton);
+        if (bookAppointmentButton != null) {
+            bookAppointmentButton.setOnClickListener(view -> openBookingScreen());
+        }
+    }
 
-        int activeColor = getColor(R.color.teal);
-        int inactiveColor = getColor(R.color.text_muted);
-
-        if (navHomeIcon != null && navHomeLabel != null) {
-            navHomeIcon.setColorFilter(isHome ? activeColor : inactiveColor);
-            navHomeLabel.setTextColor(isHome ? activeColor : inactiveColor);
-        }
-        if (navScheduleIcon != null && navScheduleLabel != null) {
-            navScheduleIcon.setColorFilter(isSchedule ? activeColor : inactiveColor);
-            navScheduleLabel.setTextColor(isSchedule ? activeColor : inactiveColor);
-        }
-        if (navPeopleIcon != null && navPeopleLabel != null) {
-            navPeopleIcon.setColorFilter(isPeople ? activeColor : inactiveColor);
-            navPeopleLabel.setTextColor(isPeople ? activeColor : inactiveColor);
-        }
-        if (navProfileIcon != null && navProfileLabel != null) {
-            navProfileIcon.setColorFilter(isProfile ? activeColor : inactiveColor);
-            navProfileLabel.setTextColor(isProfile ? activeColor : inactiveColor);
+    private void setupBookingScreen() {
+        View btnBackFromBooking = findViewById(R.id.btnBackFromBooking);
+        if (btnBackFromBooking != null) {
+            btnBackFromBooking.setOnClickListener(view -> showTab("home"));
         }
 
-        if (!isHome) {
-            Toast.makeText(this, tab.substring(0, 1).toUpperCase() + tab.substring(1) + " tab selected", Toast.LENGTH_SHORT).show();
+        cardDoctor1 = findViewById(R.id.cardDoctor1);
+        cardDoctor2 = findViewById(R.id.cardDoctor2);
+        ivCheckDoctor1 = findViewById(R.id.ivCheckDoctor1);
+        ivCheckDoctor2 = findViewById(R.id.ivCheckDoctor2);
+        tvBookingSummary = findViewById(R.id.tvBookingSummary);
+
+        if (cardDoctor1 != null) {
+            cardDoctor1.setOnClickListener(v -> selectDoctor(1));
+        }
+
+        if (cardDoctor2 != null) {
+            cardDoctor2.setOnClickListener(v -> selectDoctor(2));
+        }
+
+        View btnConfirmBooking = findViewById(R.id.btnConfirmBooking);
+        if (btnConfirmBooking != null) {
+            btnConfirmBooking.setOnClickListener(view -> {
+                showToast("Đặt lịch khám thành công!");
+                selectBottomTab("schedule");
+            });
+        }
+    }
+
+    private void selectDoctor(int index) {
+        if (index == 1) {
+            if (cardDoctor1 != null) cardDoctor1.setBackgroundResource(R.drawable.bg_doctor_selected);
+            if (cardDoctor2 != null) cardDoctor2.setBackgroundResource(R.drawable.bg_doctor_unselected);
+            if (ivCheckDoctor1 != null) ivCheckDoctor1.setImageResource(R.drawable.ic_check_circle);
+            if (ivCheckDoctor2 != null) ivCheckDoctor2.setImageResource(R.drawable.ic_circle_outline);
+            if (tvBookingSummary != null) tvBookingSummary.setText("28/06 · 10:30 · BS. Maya Chen");
+        } else {
+            if (cardDoctor1 != null) cardDoctor1.setBackgroundResource(R.drawable.bg_doctor_unselected);
+            if (cardDoctor2 != null) cardDoctor2.setBackgroundResource(R.drawable.bg_doctor_selected);
+            if (ivCheckDoctor1 != null) ivCheckDoctor1.setImageResource(R.drawable.ic_circle_outline);
+            if (ivCheckDoctor2 != null) ivCheckDoctor2.setImageResource(R.drawable.ic_check_circle);
+            if (tvBookingSummary != null) tvBookingSummary.setText("28/06 · 10:30 · BS. Minh Anh");
+        }
+    }
+
+    private void setupScheduleScreen() {
+        View btnCancel1 = findViewById(R.id.btnCancelAppointment1);
+        if (btnCancel1 != null) {
+            btnCancel1.setOnClickListener(v -> showToast("Đã hủy lịch hẹn với BS. Maya Chen"));
+        }
+
+        View btnCancel2 = findViewById(R.id.btnCancelAppointment2);
+        if (btnCancel2 != null) {
+            btnCancel2.setOnClickListener(v -> showToast("Đã hủy lịch hẹn với BS. Alex Rivera"));
+        }
+    }
+
+    private void setupRecordsScreen() {
+        View btnPrescription1 = findViewById(R.id.btnViewPrescription1);
+        if (btnPrescription1 != null) {
+            btnPrescription1.setOnClickListener(v -> showToast("Đang mở đơn thuốc: Kiểm tra tim mạch định kỳ"));
+        }
+
+        View btnPrescription2 = findViewById(R.id.btnViewPrescription2);
+        if (btnPrescription2 != null) {
+            btnPrescription2.setOnClickListener(v -> showToast("Đang mở đơn thuốc: Viêm họng cấp"));
+        }
+    }
+
+    private void setupProfileScreen() {
+        View btnLogout = findViewById(R.id.btnProfileLogout);
+        if (btnLogout != null) {
+            btnLogout.setOnClickListener(v -> logout());
+        }
+
+        View btnSecurity = findViewById(R.id.btnSettingSecurity);
+        if (btnSecurity != null) {
+            btnSecurity.setOnClickListener(v -> showToast("Bảo mật tài khoản sẽ phát triển ở phiên bản tiếp theo"));
+        }
+
+        View btnNotif = findViewById(R.id.btnSettingNotifications);
+        if (btnNotif != null) {
+            btnNotif.setOnClickListener(v -> showToast("Cài đặt thông báo"));
+        }
+
+        View btnHelp = findViewById(R.id.btnSettingHelp);
+        if (btnHelp != null) {
+            btnHelp.setOnClickListener(v -> showToast("Trợ giúp & hỗ trợ: Hotline 1900 1234"));
+        }
+    }
+
+    private void openBookingScreen() {
+        showTab("booking");
+    }
+
+    @Override
+    protected void onBottomTabSelected(String tab) {
+        showTab(tab);
+    }
+
+    private void showTab(String tabKey) {
+        if (layoutHome != null) layoutHome.setVisibility(View.GONE);
+        if (layoutBooking != null) layoutBooking.setVisibility(View.GONE);
+        if (layoutSchedule != null) layoutSchedule.setVisibility(View.GONE);
+        if (layoutRecords != null) layoutRecords.setVisibility(View.GONE);
+        if (layoutProfile != null) layoutProfile.setVisibility(View.GONE);
+
+        switch (tabKey) {
+            case "booking":
+                if (layoutBooking != null) layoutBooking.setVisibility(View.VISIBLE);
+                break;
+            case "schedule":
+                if (layoutSchedule != null) layoutSchedule.setVisibility(View.VISIBLE);
+                break;
+            case "people":
+            case "records":
+                if (layoutRecords != null) layoutRecords.setVisibility(View.VISIBLE);
+                break;
+            case "profile":
+                if (layoutProfile != null) layoutProfile.setVisibility(View.VISIBLE);
+                break;
+            case "home":
+            default:
+                if (layoutHome != null) layoutHome.setVisibility(View.VISIBLE);
+                break;
         }
     }
 }

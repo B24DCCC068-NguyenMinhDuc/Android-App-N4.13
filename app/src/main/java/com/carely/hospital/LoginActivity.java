@@ -1,15 +1,13 @@
 package com.carely.hospital;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
-import com.carely.hospital.data.SessionManager;
 import com.carely.hospital.data.api.SupabaseClient;
 import com.carely.hospital.data.model.LoginResponse;
 import com.carely.hospital.data.model.Profile;
@@ -21,37 +19,30 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class LoginActivity extends Activity {
+public class LoginActivity extends BaseActivity {
 
     private EditText etUsername;
     private EditText etPassword;
-    private TextView rolePatient;
-    private TextView roleDoctor;
-    private TextView roleAdmin;
     private View btnLogin;
 
-    private String selectedRole = "patient";
     private AuthRepository authRepository;
-    private SessionManager sessionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Restore saved session if user is already logged in
+        if (sessionManager.restoreSession() && sessionManager.isLoggedIn()) {
+            navigateToRoleScreen(sessionManager.getRole());
+            return;
+        }
+
         setContentView(R.layout.activity_login);
 
         authRepository = new AuthRepository();
-        sessionManager = new SessionManager(this);
 
         etUsername = findViewById(R.id.etUsername);
         etPassword = findViewById(R.id.etPassword);
-
-        rolePatient = findViewById(R.id.rolePatient);
-        roleDoctor = findViewById(R.id.roleDoctor);
-        roleAdmin = findViewById(R.id.roleAdmin);
-
-        if (rolePatient != null) rolePatient.setOnClickListener(v -> selectRole("patient"));
-        if (roleDoctor != null) roleDoctor.setOnClickListener(v -> selectRole("doctor"));
-        if (roleAdmin != null) roleAdmin.setOnClickListener(v -> selectRole("admin"));
 
         btnLogin = findViewById(R.id.btnLogin);
         View btnRegister = findViewById(R.id.btnRegister);
@@ -64,59 +55,28 @@ public class LoginActivity extends Activity {
         }
 
         if (btnRegister != null) {
-            btnRegister.setOnClickListener(v -> 
-                Toast.makeText(this, "Chức năng đăng ký sẽ được phát triển sau", Toast.LENGTH_SHORT).show()
+            btnRegister.setOnClickListener(v ->
+                    startActivity(new Intent(LoginActivity.this, RegisterActivity.class))
             );
         }
 
         if (btnForgotPassword != null) {
-            btnForgotPassword.setOnClickListener(v -> 
-                Toast.makeText(this, "Chức năng quên mật khẩu sẽ được phát triển sau", Toast.LENGTH_SHORT).show()
+            btnForgotPassword.setOnClickListener(v ->
+                    showToast("Chức năng quên mật khẩu sẽ được phát triển sau")
             );
         }
 
         if (btnGoogle != null) {
-            btnGoogle.setOnClickListener(v -> 
-                Toast.makeText(this, "Đăng nhập bằng Google sẽ được phát triển sau", Toast.LENGTH_SHORT).show()
+            btnGoogle.setOnClickListener(v ->
+                    showToast("Đăng nhập bằng Google sẽ được phát triển sau")
             );
         }
 
         if (btnVNeID != null) {
-            btnVNeID.setOnClickListener(v -> 
-                Toast.makeText(this, "Đăng nhập bằng VNeID sẽ được phát triển sau", Toast.LENGTH_SHORT).show()
+            btnVNeID.setOnClickListener(v ->
+                    showToast("Đăng nhập bằng VNeID sẽ được phát triển sau")
             );
         }
-
-        // Autofill default sample account
-        selectRole("patient");
-    }
-
-    private void selectRole(String role) {
-        selectedRole = role;
-        boolean isPatient = role.equals("patient");
-        boolean isDoctor = role.equals("doctor");
-        boolean isAdmin = role.equals("admin");
-
-        setRoleStyle(rolePatient, isPatient);
-        setRoleStyle(roleDoctor, isDoctor);
-        setRoleStyle(roleAdmin, isAdmin);
-
-        if (isPatient) {
-            etUsername.setText("patient@carely.com");
-            etPassword.setText("123456");
-        } else if (isDoctor) {
-            etUsername.setText("doctor@carely.com");
-            etPassword.setText("123456");
-        } else if (isAdmin) {
-            etUsername.setText("admin@carely.com");
-            etPassword.setText("123456");
-        }
-    }
-
-    private void setRoleStyle(TextView view, boolean selected) {
-        if (view == null) return;
-        view.setBackgroundResource(selected ? R.drawable.bg_role_selected : R.drawable.bg_role_default);
-        view.setTextColor(getColor(selected ? R.color.white : R.color.text_muted));
     }
 
     private void performLogin() {
@@ -135,97 +95,72 @@ public class LoginActivity extends Activity {
             return;
         }
 
-        // Check if Supabase keys are configured
-        String token = SupabaseClient.getInstance().getAccessToken();
-        if (token == null && SupabaseClient.getInstance().getApi() != null) {
-            // Proceed with real auth call
-            btnLogin.setEnabled(false);
-            Toast.makeText(this, "Đang đăng nhập...", Toast.LENGTH_SHORT).show();
+        btnLogin.setEnabled(false);
+        showToast("Đang đăng nhập...");
 
-            authRepository.login(email, password).enqueue(new Callback<LoginResponse>() {
-                @Override
-                public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
-                    btnLogin.setEnabled(true);
-                    if (response.isSuccessful() && response.body() != null) {
-                        LoginResponse authResp = response.body();
-                        if (authResp.getAccessToken() != null) {
-                            SupabaseClient.getInstance().setAccessToken(authResp.getAccessToken());
-                        }
-                        sessionManager.saveSession(authResp);
-
-                        String userId = authResp.getUser() != null ? authResp.getUser().getId() : null;
-                        if (userId != null) {
-                            fetchProfileAndNavigate(userId);
-                        } else {
-                            navigateToRoleScreen(selectedRole);
-                        }
-                    } else {
-                        String errorDetail = response.message();
-                        try {
-                            if (response.errorBody() != null) {
-                                errorDetail = response.errorBody().string();
-                            }
-                        } catch (Exception ignored) {}
-                        
-                        android.util.Log.e("CarelyLogin", "Login error: " + errorDetail);
-                        Toast.makeText(LoginActivity.this, 
-                                "Đăng nhập thất bại (Mã " + response.code() + "): " + errorDetail, 
-                                Toast.LENGTH_LONG).show();
+        authRepository.login(email, password).enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                btnLogin.setEnabled(true);
+                if (response.isSuccessful() && response.body() != null) {
+                    LoginResponse authResp = response.body();
+                    if (authResp.getAccessToken() != null) {
+                        SupabaseClient.getInstance().setAccessToken(authResp.getAccessToken());
                     }
-                }
+                    sessionManager.saveSession(authResp);
 
-                @Override
-                public void onFailure(Call<LoginResponse> call, Throwable t) {
-                    btnLogin.setEnabled(true);
-                    // Network or config error — notify user
-                    Toast.makeText(LoginActivity.this, 
-                            "Không thể kết nối Supabase: " + t.getMessage(), 
+                    String userId = authResp.getUser() != null ? authResp.getUser().getId() : null;
+                    if (userId != null) {
+                        fetchProfileAndNavigate(userId);
+                    } else {
+                        navigateToRoleScreen(sessionManager.getRole());
+                    }
+                } else {
+                    String errorDetail = response.message();
+                    try {
+                        if (response.errorBody() != null) {
+                            errorDetail = response.errorBody().string();
+                        }
+                    } catch (Exception ignored) {}
+
+                    Log.e("CarelyLogin", "Login error: " + errorDetail);
+                    Toast.makeText(LoginActivity.this,
+                            "Đăng nhập thất bại (Mã " + response.code() + "): " + errorDetail,
                             Toast.LENGTH_LONG).show();
                 }
-            });
-        } else {
-            navigateToRoleScreen(selectedRole);
-        }
+            }
+
+            @Override
+            public void onFailure(Call<LoginResponse> call, Throwable t) {
+                btnLogin.setEnabled(true);
+                Toast.makeText(LoginActivity.this,
+                        "Không thể kết nối Supabase: " + t.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void fetchProfileAndNavigate(String userId) {
         authRepository.getMyProfile(userId).enqueue(new Callback<List<Profile>>() {
             @Override
             public void onResponse(Call<List<Profile>> call, Response<List<Profile>> response) {
-                String role = selectedRole;
+                String role = sessionManager.getRole();
                 if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
                     Profile profile = response.body().get(0);
                     sessionManager.saveProfile(profile);
-                    if (profile.getRole() != null) {
+                    if (profile.getRole() != null && !profile.getRole().trim().isEmpty()) {
                         role = profile.getRole();
                     }
                 }
-                Toast.makeText(LoginActivity.this, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
+                showToast("Đăng nhập thành công!");
                 navigateToRoleScreen(role);
             }
 
             @Override
             public void onFailure(Call<List<Profile>> call, Throwable t) {
-                navigateToRoleScreen(selectedRole);
+                showToast("Đăng nhập thành công!");
+                navigateToRoleScreen(sessionManager.getRole());
             }
         });
-    }
-
-    private void navigateToRoleScreen(String role) {
-        Intent intent;
-        switch (role.toLowerCase()) {
-            case "admin":
-                intent = new Intent(LoginActivity.this, AdminActivity.class);
-                break;
-            case "doctor":
-                intent = new Intent(LoginActivity.this, DoctorActivity.class);
-                break;
-            case "patient":
-            default:
-                intent = new Intent(LoginActivity.this, PatientActivity.class);
-                break;
-        }
-        startActivity(intent);
-        finish();
     }
 }

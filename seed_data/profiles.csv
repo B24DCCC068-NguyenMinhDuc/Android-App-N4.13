@@ -1,0 +1,8 @@
+id,full_name,role,phone,avatar_url,specialty,department,consultation_fee,is_active
+d0000000-0000-0000-0000-000000000001,Dr. Maya Chen,doctor,0901111222,,Cardiology,Khoa Tim mạch,300000,true
+d0000000-0000-0000-0000-000000000002,Dr. Alex Rivera,doctor,0902222333,,General Care,Khoa Nội tổng quát,200000,true
+d0000000-0000-0000-0000-000000000003,Dr. Emma Wilson,doctor,0903333444,,Nutrition,Khoa Dinh dưỡng,250000,true
+b0000000-0000-0000-0000-000000000001,Sarah Jenkins,patient,0912345678,,,,0,true
+b0000000-0000-0000-0000-000000000002,Robert Olson,patient,0913456789,,,,0,true
+b0000000-0000-0000-0000-000000000003,Julia Smith,patient,0914567890,,,,0,true
+a0000000-0000-0000-0000-000000000001,Jordan Lee,admin,0999888777,,Management,Ban Giám Đốc,0,true
