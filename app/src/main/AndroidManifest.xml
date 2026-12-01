@@ -27,6 +27,9 @@
             android:name=".DoctorActivity"
             android:exported="false" />
         <activity
+            android:name=".MedicalExamActivity"
+            android:exported="false" />
+        <activity
             android:name=".AdminActivity"
             android:exported="false" />
     </application>
