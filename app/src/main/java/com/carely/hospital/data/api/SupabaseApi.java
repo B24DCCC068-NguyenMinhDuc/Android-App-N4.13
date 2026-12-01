@@ -99,6 +99,10 @@ public interface SupabaseApi {
             @Query("order") String order
     );
 
+    @Headers({
+            "Content-Type: application/json",
+            "Prefer: return=representation"
+    })
     @POST("rest/v1/appointments")
     Call<List<Appointment>> createAppointment(@Body Appointment body);
 
