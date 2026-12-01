@@ -1,9 +1,21 @@
 package com.carely.hospital;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+
+import com.carely.hospital.data.model.Patient;
+import com.carely.hospital.data.model.Profile;
+import com.carely.hospital.data.repository.AuthRepository;
+import com.carely.hospital.data.repository.PatientRepository;
+
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class PatientActivity extends BaseActivity {
 
@@ -20,10 +32,16 @@ public class PatientActivity extends BaseActivity {
     private ImageView ivCheckDoctor2;
     private TextView tvBookingSummary;
 
+    private AuthRepository authRepository;
+    private PatientRepository patientRepository;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_patient);
+
+        authRepository = new AuthRepository();
+        patientRepository = new PatientRepository();
 
         // Bind content layout containers
         layoutHome = findViewById(R.id.layoutHome);
@@ -48,8 +66,11 @@ public class PatientActivity extends BaseActivity {
         // Setup bottom nav bar
         setupBottomNavigation();
 
-        // Populate user session info
+        // Populate user session info immediately
         populateUserData();
+
+        // Fetch latest profile & patient data from Supabase DB
+        fetchLatestPatientData();
 
         // Setup screen listeners
         setupHomeScreen();
@@ -62,14 +83,20 @@ public class PatientActivity extends BaseActivity {
     private void populateUserData() {
         String fullName = sessionManager.getFullName();
         String email = sessionManager.getEmail();
-        String initials = sessionManager.getInitials();
+        String phone = sessionManager.getPhone();
+        String bloodType = sessionManager.getBloodType();
+        String address = sessionManager.getAddress();
+        String patientId = sessionManager.getPatientId();
+        String userId = sessionManager.getUserId();
 
-        if (fullName == null || fullName.trim().isEmpty()) {
-            fullName = "Sarah Miller";
-        }
+        String initials = sessionManager.getInitials();
         if (initials == null || initials.trim().isEmpty()) {
-            initials = "SM";
+            initials = calculateInitials(fullName, email);
         }
+
+        String displayName = (fullName != null && !fullName.trim().isEmpty())
+                ? fullName
+                : (!email.isEmpty() ? email.split("@")[0] : "Bệnh nhân");
 
         // Header Initials
         TextView tvHeaderInitials = findViewById(R.id.headerInitials);
@@ -80,19 +107,108 @@ public class PatientActivity extends BaseActivity {
         // Home Greeting Name
         TextView tvGreetingName = findViewById(R.id.tvGreetingName);
         if (tvGreetingName != null) {
-            tvGreetingName.setText("Chào buổi sáng, " + fullName.split(" ")[0]);
+            String greetingName = extractGreetingName(displayName);
+            tvGreetingName.setText("Chào buổi sáng, " + greetingName);
         }
 
         // Profile screen data
         TextView tvProfileFullName = findViewById(R.id.tvProfileFullName);
         TextView tvProfileAvatarInitials = findViewById(R.id.tvProfileAvatarInitials);
         TextView tvProfileEmail = findViewById(R.id.tvProfileEmail);
+        TextView tvProfilePatientId = findViewById(R.id.tvProfilePatientId);
+        TextView tvProfilePhone = findViewById(R.id.tvProfilePhone);
+        TextView tvProfileBloodType = findViewById(R.id.tvProfileBloodType);
+        TextView tvProfileInsuranceNumber = findViewById(R.id.tvProfileInsuranceNumber);
 
-        if (tvProfileFullName != null) tvProfileFullName.setText(fullName);
-        if (tvProfileAvatarInitials != null) tvProfileAvatarInitials.setText(initials);
-        if (tvProfileEmail != null && email != null && !email.isEmpty()) {
-            tvProfileEmail.setText(email);
+        if (tvProfileFullName != null) {
+            tvProfileFullName.setText(displayName);
         }
+        if (tvProfileAvatarInitials != null) {
+            tvProfileAvatarInitials.setText(initials);
+        }
+        if (tvProfileEmail != null) {
+            tvProfileEmail.setText(!email.isEmpty() ? email : "Chưa cập nhật");
+        }
+        if (tvProfilePatientId != null) {
+            String formattedId = (patientId != null && !patientId.isEmpty())
+                    ? "BN-" + patientId.substring(0, Math.min(8, patientId.length())).toUpperCase()
+                    : (userId != null && !userId.isEmpty()
+                            ? "BN-" + userId.substring(0, Math.min(8, userId.length())).toUpperCase()
+                            : "Mã BN: --");
+            tvProfilePatientId.setText("Mã bệnh nhân: " + formattedId);
+        }
+        if (tvProfilePhone != null) {
+            tvProfilePhone.setText((phone != null && !phone.trim().isEmpty()) ? phone : "Chưa cập nhật");
+        }
+        if (tvProfileBloodType != null) {
+            tvProfileBloodType.setText((bloodType != null && !bloodType.trim().isEmpty()) ? bloodType : "Chưa cập nhật");
+        }
+        if (tvProfileInsuranceNumber != null) {
+            tvProfileInsuranceNumber.setText((address != null && !address.trim().isEmpty()) ? address : "Chưa cập nhật");
+        }
+    }
+
+    private String calculateInitials(String fullName, String email) {
+        if (fullName != null && !fullName.trim().isEmpty()) {
+            String[] parts = fullName.trim().split("\\s+");
+            if (parts.length >= 2) {
+                return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+            }
+            return fullName.substring(0, Math.min(2, fullName.length())).toUpperCase();
+        }
+        if (email != null && !email.trim().isEmpty()) {
+            String namePart = email.split("@")[0];
+            return namePart.substring(0, Math.min(2, namePart.length())).toUpperCase();
+        }
+        return "BN";
+    }
+
+    private String extractGreetingName(String name) {
+        if (name == null || name.trim().isEmpty()) return "bạn";
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length > 1) {
+            return parts[parts.length - 1];
+        }
+        return parts[0];
+    }
+
+    private void fetchLatestPatientData() {
+        String userId = sessionManager.getUserId();
+        if (userId == null || userId.isEmpty()) return;
+
+        // Fetch Profile from DB
+        authRepository.getMyProfile(userId).enqueue(new Callback<List<Profile>>() {
+            @Override
+            public void onResponse(Call<List<Profile>> call, Response<List<Profile>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    Profile profile = response.body().get(0);
+                    sessionManager.saveProfile(profile);
+                    populateUserData();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Profile>> call, Throwable t) {
+                Log.e("PatientActivity", "Failed to fetch profile: " + t.getMessage());
+            }
+        });
+
+        // Fetch Patient record from DB
+        patientRepository.getPatientByProfileId(userId).enqueue(new Callback<List<Patient>>() {
+            @Override
+            public void onResponse(Call<List<Patient>> call, Response<List<Patient>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    Patient patient = response.body().get(0);
+                    sessionManager.savePatient(patient);
+                    populateUserData();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Patient>> call, Throwable t) {
+                Log.e("PatientActivity", "Failed to fetch patient record: " + t.getMessage());
+            }
+        });
     }
 
     private void setupHomeScreen() {
