@@ -1,0 +1,470 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="25dp">
+
+        <!-- 1. TIEU DE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Quản lý lịch hẹn"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="Theo dõi và điều phối lịch khám tại phòng khám"
+            android:textColor="@color/text_muted"
+            android:textSize="11sp" />
+
+        <!-- 2. LOC NGAY, BAC SI, KHOA -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="17dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <TextView
+                android:id="@+id/apptFilterDate"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_appt_outline"
+                android:gravity="center"
+                android:text="Ngày    ▾"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/apptFilterDoctor"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_appt_outline"
+                android:gravity="center"
+                android:text="Bác sĩ    ▾"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <TextView
+                android:id="@+id/apptFilterDepartment"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_appt_outline"
+                android:gravity="center"
+                android:text="Khoa    ▾"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+
+        <!-- 3. LOC TRANG THAI HANG 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <TextView
+                android:id="@+id/apptChipAll"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_mint_card"
+                android:gravity="center"
+                android:text="Tất cả"
+                android:textColor="@color/teal"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/apptChipPending"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1.45"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_appt_pill"
+                android:gravity="center"
+                android:text="Chờ xác nhận"
+                android:textColor="#C58A16"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/apptChipConfirmed"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1.45"
+                android:background="@drawable/bg_appt_pill"
+                android:gravity="center"
+                android:text="Đã xác nhận"
+                android:textColor="@color/teal"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 4. LOC TRANG THAI HANG 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/apptChipDone"
+                android:layout_width="94dp"
+                android:layout_height="33dp"
+                android:layout_marginEnd="7dp"
+                android:background="@drawable/bg_appt_pill"
+                android:gravity="center"
+                android:text="Đã khám"
+                android:textColor="@color/blue"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/apptChipCancelled"
+                android:layout_width="94dp"
+                android:layout_height="33dp"
+                android:background="@drawable/bg_appt_pill"
+                android:gravity="center"
+                android:text="Đã hủy"
+                android:textColor="@color/coral"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 5. TIEU DE DANH SACH LICH HEN -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/apptListTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lịch hẹn ngày 24/06"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/apptTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:text="2 lịch hẹn"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 6. LICH HEN NGUYEN MINH ANH -->
+        <LinearLayout
+            android:id="@+id/appointmentCardMinhAnh"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="12dp">
+
+            <!-- MA LICH HEN VA TRANG THAI -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Mã LH · LH-240601"
+                    android:textColor="@color/text_muted"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/appointmentStatusMinhAnh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/bg_appt_pending"
+                    android:gravity="center"
+                    android:minWidth="102dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp"
+                    android:text="Chờ xác nhận"
+                    android:textColor="#C58A16"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- THONG TIN BENH NHAN -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:text="Bệnh nhân"
+                android:textColor="@color/text_muted"
+                android:textSize="10sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Nguyễn Minh Anh"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="BS. Maya Chen · Tim mạch"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- THOI GIAN KHAM -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:src="@drawable/ic_appt_clock"
+                    android:contentDescription="Giờ khám" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="08:30 · 24/06/2024"
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- XEM CHI TIET -->
+            <FrameLayout
+                android:id="@+id/appointmentOpenMinhAnh"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_appt_detail"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="Xem chi tiết"
+                    android:textColor="@color/teal"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="10dp"
+                    android:src="@drawable/ic_appt_chevron"
+                    android:contentDescription="Mở chi tiết" />
+            </FrameLayout>
+
+        </LinearLayout>
+
+        <!-- 7. LICH HEN TRAN QUOC HUY -->
+        <LinearLayout
+            android:id="@+id/appointmentCardQuocHuy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="11dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Mã LH · LH-240602"
+                    android:textColor="@color/text_muted"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/appointmentStatusQuocHuy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="2dp"
+                    android:background="@drawable/bg_appt_confirmed"
+                    android:gravity="center"
+                    android:minWidth="102dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="6dp"
+                    android:text="Đã xác nhận"
+                    android:textColor="@color/teal"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:text="Bệnh nhân"
+                android:textColor="@color/text_muted"
+                android:textSize="10sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Trần Quốc Huy"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="BS. Alex Rivera · Nội tổng quát"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- THOI GIAN KHAM -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="15dp"
+                    android:layout_height="15dp"
+                    android:src="@drawable/ic_appt_clock"
+                    android:contentDescription="Giờ khám" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="09:15 · 24/06/2024"
+                    android:textColor="@color/text_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- XEM CHI TIET -->
+            <FrameLayout
+                android:id="@+id/appointmentOpenQuocHuy"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_appt_detail"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="Xem chi tiết"
+                    android:textColor="@color/teal"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="10dp"
+                    android:src="@drawable/ic_appt_chevron"
+                    android:contentDescription="Mở chi tiết" />
+            </FrameLayout>
+
+        </LinearLayout>
+
+        <!-- 8. THONG BAO KHI KHONG CO LICH HEN -->
+        <TextView
+            android:id="@+id/apptEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="Không có lịch hẹn phù hợp"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <!-- 9. PHAN TRANG -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/apptFooterCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Hiển thị 2 trong 2 lịch hẹn"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                android:text="Trang 1 / 1"
+                android:textColor="@color/teal"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

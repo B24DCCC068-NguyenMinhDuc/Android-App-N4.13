@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
+    android:background="@color/screen"
     android:fillViewport="true"
     android:scrollbars="none">
 
@@ -10,164 +11,486 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp"
-        android:paddingBottom="32dp">
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="30dp">
 
+        <!-- NGAY THANG -->
         <TextView
-            style="@style/Text.Eyebrow"
-            android:layout_width="wrap_content"
+            android:id="@+id/adminToday"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="MONDAY, JUNE 24" />
+            android:text="THỨ HAI, 24 THÁNG 6"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:textStyle="bold"/>
 
+        <!-- LOI CHAO -->
         <TextView
-            style="@style/Text.PageTitle"
-            android:layout_width="wrap_content"
+            android:id="@+id/adminGreeting"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Good morning, Jordan" />
+            android:layout_marginTop="5dp"
+            android:text="Chào buổi sáng, Jordan"
+            android:textColor="@color/text_primary"
+            android:textSize="23sp"
+            android:textStyle="bold"/>
 
-        <TextView
-            style="@style/Text.BodyMuted"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Here’s what’s happening at Carely today." />
-
-        <!-- Quick Stats Cards Row -->
+        <!-- BA THE THONG KE -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            android:layout_marginTop="18dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
 
+            <!-- BAC SI TRUC -->
             <LinearLayout
-                style="@style/Card"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="4dp"
+                android:layout_height="110dp"
                 android:layout_weight="1"
-                android:minHeight="110dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="12dp">
 
                 <TextView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_mint_card"
-                    android:gravity="center"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="DR"
                     android:textColor="@color/teal"
                     android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
+                    android:id="@+id/adminDoctorCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="42"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textSize="24sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Active doctors"
+                    android:layout_marginTop="3dp"
+                    android:text="Bác sĩ trực"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="10sp"/>
             </LinearLayout>
 
+            <!-- BENH NHAN -->
             <LinearLayout
-                style="@style/Card"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="3dp"
+                android:layout_height="110dp"
                 android:layout_weight="1"
-                android:minHeight="110dp"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="12dp">
 
                 <TextView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_mint_card"
-                    android:gravity="center"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="PT"
                     android:textColor="@color/blue"
                     android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
+                    android:id="@+id/adminPatientCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="186"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textSize="24sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Patients today"
+                    android:layout_marginTop="3dp"
+                    android:text="Bệnh nhân"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="10sp"/>
             </LinearLayout>
 
+            <!-- LICH HEN -->
             <LinearLayout
-                style="@style/Card"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_height="110dp"
                 android:layout_weight="1"
-                android:minHeight="110dp"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="12dp">
 
                 <TextView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="@drawable/bg_mint_card"
-                    android:gravity="center"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:text="AP"
                     android:textColor="@color/coral"
                     android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"/>
 
                 <TextView
+                    android:id="@+id/adminAppointmentCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="12dp"
                     android:text="68"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textSize="24sp"
+                    android:textStyle="bold"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Appointments"
+                    android:layout_marginTop="3dp"
+                    android:text="Lịch hẹn"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="10sp"/>
             </LinearLayout>
+
         </LinearLayout>
 
-        <!-- Revenue Highlight Banner -->
+        <!-- DOANH THU THANG -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="146dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/bg_teal_card"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp">
+
+            <!-- THONG TIN DOANH THU -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DOANH THU THÁNG NÀY"
+                    android:textColor="@color/white"
+                    android:textSize="10sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/adminRevenueValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="$128,450"
+                    android:textColor="@color/white"
+                    android:textSize="27sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="↗  +12.4% so với tháng trước"
+                    android:textColor="#D5FFF1"
+                    android:textSize="10sp"/>
+
+                <TextView
+                    android:id="@+id/adminReportLink"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Xem báo cáo       →"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true"/>
+            </LinearLayout>
+
+            <!-- BIEU DO COT -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="76dp"
+                android:orientation="horizontal"
+                android:gravity="bottom">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="25dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_admin_chart_bar"/>
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="37dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_admin_chart_bar"/>
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="33dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_admin_chart_bar"/>
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="47dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_admin_chart_bar"/>
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="43dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_admin_chart_bar"/>
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="59dp"
+                    android:layout_marginEnd="5dp"
+                    android:background="@drawable/bg_admin_chart_bar"/>
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="72dp"
+                    android:background="@drawable/bg_admin_chart_bar_light"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- TIEU DE LICH TRUC -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_teal_card"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:minHeight="120dp"
+            android:layout_marginTop="23dp"
             android:orientation="horizontal"
-            android:padding="20dp">
+            android:gravity="center_vertical">
 
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lịch trực hôm nay"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/adminScheduleDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="24/06"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp"/>
+        </LinearLayout>
+
+        <!-- DANH SACH BAC SI -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+
+            <!-- BAC SI MAYA -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="61dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
+                    android:text="MC"
+                    android:textColor="@color/teal_dark"
+                    android:textSize="11sp"
+                    android:textStyle="bold"/>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BS. Maya Chen"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Tim mạch · 07:00–15:00"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10sp"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_admin_status_mint"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="5dp"
+                    android:text="Đang trực"
+                    android:textColor="@color/teal_dark"
+                    android:textSize="10sp"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/line"/>
+
+            <!-- BAC SI ALEX -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="61dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
+                    android:text="AR"
+                    android:textColor="@color/teal_dark"
+                    android:textSize="11sp"
+                    android:textStyle="bold"/>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BS. Alex Rivera"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Nội tổng quát · 07:00–15:00"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10sp"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_admin_status_mint"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="5dp"
+                    android:text="Đang trực"
+                    android:textColor="@color/teal_dark"
+                    android:textSize="10sp"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/line"/>
+
+            <!-- BAC SI EMMA -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="61dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_avatar"
+                    android:gravity="center"
+                    android:text="EW"
+                    android:textColor="@color/teal_dark"
+                    android:textSize="11sp"
+                    android:textStyle="bold"/>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="BS. Emma Wilson"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Nhi khoa · 15:00–23:00"
+                        android:textColor="@color/text_muted"
+                        android:textSize="10sp"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_admin_status_gray"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="5dp"
+                    android:text="Ca sau"
+                    android:textColor="@color/text_muted"
+                    android:textSize="10sp"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- THU CHI -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="23dp"
+            android:text="Thu &amp; Chi"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:padding="14dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:baselineAligned="false">
+
+            <!-- TONG THU -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -177,197 +500,54 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="THIS MONTH REVENUE"
-                    android:textColor="@color/mint_deep"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:text="●  Tổng thu"
+                    android:textColor="@color/teal"
+                    android:textSize="11sp"/>
 
                 <TextView
+                    android:id="@+id/adminIncomeValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="5dp"
                     android:text="$128,450"
-                    android:textColor="@color/white"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold"/>
+            </LinearLayout>
+
+            <!-- DUONG PHAN CACH -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="43dp"
+                android:background="@color/line"/>
+
+            <!-- TONG CHI -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="+12.4% from last month"
-                    android:textColor="@color/mint_deep"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <!-- Visual Bar Chart Representation -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:gravity="bottom"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@color/mint_deep" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="28dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@color/mint_deep" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="22dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@color/mint_deep" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="36dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@color/mint_deep" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="30dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@color/mint_deep" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="44dp"
-                    android:layout_marginEnd="4dp"
-                    android:background="@color/white" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="40dp"
-                    android:background="@color/mint_deep" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Doctor Coverage Section -->
-        <TextView
-            style="@style/Text.SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Today’s coverage" />
-
-        <LinearLayout
-            style="@style/Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical">
-
-            <include layout="@layout/row_doctor_maya" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/line" />
-
-            <include layout="@layout/row_doctor_alex" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/line" />
-
-            <include layout="@layout/row_doctor_emma" />
-        </LinearLayout>
-
-        <!-- Income & Outcome Section -->
-        <TextView
-            style="@style/Text.SectionTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="Income &amp; outcome" />
-
-        <LinearLayout
-            style="@style/Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="vertical">
-
-            <!-- Income -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Total income"
-                    android:textColor="@color/teal"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="+12.4%"
-                    android:textColor="@color/teal"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="$128,450"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginVertical="14dp"
-                android:background="@color/line" />
-
-            <!-- Outcome -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Total outcome"
+                    android:text="●  Tổng chi"
                     android:textColor="@color/coral"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="11sp"/>
 
                 <TextView
+                    android:id="@+id/adminExpenseValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="-4.1%"
-                    android:textColor="@color/coral"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="5dp"
+                    android:text="$76,210"
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp"
+                    android:textStyle="bold"/>
             </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="$76,210"
-                android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
         </LinearLayout>
+
     </LinearLayout>
 </ScrollView>
