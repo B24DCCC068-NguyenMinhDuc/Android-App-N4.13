@@ -1,0 +1,516 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <!-- TIÊU ĐỀ -->
+        <TextView
+            style="@style/StaffTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Quản lý nhân sự" />
+
+        <TextView
+            style="@style/StaffSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Quản lý tài khoản bác sĩ và bệnh nhân" />
+
+        <!-- 2 TAB NHÂN SỰ / KHOA PHÒNG -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_tab_container"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/adminStaffTabAccounts"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_tab_white"
+                android:gravity="center"
+                android:text="Tài khoản nhân sự"
+                android:textColor="@color/teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/adminStaffTabDepartments"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Khoa / Phòng ban"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <!-- TIM KIEM -->
+        <EditText
+            android:id="@+id/adminStaffSearch"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="⌕  Tìm theo tên hoặc mã tài khoản"
+            android:inputType="text"
+            android:paddingHorizontal="14dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="13sp" />
+
+        <!-- BO LOC -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:baselineAligned="false">
+
+            <TextView
+                android:id="@+id/adminStaffFilterAll"
+                style="@style/StaffChipActive"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Tất cả" />
+
+            <TextView
+                android:id="@+id/adminStaffFilterDoctor"
+                style="@style/StaffChip"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Bác sĩ" />
+
+            <TextView
+                android:id="@+id/adminStaffFilterPatient"
+                style="@style/StaffChip"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="Bệnh nhân" />
+        </LinearLayout>
+
+        <!-- THEM TAI KHOAN -->
+        <TextView
+            android:id="@+id/adminStaffAdd"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_button"
+            android:gravity="center"
+            android:text="＋  Thêm tài khoản"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- DANH SACH -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Danh sách tài khoản"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="228 tài khoản"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- CAC TAI KHOAN MAU -->
+        <LinearLayout
+            android:id="@+id/adminStaffList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 1. MAYA CHEN -->
+            <LinearLayout
+                android:id="@+id/staffCardMaya"
+                style="@style/StaffCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffAvatar"
+                        android:text="MC" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/staffNameMaya"
+                            style="@style/StaffName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="BS. Maya Chen" />
+
+                        <TextView
+                            style="@style/StaffNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="BS-001 · Tim mạch" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/staffEditMaya"
+                        style="@style/StaffAction"
+                        android:text="✎"
+                        android:textColor="@color/blue" />
+
+                    <TextView
+                        android:id="@+id/staffDeleteMaya"
+                        style="@style/StaffAction"
+                        android:text="✕"
+                        android:textColor="@color/coral" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Bác sĩ"
+                        android:textColor="@color/teal" />
+
+                    <TextView
+                        android:id="@+id/staffStatusMaya"
+                        style="@style/StaffNote"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hoạt động"
+                        android:textColor="@color/teal" />
+
+                    <Switch
+                        android:id="@+id/staffSwitchMaya"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:checked="true"
+                        android:showText="false" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 2. ALEX RIVERA -->
+            <LinearLayout
+                android:id="@+id/staffCardAlex"
+                style="@style/StaffCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffAvatar"
+                        android:text="AR" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/staffNameAlex"
+                            style="@style/StaffName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="BS. Alex Rivera" />
+
+                        <TextView
+                            style="@style/StaffNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="BS-002 · Nội tổng quát" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/staffEditAlex"
+                        style="@style/StaffAction"
+                        android:text="✎"
+                        android:textColor="@color/blue" />
+
+                    <TextView
+                        android:id="@+id/staffDeleteAlex"
+                        style="@style/StaffAction"
+                        android:text="✕"
+                        android:textColor="@color/coral" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Bác sĩ"
+                        android:textColor="@color/teal" />
+
+                    <TextView
+                        android:id="@+id/staffStatusAlex"
+                        style="@style/StaffNote"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hoạt động"
+                        android:textColor="@color/teal" />
+
+                    <Switch
+                        android:id="@+id/staffSwitchAlex"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:checked="true"
+                        android:showText="false" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. NGUYEN MINH ANH -->
+            <LinearLayout
+                android:id="@+id/staffCardMinhAnh"
+                style="@style/StaffCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffAvatar"
+                        android:text="NA" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/staffNameMinhAnh"
+                            style="@style/StaffName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Nguyễn Minh Anh" />
+
+                        <TextView
+                            style="@style/StaffNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="BN-018 · Nữ, 32 tuổi" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/staffEditMinhAnh"
+                        style="@style/StaffAction"
+                        android:text="✎"
+                        android:textColor="@color/blue" />
+
+                    <TextView
+                        android:id="@+id/staffDeleteMinhAnh"
+                        style="@style/StaffAction"
+                        android:text="✕"
+                        android:textColor="@color/coral" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Bệnh nhân"
+                        android:textColor="@color/blue" />
+
+                    <TextView
+                        android:id="@+id/staffStatusMinhAnh"
+                        style="@style/StaffNote"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hoạt động"
+                        android:textColor="@color/teal" />
+
+                    <Switch
+                        android:id="@+id/staffSwitchMinhAnh"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:checked="true"
+                        android:showText="false" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 4. TRAN QUOC HUY -->
+            <LinearLayout
+                android:id="@+id/staffCardQuocHuy"
+                style="@style/StaffCard">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffAvatar"
+                        android:text="TH" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/staffNameQuocHuy"
+                            style="@style/StaffName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Trần Quốc Huy" />
+
+                        <TextView
+                            style="@style/StaffNote"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="3dp"
+                            android:text="BN-019 · Nam, 45 tuổi" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/staffEditQuocHuy"
+                        style="@style/StaffAction"
+                        android:text="✎"
+                        android:textColor="@color/blue" />
+
+                    <TextView
+                        android:id="@+id/staffDeleteQuocHuy"
+                        style="@style/StaffAction"
+                        android:text="✕"
+                        android:textColor="@color/coral" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Bệnh nhân"
+                        android:textColor="@color/blue" />
+
+                    <TextView
+                        android:id="@+id/staffStatusQuocHuy"
+                        style="@style/StaffNote"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Khóa"
+                        android:textColor="@color/text_muted" />
+
+                    <Switch
+                        android:id="@+id/staffSwitchQuocHuy"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:checked="false"
+                        android:showText="false" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- PHAN TRANG -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/adminStaffFooter"
+                style="@style/StaffSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Hiển thị 4 trong 228 tài khoản" />
+
+            <TextView
+                style="@style/StaffSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Trang 1 / 57"
+                android:textColor="@color/teal" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

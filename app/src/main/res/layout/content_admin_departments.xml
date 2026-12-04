@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="26dp">
+
+        <!-- TIEU DE -->
+        <TextView
+            style="@style/StaffTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Quản lý nhân sự" />
+
+        <TextView
+            style="@style/StaffSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Quản lý khoa và phòng ban bệnh viện" />
+
+        <!-- HAI TAB -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_tab_container"
+            android:orientation="horizontal"
+            android:padding="7dp"
+            android:baselineAligned="false">
+
+            <!-- TAB TAI KHOAN - KHONG DUOC CHON -->
+            <TextView
+                android:id="@+id/adminDeptAccounts"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Tài khoản nhân sự"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <!-- TAB KHOA PHONG - DANG DUOC CHON -->
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_admin_tab_white"
+                android:gravity="center"
+                android:text="Khoa / Phòng ban"
+                android:textColor="@color/teal"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <!-- THANH TIM KIEM -->
+        <EditText
+            android:id="@+id/adminDeptSearch"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="⌕  Tìm khoa hoặc phòng ban"
+            android:inputType="text"
+            android:paddingHorizontal="14dp"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="13sp" />
+
+        <!-- NUT THEM KHOA -->
+        <TextView
+            android:id="@+id/adminDeptAdd"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_button"
+            android:gravity="center"
+            android:text="＋  Thêm khoa mới"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <!-- TIEU DE DANH SACH -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Danh sách khoa / phòng"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/adminDeptCount"
+                style="@style/StaffSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="4 khoa" />
+        </LinearLayout>
+
+        <!-- DANH SACH 4 KHOA -->
+        <LinearLayout
+            android:id="@+id/adminDeptList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 1. KHOA TIM MACH -->
+            <LinearLayout
+                android:id="@+id/deptCardHeart"
+                style="@style/StaffCard"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/deptNameHeart"
+                        style="@style/StaffName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Khoa Tim mạch" />
+
+                    <TextView
+                        android:id="@+id/deptEditHeart"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✎"
+                        android:textColor="@color/blue"
+                        android:clickable="true" />
+
+                    <TextView
+                        android:id="@+id/deptDeleteHeart"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✕"
+                        android:textColor="@color/coral"
+                        android:clickable="true" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/StaffNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Trưởng khoa: BS. Maya Chen" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffChipActive"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="12 bác sĩ" />
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="16dp"
+                        android:gravity="end|center_vertical"
+                        android:text="Phòng 301–305" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 2. KHOA THAN KINH -->
+            <LinearLayout
+                android:id="@+id/deptCardNeuro"
+                style="@style/StaffCard"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/deptNameNeuro"
+                        style="@style/StaffName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Khoa Thần kinh" />
+
+                    <TextView
+                        android:id="@+id/deptEditNeuro"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✎"
+                        android:textColor="@color/blue"
+                        android:clickable="true" />
+
+                    <TextView
+                        android:id="@+id/deptDeleteNeuro"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✕"
+                        android:textColor="@color/coral"
+                        android:clickable="true" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/StaffNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Trưởng khoa: BS. Alex Rivera" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffChipActive"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="8 bác sĩ" />
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="16dp"
+                        android:gravity="end|center_vertical"
+                        android:text="Phòng 201–204" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 3. KHOA NHI -->
+            <LinearLayout
+                android:id="@+id/deptCardPediatric"
+                style="@style/StaffCard"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/deptNamePediatric"
+                        style="@style/StaffName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Khoa Nhi" />
+
+                    <TextView
+                        android:id="@+id/deptEditPediatric"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✎"
+                        android:textColor="@color/blue"
+                        android:clickable="true" />
+
+                    <TextView
+                        android:id="@+id/deptDeletePediatric"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✕"
+                        android:textColor="@color/coral"
+                        android:clickable="true" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/StaffNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Trưởng khoa: BS. Emma Wilson" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffChipActive"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="10 bác sĩ" />
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="16dp"
+                        android:gravity="end|center_vertical"
+                        android:text="Phòng 101–106" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 4. KHOA NOI TONG QUAT -->
+            <LinearLayout
+                android:id="@+id/deptCardGeneral"
+                style="@style/StaffCard"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/deptNameGeneral"
+                        style="@style/StaffName"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Khoa Nội tổng quát" />
+
+                    <TextView
+                        android:id="@+id/deptEditGeneral"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✎"
+                        android:textColor="@color/blue"
+                        android:clickable="true" />
+
+                    <TextView
+                        android:id="@+id/deptDeleteGeneral"
+                        style="@style/StaffAction"
+                        android:gravity="center"
+                        android:text="✕"
+                        android:textColor="@color/coral"
+                        android:clickable="true" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/StaffNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Trưởng khoa: BS. Trần Minh" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/StaffChipActive"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="12 bác sĩ" />
+
+                    <TextView
+                        style="@style/StaffNote"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="16dp"
+                        android:gravity="end|center_vertical"
+                        android:text="Phòng 107–112" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
