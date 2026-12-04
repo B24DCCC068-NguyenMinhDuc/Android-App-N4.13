@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/screen"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="24dp">
+
+        <!-- ============================= -->
+        <!-- 1. TIEU DE QUAN LY LICH TRUC -->
+        <!-- ============================= -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Quản lý lịch trực"
+            android:textColor="@color/text_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Duyệt yêu cầu và điều phối ca trực"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp" />
+
+        <!-- ============================= -->
+        <!-- 2. TAB THEO NGAY / THEO TUAN -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_tab_container"
+            android:orientation="horizontal"
+            android:padding="5dp"
+            android:baselineAligned="false">
+
+            <!-- TAB THEO NGAY - DUOC CHON -->
+            <TextView
+                android:id="@+id/dutyTabDay"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_admin_tab_white"
+                android:gravity="center"
+                android:text="Theo ngày"
+                android:textColor="@color/teal"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <!-- TAB THEO TUAN -->
+            <TextView
+                android:id="@+id/dutyTabWeek"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Theo tuần"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 3. THANG VA NGAY HIEN TAI -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Tháng 6, 2024"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/dutySelectedDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="Hôm nay · 24/06"
+                android:textColor="@color/teal"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 4. LICH 7 NGAY -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <!-- THU 2 -->
+            <TextView
+                android:id="@+id/dutyDay24"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_button"
+                android:gravity="center"
+                android:text="T2&#10;24"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- THU 3 -->
+            <TextView
+                android:id="@+id/dutyDay25"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_chip_unselected"
+                android:gravity="center"
+                android:text="T3&#10;25"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- THU 4 -->
+            <TextView
+                android:id="@+id/dutyDay26"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_chip_unselected"
+                android:gravity="center"
+                android:text="T4&#10;26"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- THU 5 -->
+            <TextView
+                android:id="@+id/dutyDay27"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_chip_unselected"
+                android:gravity="center"
+                android:text="T5&#10;27"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- THU 6 -->
+            <TextView
+                android:id="@+id/dutyDay28"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_chip_unselected"
+                android:gravity="center"
+                android:text="T6&#10;28"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- THU 7 -->
+            <TextView
+                android:id="@+id/dutyDay29"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_chip_unselected"
+                android:gravity="center"
+                android:text="T7&#10;29"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+            <!-- CHU NHAT -->
+            <TextView
+                android:id="@+id/dutyDay30"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_chip_unselected"
+                android:gravity="center"
+                android:text="CN&#10;30"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 5. YEU CAU DANG KY TRUC -->
+        <!-- ============================= -->
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="Yêu cầu đăng ký trực (Chờ duyệt)"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- ============================= -->
+        <!-- 5.1. BAC SI MAYA CHEN -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:id="@+id/dutyPendingMaya"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <!-- TEN BAC SI VA CHUYEN KHOA -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="BS. Maya Chen"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- DA CHINH LE SANG TRAI -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="14dp"
+                    android:text="Tim mạch"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+            <!-- THONG TIN CA TRUC -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="◷  Ca sáng 08:00–16:00 · Phòng 302"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+
+            <!-- KET QUA DUYET -->
+            <TextView
+                android:id="@+id/dutyResultMaya"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/teal"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <!-- NUT XAC NHAN VA TU CHOI -->
+            <LinearLayout
+                android:id="@+id/dutyActionsMaya"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <TextView
+                    android:id="@+id/dutyApproveMaya"
+                    android:layout_width="0dp"
+                    android:layout_height="39dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_button"
+                    android:gravity="center"
+                    android:text="Xác nhận"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/dutyRejectMaya"
+                    android:layout_width="0dp"
+                    android:layout_height="39dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_admin_duty_reject"
+                    android:gravity="center"
+                    android:text="Từ chối"
+                    android:textColor="@color/coral"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 5.2. BAC SI ALEX RIVERA -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:id="@+id/dutyPendingAlex"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="BS. Alex Rivera"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- DA CHINH LE SANG TRAI -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="14dp"
+                    android:text="Nội tổng quát"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="◷  Ca chiều 16:00–23:00 · Phòng 205"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dutyResultAlex"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:textColor="@color/teal"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/dutyActionsAlex"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <TextView
+                    android:id="@+id/dutyApproveAlex"
+                    android:layout_width="0dp"
+                    android:layout_height="39dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_button"
+                    android:gravity="center"
+                    android:text="Xác nhận"
+                    android:textColor="@color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/dutyRejectAlex"
+                    android:layout_width="0dp"
+                    android:layout_height="39dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_admin_duty_reject"
+                    android:gravity="center"
+                    android:text="Từ chối"
+                    android:textColor="@color/coral"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 6. LICH TRUC DA PHAN CONG -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lịch trực đã phân công"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/dutyAssignedCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="2 ca"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 6.1. CA TRUC ALEX RIVERA -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:id="@+id/dutyAssignedAlex"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="18dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="BS. Alex Rivera"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/dutyAssignedTimeAlex"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Ca sáng 07:00–15:00 · P.205"
+                    android:textColor="@color/text_muted"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
+
+            <!-- NUT SUA -->
+            <TextView
+                android:id="@+id/dutyEditAlex"
+                android:layout_width="43dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="✎&#10;Sửa"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+
+            <!-- NUT HUY -->
+            <TextView
+                android:id="@+id/dutyCancelAlex"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="⊗&#10;Hủy lịch"
+                android:textColor="@color/coral"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 6.2. CA TRUC EMMA WILSON -->
+        <!-- ============================= -->
+
+        <LinearLayout
+            android:id="@+id/dutyAssignedEmma"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="18dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="BS. Emma Wilson"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/dutyAssignedTimeEmma"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Ca chiều 15:00–23:00 · P.201"
+                    android:textColor="@color/text_muted"
+                    android:textSize="10sp" />
+
+            </LinearLayout>
+
+            <!-- NUT SUA -->
+            <TextView
+                android:id="@+id/dutyEditEmma"
+                android:layout_width="43dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="✎&#10;Sửa"
+                android:textColor="@color/text_muted"
+                android:textSize="11sp" />
+
+            <!-- NUT HUY -->
+            <TextView
+                android:id="@+id/dutyCancelEmma"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
+                android:gravity="center"
+                android:text="⊗&#10;Hủy lịch"
+                android:textColor="@color/coral"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <!-- ============================= -->
+        <!-- 7. THONG BAO NGAY KHONG CO LICH -->
+        <!-- ============================= -->
+
+        <TextView
+            android:id="@+id/dutyEmptyMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="Không có lịch trực mẫu cho ngày này"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+</ScrollView>

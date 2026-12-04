@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/appointmentOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#9EA0AA"
+    android:padding="18dp"
+    tools:ignore="HardcodedText">
+
+    <!-- THE TRANG O GIUA NEN XAM -->
+    <ScrollView
+        android:id="@+id/appointmentCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_appointment_modal"
+        android:clipToOutline="true"
+        android:scrollbars="none"
+        android:fillViewport="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="16dp">
+
+            <!-- HEADER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Chi tiết lịch hẹn"
+                    android:textColor="#172033"
+                    android:textSize="21sp"
+                    android:textStyle="bold"
+                    android:includeFontPadding="false"/>
+
+                <!-- NUT X TRON -->
+                <FrameLayout
+                    android:id="@+id/appointmentDialogClose"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Đóng">
+
+                    <TextView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_appointment_close"
+                        android:gravity="center"
+                        android:text="×"
+                        android:textColor="#64748B"
+                        android:textSize="26sp"/>
+                </FrameLayout>
+            </LinearLayout>
+
+            <!-- MA LICH HEN VA TRANG THAI -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/appointmentDialogCode"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Mã LH · LH-240601"
+                    android:textColor="#64748B"
+                    android:textSize="12sp"/>
+
+                <TextView
+                    android:id="@+id/appointmentDialogStatus"
+                    android:layout_width="116dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_appointment_pending"
+                    android:gravity="center"
+                    android:text="Chờ xác nhận"
+                    android:textColor="#D97706"
+                    android:textSize="12sp"
+                    android:textStyle="bold"/>
+            </LinearLayout>
+
+            <!-- DUONG PHAN CACH -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="17dp"
+                android:background="#E2E8F0"/>
+
+            <!-- THONG TIN BENH NHAN -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="19dp"
+                android:text="THÔNG TIN BỆNH NHÂN"
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/appointmentDialogPatient"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Nguyễn Minh Anh"
+                android:textColor="#172033"
+                android:textSize="19sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="12/03/1992 · Nữ · 32 tuổi"
+                android:textColor="#64748B"
+                android:textSize="12sp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="Điện thoại: 090 123 4567"
+                android:textColor="#172033"
+                android:textSize="12sp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="7dp"
+                android:text="Mã bệnh nhân: BN-018"
+                android:textColor="#8490A0"
+                android:textSize="11sp"/>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="19dp"
+                android:background="#E2E8F0"/>
+
+            <!-- BAC SI PHU TRACH -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="19dp"
+                android:text="BÁC SĨ PHỤ TRÁCH"
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/appointmentDialogDoctor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="BS. Maya Chen"
+                android:textColor="#172033"
+                android:textSize="17sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/appointmentDialogDoctorInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="BS-001 · Khoa Tim mạch"
+                android:textColor="#8490A0"
+                android:textSize="12sp"/>
+
+            <!-- GIO KHAM + DIA DIEM -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="68dp"
+                android:layout_marginTop="17dp"
+                android:background="#F8FAFC"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Giờ khám"
+                        android:textColor="#8490A0"
+                        android:textSize="10sp"/>
+
+                    <TextView
+                        android:id="@+id/appointmentDialogTime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="08:30 · 24/06/2024"
+                        android:textColor="#0D9488"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Địa điểm"
+                        android:textColor="#8490A0"
+                        android:textSize="10sp"/>
+
+                    <TextView
+                        android:id="@+id/appointmentDialogRoom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Phòng 302"
+                        android:textColor="#172033"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- TRIEU CHUNG -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="19dp"
+                android:text="TRIỆU CHỨNG / LÝ DO KHÁM"
+                android:textColor="#64748B"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/appointmentDialogReason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="65dp"
+                android:layout_marginTop="9dp"
+                android:background="#F8FAFC"
+                android:gravity="center_vertical"
+                android:padding="12dp"
+                android:text="Đau ngực nhẹ, hồi hộp khi vận động trong 2 ngày gần đây."
+                android:textColor="#172033"
+                android:textSize="12sp"
+                android:lineSpacingExtra="3dp"/>
+
+            <!-- CAP NHAT TRANG THAI -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Cập nhật trạng thái"
+                android:textColor="#172033"
+                android:textSize="14sp"
+                android:textStyle="bold"/>
+
+            <!-- HANG 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <TextView
+                    android:id="@+id/appointmentStatusPending"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_appointment_option"
+                    android:gravity="center"
+                    android:text="Chờ xác nhận"
+                    android:textColor="#C58A16"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+                <TextView
+                    android:id="@+id/appointmentStatusConfirmed"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_appointment_option"
+                    android:gravity="center"
+                    android:text="Đã xác nhận"
+                    android:textColor="#0D9488"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
+            </LinearLayout>
+
+            <!-- HANG 2 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <TextView
+                    android:id="@+id/appointmentStatusCompleted"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_appointment_option"
+                    android:gravity="center"
+                    android:text="Đã khám"
+                    android:textColor="#2563EB"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
+
+                <TextView
+                    android:id="@+id/appointmentStatusCancelled"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_appointment_option"
+                    android:gravity="center"
+                    android:text="Đã hủy"
+                    android:textColor="#F43F63"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
+            </LinearLayout>
+
+            <!-- NUT HOAN TAT -->
+            <TextView
+                android:id="@+id/appointmentDialogSave"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_appointment_save"
+                android:gravity="center"
+                android:text="Hoàn tất"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true"/>
+
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>
