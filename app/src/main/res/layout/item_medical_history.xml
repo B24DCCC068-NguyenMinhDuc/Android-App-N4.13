@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/CarelyCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvHistoryExamDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="24/06/2026"
+            android:textColor="@color/teal_dark"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvHistoryToggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Thu gọn"
+            android:textColor="@color/teal"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvHistoryDoctorName"
+        style="@style/CarelyBodyMuted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="BS. Maya Chen"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/tvHistoryDiagnosis"
+        style="@style/CarelyBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Chẩn đoán: Tăng huyết áp ổn định"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvHistoryVitals"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_role_default"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:text="HA: 130/80 · Nhịp tim: 76"
+        android:textColor="@color/text_muted"
+        android:textSize="12sp" />
+</LinearLayout>

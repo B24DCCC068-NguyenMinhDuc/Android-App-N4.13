@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:scrollbars="none">
+    android:scrollbars="none"
+    tools:ignore="HardcodedText">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -14,27 +16,30 @@
         android:paddingBottom="32dp">
 
         <TextView
+            android:id="@+id/tvDoctorDashboardDate"
             style="@style/Text.Eyebrow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="MONDAY, JUNE 24" />
+            android:text="THỨ HAI, 24 THÁNG 6" />
 
         <TextView
+            android:id="@+id/tvDoctorGreeting"
             style="@style/Text.PageTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Hello, Dr. Maya" />
+            android:text="Xin chào, BS. Maya" />
 
         <TextView
+            android:id="@+id/tvDoctorAppointmentSummary"
             style="@style/Text.BodyMuted"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="You have 6 appointments scheduled today." />
+            android:text="Bạn có 6 lịch hẹn hôm nay" />
 
-        <!-- Next Appointment Highlight Card -->
         <LinearLayout
+            android:id="@+id/cardNextAppointment"
             style="@style/Card.Selectable"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -43,38 +48,23 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="NEXT APPOINTMENT"
-                    android:textColor="@color/mint_deep"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="in 20 min"
-                    android:textColor="@color/mint_deep"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:text="LỊCH HẸN TIẾP THEO · sau 20 phút"
+                android:textColor="@color/mint_deep"
+                android:textSize="11sp"
+                android:textStyle="bold" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/tvNextPatientAvatar"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:background="@drawable/bg_avatar"
@@ -92,27 +82,23 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvNextPatientTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Robert Olson"
+                        android:text="Robert Olson - Tái khám"
                         android:textColor="@color/white"
-                        android:textSize="18sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvNextPatientTimeRoom"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="Follow-up consultation"
+                        android:layout_marginTop="3dp"
+                        android:text="09:30 – 10:00 · Phòng 302"
                         android:textColor="@color/mint_deep"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="Appointment details"
-                    android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
 
             <View
@@ -123,30 +109,30 @@
                 android:background="@color/white" />
 
             <LinearLayout
+                android:id="@+id/btnStartNextExam"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="09:30 – 10:00"
-                    android:textColor="@color/mint_deep"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Room 302"
-                    android:textColor="@color/mint_deep"
-                    android:textSize="12sp"
+                    android:text="Bắt đầu khám bệnh"
+                    android:textColor="@color/white"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Bắt đầu khám"
+                    android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Doctor Quick Action Buttons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -162,31 +148,24 @@
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:minHeight="90dp"
+                android:minHeight="86dp"
                 android:orientation="vertical"
                 android:padding="12dp">
 
                 <ImageView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:contentDescription="Register schedule icon"
+                    android:contentDescription="Đăng ký lịch"
                     android:src="@drawable/ic_add_calendar" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Register"
+                    android:text="Đăng ký lịch"
                     android:textColor="@color/teal"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Schedule"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -197,31 +176,24 @@
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:minHeight="90dp"
+                android:minHeight="86dp"
                 android:orientation="vertical"
                 android:padding="12dp">
 
                 <ImageView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:contentDescription="Review profile icon"
+                    android:contentDescription="Xem hồ sơ"
                     android:src="@drawable/ic_review_profile" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Review"
+                    android:text="Xem hồ sơ"
                     android:textColor="@color/teal"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Profile"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -232,48 +204,57 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:minHeight="90dp"
+                android:minHeight="86dp"
                 android:orientation="vertical"
                 android:padding="12dp">
 
                 <ImageView
                     android:layout_width="28dp"
                     android:layout_height="28dp"
-                    android:contentDescription="Edit profile icon"
+                    android:contentDescription="Sửa thông tin"
                     android:src="@drawable/ic_edit" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Edit"
+                    android:text="Sửa thông tin"
                     android:textColor="@color/teal"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Details"
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Today's Appointments Section -->
-        <TextView
-            style="@style/Text.SectionTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Today’s appointments" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Text.SectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lịch hẹn hôm nay" />
+
+            <TextView
+                android:id="@+id/tvTodayAppointmentCount"
+                style="@style/Text.BodyMuted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="6 lịch hẹn" />
+        </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/containerTodayAppointments"
             style="@style/Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp">
 
             <include layout="@layout/row_appointment_robert" />
 
@@ -298,5 +279,13 @@
 
             <include layout="@layout/row_appointment_anna" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvAfternoonAppointmentsNote"
+            style="@style/Text.BodyMuted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Còn 2 lịch hẹn vào buổi chiều" />
     </LinearLayout>
 </ScrollView>
