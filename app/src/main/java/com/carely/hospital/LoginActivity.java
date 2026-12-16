@@ -34,33 +34,50 @@ public class LoginActivity extends BaseActivity {
 
     private boolean isLoggingIn = false;
 
+    // ==========================================
+    // 1. KHOI TAO MAN HINH DANG NHAP
+    // ==========================================
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 1. KIEM TRA PHIEN DANG NHAP DA LUU
-        if (sessionManager.restoreSession()
-                && sessionManager.isLoggedIn()) {
+        /*
+         * SUA LOI HTTP 401 KHI MO APP
+         *
+         * Khong tu dong chuyen vao Admin/Doctor/Patient
+         * bang phien dang nhap cu.
+         *
+         * Ly do:
+         * SessionManager co the van luu vai tro,
+         * nhung access token trong SupabaseClient
+         * chua duoc khoi phuc hoac da het han.
+         *
+         * Trong giai doan demo, yeu cau dang nhap lai
+         * de lay access token moi.
+         */
 
-            String savedRole = normalizeRole(
-                    sessionManager.getRole()
-            );
+        SupabaseClient.getInstance().clearToken();
 
-            if (isValidRole(savedRole)) {
-                navigateToRoleScreen(savedRole);
-                return;
-            }
-        }
-
-        // 2. HIEN THI MAN HINH DANG NHAP
         setContentView(R.layout.activity_login);
 
         authRepository = new AuthRepository();
 
-        etUsername = findViewById(R.id.etUsername);
-        etPassword = findViewById(R.id.etPassword);
+        // ==========================================
+        // 2. ANH XA CAC VIEW
+        // ==========================================
 
-        btnLogin = findViewById(R.id.btnLogin);
+        etUsername = findViewById(
+                R.id.etUsername
+        );
+
+        etPassword = findViewById(
+                R.id.etPassword
+        );
+
+        btnLogin = findViewById(
+                R.id.btnLogin
+        );
 
         View btnRegister = findViewById(
                 R.id.btnRegister
@@ -78,27 +95,40 @@ public class LoginActivity extends BaseActivity {
                 R.id.btnVNeID
         );
 
-        // NUT DANG NHAP
+        // ==========================================
+        // 3. SU KIEN DANG NHAP
+        // ==========================================
+
         if (btnLogin != null) {
+
             btnLogin.setOnClickListener(
                     v -> performLogin()
             );
         }
 
-        // NUT DANG KY
+        // ==========================================
+        // 4. SU KIEN DANG KY
+        // ==========================================
+
         if (btnRegister != null) {
-            btnRegister.setOnClickListener(v ->
-                    startActivity(
-                            new Intent(
-                                    LoginActivity.this,
-                                    RegisterActivity.class
-                            )
-                    )
-            );
+
+            btnRegister.setOnClickListener(v -> {
+
+                Intent intent = new Intent(
+                        LoginActivity.this,
+                        RegisterActivity.class
+                );
+
+                startActivity(intent);
+            });
         }
 
-        // QUEN MAT KHAU
+        // ==========================================
+        // 5. CAC CHUC NANG KHAC
+        // ==========================================
+
         if (btnForgotPassword != null) {
+
             btnForgotPassword.setOnClickListener(v ->
                     showToast(
                             "Chức năng quên mật khẩu đang phát triển"
@@ -106,8 +136,8 @@ public class LoginActivity extends BaseActivity {
             );
         }
 
-        // DANG NHAP GOOGLE
         if (btnGoogle != null) {
+
             btnGoogle.setOnClickListener(v ->
                     showToast(
                             "Đăng nhập Google đang phát triển"
@@ -115,8 +145,8 @@ public class LoginActivity extends BaseActivity {
             );
         }
 
-        // DANG NHAP VNEID
         if (btnVNeID != null) {
+
             btnVNeID.setOnClickListener(v ->
                     showToast(
                             "Đăng nhập VNeID đang phát triển"
@@ -126,11 +156,12 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // UC18 - DANG NHAP TAI KHOAN
+    // 6. UC18 - DANG NHAP TAI KHOAN
     // ==========================================
 
     private void performLogin() {
 
+        // Chan nhan nut dang nhap nhieu lan
         if (isLoggingIn) {
             return;
         }
@@ -139,31 +170,42 @@ public class LoginActivity extends BaseActivity {
                 .toString()
                 .trim();
 
-        // KHONG trim MAT KHAU
+        // Khong trim mat khau
         String password = etPassword.getText()
                 .toString();
 
+        // ==========================================
         // KIEM TRA EMAIL
+        // ==========================================
+
         if (TextUtils.isEmpty(email)) {
+
             etUsername.setError(
                     "Vui lòng nhập email"
             );
+
             etUsername.requestFocus();
+
             return;
         }
 
         if (!Patterns.EMAIL_ADDRESS
-                .matcher(email).matches()) {
+                .matcher(email)
+                .matches()) {
 
             etUsername.setError(
                     "Email không đúng định dạng"
             );
 
             etUsername.requestFocus();
+
             return;
         }
 
+        // ==========================================
         // KIEM TRA MAT KHAU
+        // ==========================================
+
         if (TextUtils.isEmpty(password)) {
 
             etPassword.setError(
@@ -171,12 +213,16 @@ public class LoginActivity extends BaseActivity {
             );
 
             etPassword.requestFocus();
+
             return;
         }
 
+        // ==========================================
+        // GUI YEU CAU DANG NHAP
+        // ==========================================
+
         setLoading(true);
 
-        // GUI THONG TIN DANG NHAP DEN SUPABASE
         authRepository.login(email, password)
                 .enqueue(new Callback<LoginResponse>() {
 
@@ -185,6 +231,10 @@ public class LoginActivity extends BaseActivity {
                             Call<LoginResponse> call,
                             Response<LoginResponse> response
                     ) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
 
                         if (!response.isSuccessful()
                                 || response.body() == null) {
@@ -225,17 +275,18 @@ public class LoginActivity extends BaseActivity {
                                         ? authResp.getUser().getId()
                                         : null;
 
+                        // Kiem tra Supabase tra ve token va userId
                         if (TextUtils.isEmpty(token)
                                 || TextUtils.isEmpty(userId)) {
 
                             failLogin(
                                     "Supabase không trả về phiên đăng nhập hợp lệ"
                             );
+
                             return;
                         }
 
-                        // CHI GAN TOKEN TAM DE DOC PROFILE
-                        // CHUA LUU PHIEN DANG NHAP
+                        // Gan token de tai profile
                         SupabaseClient.getInstance()
                                 .setAccessToken(token);
 
@@ -248,13 +299,17 @@ public class LoginActivity extends BaseActivity {
                     @Override
                     public void onFailure(
                             Call<LoginResponse> call,
-                            Throwable t
+                            Throwable error
                     ) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
 
                         Log.e(
                                 TAG,
-                                "Loi ket noi Supabase",
-                                t
+                                "Lỗi kết nối Supabase",
+                                error
                         );
 
                         failLogin(
@@ -266,7 +321,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // LAY PROFILE VA KIEM TRA QUYEN
+    // 7. LAY PROFILE VA XAC NHAN VAI TRO
     // ==========================================
 
     private void fetchProfileAndNavigate(
@@ -283,17 +338,24 @@ public class LoginActivity extends BaseActivity {
                             Response<List<Profile>> response
                     ) {
 
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
                         if (!response.isSuccessful()) {
 
                             Log.e(
                                     TAG,
-                                    "Profile HTTP " + response.code()
+                                    "Profile HTTP "
+                                            + response.code()
                             );
 
                             failLogin(
                                     "Không thể kiểm tra quyền tài khoản. "
-                                            + "Mã lỗi: " + response.code()
+                                            + "Mã lỗi: "
+                                            + response.code()
                             );
+
                             return;
                         }
 
@@ -306,25 +368,30 @@ public class LoginActivity extends BaseActivity {
                             failLogin(
                                     "Tài khoản chưa có hồ sơ trong Supabase"
                             );
+
                             return;
                         }
 
                         Profile profile = profiles.get(0);
 
-                        // QUYEN THUC TE TU PUBLIC.PROFILES
                         String role = normalizeRole(
                                 profile.getRole()
                         );
 
+                        // Chi cho phep 3 vai tro
                         if (!isValidRole(role)) {
 
                             failLogin(
                                     "Tài khoản không có vai trò hợp lệ"
                             );
+
                             return;
                         }
 
-                        // CHI LUU PHIEN SAU KHI PROFILE HOP LE
+                        // ==========================================
+                        // LUU PHIEN DANG NHAP MOI
+                        // ==========================================
+
                         try {
 
                             sessionManager.saveSession(
@@ -339,15 +406,20 @@ public class LoginActivity extends BaseActivity {
 
                             Log.e(
                                     TAG,
-                                    "Loi luu phien dang nhap",
+                                    "Lỗi lưu phiên đăng nhập",
                                     e
                             );
 
                             failLogin(
                                     "Không thể lưu phiên đăng nhập"
                             );
+
                             return;
                         }
+
+                        // ==========================================
+                        // CHUYEN DEN GIAO DIEN THEO ROLE
+                        // ==========================================
 
                         setLoading(false);
 
@@ -355,20 +427,23 @@ public class LoginActivity extends BaseActivity {
                                 "Đăng nhập thành công!"
                         );
 
-                        // CHUYEN THEO QUYEN DA XAC NHAN
                         navigateToRoleScreen(role);
                     }
 
                     @Override
                     public void onFailure(
                             Call<List<Profile>> call,
-                            Throwable t
+                            Throwable error
                     ) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
 
                         Log.e(
                                 TAG,
-                                "Loi lay Profile",
-                                t
+                                "Không tải được Profile",
+                                error
                         );
 
                         failLogin(
@@ -380,7 +455,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // KIEM TRA VAI TRO
+    // 8. CHUAN HOA VAI TRO
     // ==========================================
 
     private String normalizeRole(String role) {
@@ -401,7 +476,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // TRANG THAI NUT DANG NHAP
+    // 9. TRANG THAI NUT DANG NHAP
     // ==========================================
 
     private void setLoading(boolean loading) {
@@ -419,16 +494,16 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // XU LY DANG NHAP THAT BAI
+    // 10. XU LY DANG NHAP THAT BAI
     // ==========================================
 
     private void failLogin(String message) {
 
         setLoading(false);
 
-        // KHONG GIU TOKEN TAM KHI PROFILE KHONG HOP LE
+        // Khong giu access token khi dang nhap that bai
         SupabaseClient.getInstance()
-                .setAccessToken(null);
+                .clearToken();
 
         Toast.makeText(
                 LoginActivity.this,
