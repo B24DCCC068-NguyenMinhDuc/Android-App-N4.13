@@ -1,5 +1,7 @@
+
 package com.carely.hospital.data.api;
 
+import com.carely.hospital.AdminOverviewStats;
 import com.carely.hospital.data.model.Appointment;
 import com.carely.hospital.data.model.DoctorSchedule;
 import com.carely.hospital.data.model.Invoice;
@@ -9,6 +11,7 @@ import com.carely.hospital.data.model.MedicalRecord;
 import com.carely.hospital.data.model.Patient;
 import com.carely.hospital.data.model.Profile;
 import com.carely.hospital.data.model.SignUpRequest;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
@@ -24,11 +27,23 @@ import retrofit2.http.Query;
 
 public interface SupabaseApi {
 
+    // ====================================
+    // AUTH
+    // ====================================
+
     @POST("auth/v1/token?grant_type=password")
-    Call<LoginResponse> login(@Body LoginRequest body);
+    Call<LoginResponse> login(
+            @Body LoginRequest body
+    );
 
     @POST("auth/v1/signup")
-    Call<LoginResponse> signUp(@Body SignUpRequest body);
+    Call<LoginResponse> signUp(
+            @Body SignUpRequest body
+    );
+
+    // ====================================
+    // PROFILES
+    // ====================================
 
     @GET("rest/v1/profiles")
     Call<List<Profile>> getProfiles(
@@ -54,6 +69,10 @@ public interface SupabaseApi {
             @Body Profile body
     );
 
+    // ====================================
+    // PATIENTS
+    // ====================================
+
     @GET("rest/v1/patients")
     Call<List<Patient>> getPatientByProfileId(
             @Query("profile_id") String profileIdFilter,
@@ -67,7 +86,13 @@ public interface SupabaseApi {
     );
 
     @POST("rest/v1/patients")
-    Call<List<Patient>> createPatient(@Body Patient patient);
+    Call<List<Patient>> createPatient(
+            @Body Patient patient
+    );
+
+    // ====================================
+    // DOCTOR SCHEDULES
+    // ====================================
 
     @GET("rest/v1/doctor_schedules")
     Call<List<DoctorSchedule>> getSchedulesByDoctor(
@@ -77,7 +102,13 @@ public interface SupabaseApi {
     );
 
     @POST("rest/v1/doctor_schedules")
-    Call<List<DoctorSchedule>> createSchedule(@Body DoctorSchedule schedule);
+    Call<List<DoctorSchedule>> createSchedule(
+            @Body DoctorSchedule schedule
+    );
+
+    // ====================================
+    // APPOINTMENTS
+    // ====================================
 
     @GET("rest/v1/appointments")
     Call<List<Appointment>> getAppointmentsByPatient(
@@ -100,13 +131,19 @@ public interface SupabaseApi {
     );
 
     @POST("rest/v1/appointments")
-    Call<List<Appointment>> createAppointment(@Body Appointment body);
+    Call<List<Appointment>> createAppointment(
+            @Body Appointment body
+    );
 
     @PATCH("rest/v1/appointments")
     Call<Void> updateAppointmentStatus(
             @Query("id") String idFilter,
             @Body Appointment body
     );
+
+    // ====================================
+    // MEDICAL RECORDS
+    // ====================================
 
     @GET("rest/v1/medical_records")
     Call<List<MedicalRecord>> getMedicalRecordsByPatient(
@@ -131,6 +168,10 @@ public interface SupabaseApi {
             @Body JsonObject body
     );
 
+    // ====================================
+    // PRESCRIPTIONS
+    // ====================================
+
     @Headers({
             "Content-Type: application/json",
             "Prefer: return=representation"
@@ -149,8 +190,74 @@ public interface SupabaseApi {
             @Body JsonArray items
     );
 
+    // ====================================
+    // INVOICES
+    // ====================================
+
     @GET("rest/v1/invoices")
     Call<List<Invoice>> getAllInvoices(
+            @Query("select") String select
+    );
+
+    // ====================================
+    // UC19 - DASHBOARD ADMIN
+    // ====================================
+
+    // API thong ke co kiem tra quyen Admin
+    // Su dung RPC thay vi doc VIEW truc tiep.
+
+    @POST("rest/v1/rpc/admin_overview_secure")
+    Call<List<AdminOverviewStats>> getAdminOverviewStats(
+            @Query("select") String select
+    );
+
+    // ====================================
+    // LICH LAM VIEC
+    // ====================================
+
+    @GET("rest/v1/doctor_schedules")
+    Call<List<DoctorSchedule>> getAdminSchedulesForDay(
+            @Query("day_of_week") String dayFilter,
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    // ====================================
+    // DU LIEU BIEU DO DOANH THU
+    // ====================================
+
+    @GET("rest/v1/invoices")
+    Call<List<JsonObject>> getAdminPaidInvoices(
+            @Query("paid_at") String paidAfter,
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    // ====================================
+    // CAC API DASHBOARD DA CO
+    // ====================================
+
+    @GET("rest/v1/profiles")
+    Call<List<JsonObject>> getAdminDashboardProfile(
+            @Query("id") String idFilter,
+            @Query("select") String select
+    );
+
+    @GET("rest/v1/doctor_schedules")
+    Call<List<JsonObject>> getAdminDashboardSchedules(
+            @Query("select") String select
+    );
+
+    @GET("rest/v1/profiles")
+    Call<List<JsonObject>> getAdminDashboardDoctors(
+            @Query("role") String roleFilter,
+            @Query("is_active") String activeFilter,
+            @Query("select") String select
+    );
+
+    @GET("rest/v1/invoices")
+    Call<List<JsonObject>> getAdminDashboardPaidInvoices(
+            @Query("paid_at") String paidAtFilter,
             @Query("select") String select
     );
 }

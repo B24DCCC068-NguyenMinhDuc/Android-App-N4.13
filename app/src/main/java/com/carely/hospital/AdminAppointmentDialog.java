@@ -4,6 +4,7 @@ package com.carely.hospital;
 import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -32,24 +33,30 @@ public class AdminAppointmentDialog {
         dialog.setContentView(root);
         dialog.setCancelable(true);
 
-        // Bam vao nen xam de dong
+        // Dong khi bam vao nen xam
         root.setOnClickListener(v -> dialog.dismiss());
 
-        // Bam vao the trang khong dong
+        // Khong dong khi bam vao the trang
         View card = root.findViewById(
                 R.id.appointmentCard
         );
 
-        card.setOnClickListener(v -> {
-            // Giu hop thoai mo
-        });
+        if (card != null) {
+            card.setOnClickListener(v -> {});
+        }
 
-        // NUT X
-        root.findViewById(R.id.appointmentDialogClose)
-                .setOnClickListener(
-                        v -> dialog.dismiss()
-                );
+        // Nut X
+        View closeButton = root.findViewById(
+                R.id.dialogApptClose
+        );
 
+        if (closeButton != null) {
+            closeButton.setOnClickListener(
+                    v -> dialog.dismiss()
+            );
+        }
+
+        // Danh sach trang thai
         String[] statuses = {
                 "Chờ xác nhận",
                 "Đã xác nhận",
@@ -64,11 +71,12 @@ public class AdminAppointmentDialog {
                 Color.parseColor("#F43F63")
         };
 
+        // ID da dong bo voi XML
         int[] buttonIds = {
-                R.id.appointmentStatusPending,
-                R.id.appointmentStatusConfirmed,
-                R.id.appointmentStatusCompleted,
-                R.id.appointmentStatusCancelled
+                R.id.dialogStatusPending,
+                R.id.dialogStatusConfirmed,
+                R.id.dialogStatusDone,
+                R.id.dialogStatusCancelled
         };
 
         final String[] selectedStatus = {
@@ -76,44 +84,79 @@ public class AdminAppointmentDialog {
         };
 
         TextView statusLabel = root.findViewById(
-                R.id.appointmentDialogStatus
+                R.id.dialogApptStatus
         );
 
-        // CHON TRANG THAI
+        // Xu ly chon trang thai
         for (int i = 0; i < buttonIds.length; i++) {
 
             final int index = i;
 
-            root.findViewById(buttonIds[i])
-                    .setOnClickListener(v -> {
+            TextView button = root.findViewById(
+                    buttonIds[i]
+            );
 
-                        selectedStatus[0] =
-                                statuses[index];
+            if (button == null) {
+                continue;
+            }
 
-                        statusLabel.setText(
-                                selectedStatus[0]
+            button.setOnClickListener(v -> {
+
+                selectedStatus[0] = statuses[index];
+
+                if (statusLabel != null) {
+                    statusLabel.setText(
+                            selectedStatus[0]
+                    );
+
+                    statusLabel.setTextColor(
+                            colors[index]
+                    );
+                }
+
+                // To dam nut dang chon
+                for (int j = 0; j < buttonIds.length; j++) {
+
+                    TextView item = root.findViewById(
+                            buttonIds[j]
+                    );
+
+                    if (item != null) {
+                        item.setTypeface(
+                                null,
+                                j == index
+                                        ? Typeface.BOLD
+                                        : Typeface.NORMAL
                         );
 
-                        statusLabel.setTextColor(
-                                colors[index]
+                        item.setAlpha(
+                                j == index ? 1.0f : 0.75f
                         );
-                    });
+                    }
+                }
+            });
         }
 
-        // HOAN TAT
-        root.findViewById(R.id.appointmentDialogSave)
-                .setOnClickListener(v -> {
+        // Nut Hoan tat
+        View saveButton = root.findViewById(
+                R.id.dialogApptSave
+        );
 
-                    Toast.makeText(
-                            activity,
-                            "Trạng thái demo: "
-                                    + selectedStatus[0],
-                            Toast.LENGTH_SHORT
-                    ).show();
+        if (saveButton != null) {
+            saveButton.setOnClickListener(v -> {
 
-                    dialog.dismiss();
-                });
+                Toast.makeText(
+                        activity,
+                        "Trạng thái demo: "
+                                + selectedStatus[0],
+                        Toast.LENGTH_SHORT
+                ).show();
 
+                dialog.dismiss();
+            });
+        }
+
+        // Hien thi dialog
         dialog.show();
 
         Window window = dialog.getWindow();
@@ -126,9 +169,7 @@ public class AdminAppointmentDialog {
                     )
             );
 
-            // Nen xam da duoc ve trong XML
             window.setDimAmount(0f);
-
             window.setGravity(Gravity.CENTER);
 
             window.setLayout(

@@ -4,10 +4,18 @@ package com.carely.hospital;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import com.carely.hospital.data.api.SupabaseClient;
+
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class AdminActivity extends BaseActivity {
 
@@ -15,8 +23,9 @@ public class AdminActivity extends BaseActivity {
 
     private int selectedTab = 0;
     private boolean showingRevenue = false;
+    private boolean showingDepartments = false;
 
-    // CAC MUC DIEU HUONG
+    // 5 NUT DIEU HUONG
     private final int[] navIds = {
             R.id.navHome,
             R.id.navSchedule,
@@ -49,19 +58,17 @@ public class AdminActivity extends BaseActivity {
 
         adminContent = findViewById(R.id.adminContent);
 
-        // Anh dai dien Admin
+        // Avatar Admin
         TextView avatar = findViewById(
                 R.id.headerInitials
         );
 
         if (avatar != null) {
 
-            String initials =
-                    sessionManager.getInitials();
+            String initials = sessionManager.getInitials();
 
-            if (initials != null
-                    && !initials.trim().isEmpty()) {
-
+            if (initials != null &&
+                    !initials.trim().isEmpty()) {
                 avatar.setText(initials);
             }
 
@@ -71,22 +78,20 @@ public class AdminActivity extends BaseActivity {
         }
 
         // Nut thong bao
-        View notification =
-                findViewById(R.id.notificationButton);
+        View notification = findViewById(
+                R.id.notificationButton
+        );
 
         if (notification != null) {
             notification.setOnClickListener(
-                    v -> showToast(
-                            "Chưa có thông báo mới"
-                    )
+                    v -> showToast("Chưa có thông báo mới")
             );
         }
 
-        // Dieu huong 5 tab
+        // Gan su kien 5 tab
         for (int i = 0; i < navIds.length; i++) {
 
             final int position = i;
-
             View nav = findViewById(navIds[i]);
 
             if (nav != null) {
@@ -102,45 +107,78 @@ public class AdminActivity extends BaseActivity {
                 "selected_tab", 0
         );
 
-        showTab(firstTab);
+        if (savedInstanceState != null &&
+                savedInstanceState.getBoolean(
+                        "showing_revenue", false
+                )) {
+
+            showRevenue();
+
+        } else if (savedInstanceState != null &&
+                savedInstanceState.getBoolean(
+                        "showing_departments", false
+                )) {
+
+            showDepartments();
+
+        } else {
+
+            showTab(firstTab);
+        }
     }
 
     @Override
-    protected void onSaveInstanceState(
-            Bundle outState) {
-
+    protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
 
         outState.putInt(
                 "selected_tab",
                 selectedTab
         );
+
+        outState.putBoolean(
+                "showing_revenue",
+                showingRevenue
+        );
+
+        outState.putBoolean(
+                "showing_departments",
+                showingDepartments
+        );
     }
 
-    // ===================================
-    // CHUYEN CAC TAB ADMIN
-    // ===================================
+    // ====================================
+    // CHUYEN GIAO DIEN ADMIN
+    // ====================================
 
     private void showTab(int tab) {
 
+        if (tab < 0 || tab >= navIds.length) {
+            return;
+        }
+
         selectedTab = tab;
         showingRevenue = false;
+        showingDepartments = false;
 
         adminContent.removeAllViews();
 
         if (tab == 0) {
 
-            // 01 - TONG QUAN
+            // 01 - DASHBOARD TONG QUAN
             getLayoutInflater().inflate(
                     R.layout.content_admin,
                     adminContent,
                     true
             );
 
-            TextView report =
-                    adminContent.findViewById(
-                            R.id.adminReportLink
-                    );
+            View dashboardRoot =
+                    adminContent.getChildAt(0);
+
+            // Nut xem bao cao doanh thu
+            TextView report = adminContent.findViewById(
+                    R.id.adminReportLink
+            );
 
             if (report != null) {
                 report.setOnClickListener(
@@ -148,9 +186,12 @@ public class AdminActivity extends BaseActivity {
                 );
             }
 
+            // MOI: Lay thong ke that tu Supabase
+            loadOverviewStats(dashboardRoot);
+
         } else if (tab == 1) {
 
-            // 05 - QUAN LY LICH TRUC
+            // 02 - LICH TRUC
             getLayoutInflater().inflate(
                     R.layout.content_admin_duty,
                     adminContent,
@@ -164,7 +205,7 @@ public class AdminActivity extends BaseActivity {
 
         } else if (tab == 2) {
 
-            // 06 - QUAN LY LICH HEN
+            // 03 - LICH HEN
             getLayoutInflater().inflate(
                     R.layout.content_admin_appointments,
                     adminContent,
@@ -178,7 +219,7 @@ public class AdminActivity extends BaseActivity {
 
         } else if (tab == 3) {
 
-            // 02 - QUAN LY NHAN SU
+            // 04 - NHAN SU
             getLayoutInflater().inflate(
                     R.layout.content_admin_staff,
                     adminContent,
@@ -193,23 +234,132 @@ public class AdminActivity extends BaseActivity {
 
         } else if (tab == 4) {
 
-            // 04 - CA NHAN
-            showTemporaryPage(
-                    "Cá nhân",
-                    "Thông tin và cài đặt tài khoản quản trị viên."
+            // 05 - CA NHAN
+            getLayoutInflater().inflate(
+                    R.layout.content_admin_profile,
+                    adminContent,
+                    true
             );
+
+            setupProfileLogout(adminContent);
         }
 
         updateNavigationColor();
     }
 
-    // ===================================
-    // 03 - VIEN PHI VA DOANH THU
-    // ===================================
+    // ====================================
+    // UC19 - LAY THONG KE SUPABASE
+    // ====================================
+
+    private void loadOverviewStats(View dashboardRoot) {
+
+        if (dashboardRoot == null) {
+            return;
+        }
+
+        // Hien thi trang thai dang tai
+        AdminOverviewUi.showLoading(dashboardRoot);
+
+        String columns =
+                "active_doctors," +
+                        "total_patients," +
+                        "today_appointments," +
+                        "all_time_revenue";
+
+        SupabaseClient.getInstance()
+                .getApi()
+                .getAdminOverviewStats(columns)
+                .enqueue(
+                        new Callback<List<AdminOverviewStats>>() {
+
+                            @Override
+                            public void onResponse(
+                                    Call<List<AdminOverviewStats>> call,
+                                    Response<List<AdminOverviewStats>> response
+                            ) {
+
+                                // Khong cap nhat neu da chuyen tab
+                                if (!isCurrentDashboard(dashboardRoot)) {
+                                    return;
+                                }
+
+                                if (response.isSuccessful()
+                                        && response.body() != null
+                                        && !response.body().isEmpty()) {
+
+                                    AdminOverviewStats stats =
+                                            response.body().get(0);
+
+                                    // Dua du lieu that len giao dien
+                                    AdminOverviewUi.showData(
+                                            dashboardRoot,
+                                            stats
+                                    );
+
+                                } else {
+
+                                    AdminOverviewUi.showError(
+                                            dashboardRoot
+                                    );
+
+                                    if (response.isSuccessful()) {
+
+                                        showToast(
+                                                "Chưa có dữ liệu thống kê"
+                                        );
+
+                                    } else {
+
+                                        showToast(
+                                                "Lỗi tải thống kê (HTTP "
+                                                        + response.code() + ")"
+                                        );
+                                    }
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(
+                                    Call<List<AdminOverviewStats>> call,
+                                    Throwable t
+                            ) {
+
+                                if (!isCurrentDashboard(dashboardRoot)) {
+                                    return;
+                                }
+
+                                AdminOverviewUi.showError(
+                                        dashboardRoot
+                                );
+
+                                showToast(
+                                        "Không thể kết nối để tải thống kê"
+                                );
+                            }
+                        });
+    }
+
+    // Kiem tra dashboard cu con hien khong
+    private boolean isCurrentDashboard(View root) {
+
+        return adminContent != null
+                && adminContent.getChildCount() > 0
+                && adminContent.getChildAt(0) == root
+                && selectedTab == 0
+                && !showingRevenue
+                && !showingDepartments
+                && !isFinishing()
+                && !isDestroyed();
+    }
+
+    // ====================================
+    // TRANG DOANH THU
+    // ====================================
 
     private void showRevenue() {
 
         showingRevenue = true;
+        showingDepartments = false;
         selectedTab = 0;
 
         adminContent.removeAllViews();
@@ -229,14 +379,15 @@ public class AdminActivity extends BaseActivity {
         updateNavigationColor();
     }
 
-    // ===================================
-    // 08 - KHOA VA PHONG BAN
-    // ===================================
+    // ====================================
+    // TRANG KHOA / PHONG BAN
+    // ====================================
 
     private void showDepartments() {
 
         selectedTab = 3;
         showingRevenue = false;
+        showingDepartments = true;
 
         adminContent.removeAllViews();
 
@@ -255,125 +406,59 @@ public class AdminActivity extends BaseActivity {
         updateNavigationColor();
     }
 
-    // ===================================
-    // GIAO DIEN TAM
-    // ===================================
+    // ====================================
+    // DANG XUAT
+    // ====================================
 
-    private void showTemporaryPage(
-            String title,
-            String subtitle) {
+    private void setupProfileLogout(View root) {
 
-        LinearLayout wrapper =
-                new LinearLayout(this);
+        if (root instanceof TextView) {
 
-        wrapper.setOrientation(
-                LinearLayout.VERTICAL
-        );
+            TextView textView = (TextView) root;
+            CharSequence content = textView.getText();
 
-        wrapper.setPadding(
-                dp(20), dp(24),
-                dp(20), dp(24)
-        );
+            if (content != null &&
+                    content.toString()
+                            .trim()
+                            .equalsIgnoreCase("Đăng xuất")) {
 
-        // Tieu de
-        TextView heading = new TextView(this);
+                textView.setOnClickListener(
+                        v -> logout()
+                );
 
-        heading.setText(title);
-        heading.setTextSize(23);
+                if (textView.getParent() instanceof View) {
 
-        heading.setTextColor(
-                getColor(R.color.text_primary)
-        );
+                    View parent =
+                            (View) textView.getParent();
 
-        heading.setTypeface(
-                null,
-                Typeface.BOLD
-        );
+                    if (parent != adminContent) {
 
-        wrapper.addView(heading);
-
-        // Mo ta
-        TextView description =
-                new TextView(this);
-
-        description.setText(subtitle);
-        description.setTextSize(14);
-
-        description.setTextColor(
-                getColor(R.color.text_muted)
-        );
-
-        description.setPadding(
-                0, dp(8), 0, 0
-        );
-
-        wrapper.addView(description);
-
-        // Ghi chu
-        TextView note = new TextView(this);
-
-        note.setText(
-                "Màn hình đang được phát triển theo bản Figma."
-        );
-
-        note.setTextSize(13);
-
-        note.setTextColor(
-                getColor(R.color.teal)
-        );
-
-        note.setPadding(
-                0, dp(24), 0, 0
-        );
-
-        wrapper.addView(note);
-
-        // Dang xuat tai trang Ca nhan
-        if (selectedTab == 4) {
-
-            TextView logoutButton =
-                    new TextView(this);
-
-            logoutButton.setText("Đăng xuất");
-
-            logoutButton.setTextColor(
-                    getColor(R.color.white)
-            );
-
-            logoutButton.setTextSize(16);
-
-            logoutButton.setGravity(
-                    android.view.Gravity.CENTER
-            );
-
-            logoutButton.setBackgroundResource(
-                    R.drawable.bg_logout_button
-            );
-
-            LinearLayout.LayoutParams params =
-                    new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            dp(48)
-                    );
-
-            params.topMargin = dp(24);
-
-            wrapper.addView(
-                    logoutButton,
-                    params
-            );
-
-            logoutButton.setOnClickListener(
-                    v -> logout()
-            );
+                        parent.setOnClickListener(
+                                v -> logout()
+                        );
+                    }
+                }
+            }
         }
 
-        adminContent.addView(wrapper);
+        if (root instanceof ViewGroup) {
+
+            ViewGroup group = (ViewGroup) root;
+
+            for (int i = 0;
+                 i < group.getChildCount();
+                 i++) {
+
+                setupProfileLogout(
+                        group.getChildAt(i)
+                );
+            }
+        }
     }
 
-    // ===================================
-    // CAP NHAT MAU THANH DIEU HUONG
-    // ===================================
+    // ====================================
+    // MAU THANH DIEU HUONG
+    // ====================================
 
     private void updateNavigationColor() {
 
@@ -411,31 +496,28 @@ public class AdminActivity extends BaseActivity {
         }
     }
 
-    // ===================================
-    // NUT BACK CUA DIEN THOAI
-    // ===================================
+    // ====================================
+    // NUT BACK
+    // ====================================
 
     @Override
     public void onBackPressed() {
 
         if (showingRevenue) {
+
             showTab(0);
+
+        } else if (showingDepartments) {
+
+            showTab(3);
+
+        } else if (selectedTab != 0) {
+
+            showTab(0);
+
         } else {
+
             super.onBackPressed();
         }
-    }
-
-    // ===================================
-    // DOI DP THANH PIXEL
-    // ===================================
-
-    private int dp(float value) {
-
-        return (int) (
-                value
-                        * getResources()
-                        .getDisplayMetrics().density
-                        + 0.5f
-        );
     }
 }
