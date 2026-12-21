@@ -29,10 +29,16 @@ import retrofit2.Response;
 @SuppressLint("SetTextI18n")
 public class DoctorScheduleController {
 
+    /** Báo cho màn hình biết phòng khám của bác sĩ (lấy từ room_number trong lịch trực). */
+    public interface OnRoomResolvedListener {
+        void onRoomResolved(String room);
+    }
+
     private final Activity activity;
     private final SessionManager sessionManager;
     private final DoctorApiHelper apiHelper;
-    private final String defaultRoom;
+    private String defaultRoom;
+    private OnRoomResolvedListener roomListener;
 
     private final List<DoctorSchedule> doctorSchedules = new ArrayList<>();
     private Calendar currentWeekStart;
@@ -43,6 +49,27 @@ public class DoctorScheduleController {
         this.sessionManager = sessionManager;
         this.apiHelper = apiHelper;
         this.defaultRoom = defaultRoom;
+    }
+
+    /** Danh sách lịch trực đã tải từ Supabase (bản sao, chỉ để đọc). */
+    public List<DoctorSchedule> getSchedules() {
+        return new ArrayList<>(doctorSchedules);
+    }
+
+    public void setOnRoomResolvedListener(OnRoomResolvedListener listener) {
+        this.roomListener = listener;
+    }
+
+    /** Lấy room_number đầu tiên có giá trị trong danh sách lịch trực. */
+    private void resolveRoomFromSchedules() {
+        for (DoctorSchedule s : doctorSchedules) {
+            String r = s.getRoomNumber();
+            if (r != null && !r.trim().isEmpty()) {
+                defaultRoom = r.trim();
+                if (roomListener != null) roomListener.onRoomResolved(defaultRoom);
+                return;
+            }
+        }
     }
 
     public void init() {
@@ -109,6 +136,9 @@ public class DoctorScheduleController {
                 doctorSchedules.clear();
                 if (response.isSuccessful() && response.body() != null) {
                     doctorSchedules.addAll(response.body());
+                    resolveRoomFromSchedules();
+                } else if (!response.isSuccessful()) {
+                    Toast.makeText(activity, "Lỗi tải lịch trực (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                 }
                 renderWeekCalendar();
             }
@@ -175,7 +205,8 @@ public class DoctorScheduleController {
 
         EditText edtRoom = new EditText(activity);
         edtRoom.setHint("Ví dụ: Phòng 302");
-        edtRoom.setText(defaultRoom);
+        // Không điền sẵn chữ "Chưa xếp phòng" vào ô nhập
+        if (defaultRoom != null && !defaultRoom.startsWith("Chưa")) edtRoom.setText(defaultRoom);
         container.addView(edtRoom);
 
         new AlertDialog.Builder(activity)
@@ -186,7 +217,10 @@ public class DoctorScheduleController {
                     int chosenDayIdx = spDay.getSelectedItemPosition();
                     int chosenShiftIdx = spShift.getSelectedItemPosition();
                     String room = edtRoom.getText().toString().trim();
-                    if (room.isEmpty()) room = defaultRoom;
+                    if (room.isEmpty()) {
+                        Toast.makeText(activity, "Vui lòng nhập phòng khám", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
 
                     String startTime = "08:00:00";
                     String endTime = "16:00:00";
@@ -327,4 +361,4 @@ public class DoctorScheduleController {
             default: return "Chủ Nhật";
         }
     }
-}
+}

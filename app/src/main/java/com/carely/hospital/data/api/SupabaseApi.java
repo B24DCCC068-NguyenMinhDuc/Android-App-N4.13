@@ -149,6 +149,14 @@ public interface SupabaseApi {
             @Body JsonArray items
     );
 
+    /** Tên các thuốc đã từng kê, dùng để gợi ý khi tìm thuốc trong màn hình kê đơn. */
+    @GET("rest/v1/prescription_items")
+    Call<List<JsonObject>> getMedicineNames(
+            @Query("select") String select,
+            @Query("order") String order,
+            @Query("limit") Integer limit
+    );
+
     @GET("rest/v1/invoices")
     Call<List<Invoice>> getAllInvoices(
             @Query("select") String select

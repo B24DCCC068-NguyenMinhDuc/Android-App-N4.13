@@ -16,6 +16,7 @@ DECLARE
   
   v_patient_id      uuid := '11111111-1111-1111-1111-000000000001';
   v_appointment_id  uuid := '33333333-3333-3333-3333-000000000001';
+  v_appointment_id2 uuid := '33333333-3333-3333-3333-000000000099';
   v_med_record_id   uuid := '44444444-4444-4444-4444-000000000001';
   v_presc_id        uuid := '55555555-5555-5555-5555-000000000001';
 BEGIN
@@ -96,11 +97,20 @@ BEGIN
     v_appointment_id, v_patient_id, v_doctor_auth_id, now() + interval '1 day', 1, 'confirmed', 'Khám tim mạch định kỳ'
   ) ON CONFLICT (id) DO NOTHING;
 
+  -- Lịch hẹn để TEST màn hình khám: app chỉ cho khám trong khoảng ±1 giờ quanh giờ hẹn.
+  -- Chạy lại script này bất cứ lúc nào để đặt lại giờ hẹn = 10 phút sau thời điểm chạy.
+  INSERT INTO public.appointments (id, patient_id, doctor_id, appointment_date, queue_number, status, reason)
+  VALUES (
+    v_appointment_id2, v_patient_id, v_doctor_auth_id, now() + interval '10 minutes', 2, 'confirmed', 'Tái khám (lịch test)'
+  ) ON CONFLICT (id) DO UPDATE SET
+    appointment_date = EXCLUDED.appointment_date,
+    status = 'confirmed';
+
   -- 6. Hồ sơ bệnh án (Medical Records)
   INSERT INTO public.medical_records (id, appointment_id, patient_id, doctor_id, diagnosis, symptoms, vital_signs, notes)
   VALUES (
-    v_med_record_id, v_appointment_id, v_patient_id, v_doctor_auth_id, 'Huyết áp bình thường', 'Hơi mệt khi leo cầu thang', '{"bp": "120/80", "heart_rate": 74, "spo2": 98}', 'Ăn nhạt, vận động nhẹ'
-  ) ON CONFLICT (id) DO NOTHING;
+    v_med_record_id, v_appointment_id, v_patient_id, v_doctor_auth_id, 'Huyết áp bình thường', 'Hơi mệt khi leo cầu thang', '{"blood_pressure": "120/80", "heart_rate": 74, "spo2": 98}', 'Ăn nhạt, vận động nhẹ'
+  ) ON CONFLICT (id) DO UPDATE SET vital_signs = EXCLUDED.vital_signs;
 
   -- 7. Đơn thuốc (Prescriptions & Items)
   INSERT INTO public.prescriptions (id, medical_record_id, notes)

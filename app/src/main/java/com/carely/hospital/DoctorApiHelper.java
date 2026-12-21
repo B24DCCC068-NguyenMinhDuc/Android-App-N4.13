@@ -1,6 +1,7 @@
 package com.carely.hospital;
 
 import com.carely.hospital.data.SessionManager;
+import com.carely.hospital.data.api.SupabaseClient;
 import com.carely.hospital.data.model.DoctorSchedule;
 import com.carely.hospital.data.model.Profile;
 
@@ -20,8 +21,9 @@ import retrofit2.http.Query;
 
 public class DoctorApiHelper {
 
-    public static final String SUPABASE_URL = "https://qicigspzidduqjnsxfgy.supabase.co/";
-    public static final String SUPABASE_ANON_KEY = "sb_publishable_dRrMihaRKtS8svEwbr7EOg_Y_IRiWvu";
+    // Dùng chung cấu hình với SupabaseClient để không bị lệch URL/key
+    public static final String SUPABASE_URL = SupabaseClient.SUPABASE_URL;
+    public static final String SUPABASE_ANON_KEY = SupabaseClient.SUPABASE_ANON_KEY;
 
     public interface Service {
         @GET("rest/v1/profiles")
@@ -72,6 +74,8 @@ public class DoctorApiHelper {
         this.sessionManager = sessionManager;
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(SUPABASE_URL)
+                // Dùng chung OkHttpClient: tự gắn token hiện tại và tự làm mới khi hết hạn
+                .client(SupabaseClient.getInstance().getHttpClient())
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
         this.service = retrofit.create(Service.class);
@@ -82,10 +86,12 @@ public class DoctorApiHelper {
     }
 
     public String authHeader() {
-        String token = sessionManager.getToken();
+        // Lưu ý: interceptor của SupabaseClient sẽ ghi đè header này bằng token mới nhất
+        String token = SupabaseClient.getInstance().getAccessToken();
+        if (token == null || token.isEmpty()) token = sessionManager.getToken();
         if (token == null || token.isEmpty()) {
             token = SUPABASE_ANON_KEY;
         }
         return "Bearer " + token;
     }
-}
+}

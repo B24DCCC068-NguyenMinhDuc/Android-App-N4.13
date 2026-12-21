@@ -2,10 +2,12 @@ package com.carely.hospital;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -19,8 +21,14 @@ import com.carely.hospital.data.model.Appointment;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -52,12 +60,20 @@ public class MedicalExamActivity extends Activity {
     private String patientPhone;
     private String patientGender;
     private String patientAllergies;
+    private String patientDob;
+
+    /** Tiền sử bệnh lấy từ medical_records (null = chưa tải). */
+    private String medicalHistoryText;
 
     private String savedSymptoms = "";
     private String savedDiagnosis = "";
     private String savedTreatment = "";
     private String savedBloodPressure = "";
     private String savedHeartRate = "";
+    private String savedAdvice = "";
+
+    /** Tên thuốc đã từng kê trong hệ thống (để gợi ý khi tìm thuốc). */
+    private final List<String> knownMedicineNames = new ArrayList<>();
 
     private final List<MedicineEntry> prescribedMedicines = new ArrayList<>();
 
@@ -77,8 +93,53 @@ public class MedicalExamActivity extends Activity {
         patientPhone = getIntent().getStringExtra("phone");
         patientGender = getIntent().getStringExtra("gender");
         patientAllergies = getIntent().getStringExtra("allergies");
+        patientDob = getIntent().getStringExtra("date_of_birth");
 
         showExamStep();
+        loadKnownMedicineNames();
+    }
+
+    private void loadKnownMedicineNames() {
+        SupabaseClient.api().getMedicineNames("medicine_name", "medicine_name.asc", 1000)
+                .enqueue(new Callback<>() {
+                    @Override
+                    public void onResponse(Call<List<JsonObject>> call, Response<List<JsonObject>> response) {
+                        if (!response.isSuccessful() || response.body() == null) return;
+                        Set<String> seen = new LinkedHashSet<>();
+                        knownMedicineNames.clear();
+                        for (JsonObject row : response.body()) {
+                            if (!row.has("medicine_name") || row.get("medicine_name").isJsonNull()) continue;
+                            String name = row.get("medicine_name").getAsString().trim();
+                            if (!name.isEmpty() && seen.add(name.toLowerCase(Locale.ROOT))) {
+                                knownMedicineNames.add(name);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<JsonObject>> call, Throwable t) {
+                        // Không có gợi ý thì bác sĩ vẫn nhập tên thuốc bằng tay được
+                    }
+                });
+    }
+
+    private List<String> findMedicineMatches(String keyword) {
+        List<String> matches = new ArrayList<>();
+        String k = keyword.toLowerCase(Locale.ROOT);
+        for (String name : knownMedicineNames) {
+            if (name.toLowerCase(Locale.ROOT).contains(k)) {
+                matches.add(name);
+                if (matches.size() >= 10) break;
+            }
+        }
+        return matches;
+    }
+
+    private void openQuickAddWithName(LinearLayout layoutQuickAdd, EditText edtName, EditText edtDosage, String name) {
+        if (layoutQuickAdd == null || edtName == null) return;
+        layoutQuickAdd.setVisibility(View.VISIBLE);
+        edtName.setText(name);
+        if (edtDosage != null) edtDosage.requestFocus();
     }
 
     private void showExamStep() {
@@ -86,10 +147,10 @@ public class MedicalExamActivity extends Activity {
 
         TextView tvDoctorInitialsHeader = findViewById(R.id.tvDoctorInitialsHeader);
         if (tvDoctorInitialsHeader != null) {
-            String docInitials = sessionManager.getInitials();
-            if (docInitials != null && !docInitials.isEmpty()) {
-                tvDoctorInitialsHeader.setText(docInitials);
-            }
+            // Tự tính từ họ tên để bỏ qua "BS." ở đầu
+            String docInitials = DoctorProfileController.getInitials(sessionManager.getFullName());
+            tvDoctorInitialsHeader.setText(docInitials);
+            DoctorProfileController.fitAvatarText(tvDoctorInitialsHeader);
         }
 
         TextView tvExamPatientName = findViewById(R.id.tvExamPatientName);
@@ -99,29 +160,33 @@ public class MedicalExamActivity extends Activity {
         TextView tvExamAllergyBadge = findViewById(R.id.tvExamAllergyBadge);
         EditText edtExamReason = findViewById(R.id.edtExamReason);
 
-        if (!TextUtils.isEmpty(patientName) && tvExamPatientName != null) {
-            tvExamPatientName.setText(patientName);
+        // Luôn ghi đè chữ mẫu trong layout bằng dữ liệu thật (hoặc thông báo "chưa cập nhật")
+        if (tvExamPatientName != null) {
+            tvExamPatientName.setText(!TextUtils.isEmpty(patientName) ? patientName : "Chưa rõ tên");
         }
-        if (!TextUtils.isEmpty(patientId) && tvExamPatientCode != null) {
-            String shortCode = patientId.length() > 8 ? patientId.substring(0, 8).toUpperCase() : patientId;
-            tvExamPatientCode.setText("BN-" + shortCode);
-        }
-        if (!TextUtils.isEmpty(patientGender) && tvExamPatientAgeGender != null) {
-            tvExamPatientAgeGender.setText(patientGender);
-        }
-        if (!TextUtils.isEmpty(patientPhone) && tvExamPatientPhone != null) {
-            tvExamPatientPhone.setText(patientPhone);
-        }
-        if (tvExamAllergyBadge != null) {
-            if (!TextUtils.isEmpty(patientAllergies)) {
-                tvExamAllergyBadge.setText("! " + patientAllergies);
-            } else if (!TextUtils.isEmpty(patientId)) {
-                tvExamAllergyBadge.setText("Không có");
+        if (tvExamPatientCode != null) {
+            if (!TextUtils.isEmpty(patientId)) {
+                String shortCode = patientId.length() > 8 ? patientId.substring(0, 8).toUpperCase(Locale.ROOT) : patientId;
+                tvExamPatientCode.setText("BN-" + shortCode);
+            } else {
+                tvExamPatientCode.setText("--");
             }
         }
-        if (!TextUtils.isEmpty(examReason) && edtExamReason != null) {
-            edtExamReason.setText(examReason);
+        if (tvExamPatientAgeGender != null) {
+            tvExamPatientAgeGender.setText(buildAgeGender());
         }
+        if (tvExamPatientPhone != null) {
+            tvExamPatientPhone.setText(!TextUtils.isEmpty(patientPhone) ? patientPhone : "Chưa cập nhật");
+        }
+        if (tvExamAllergyBadge != null) {
+            tvExamAllergyBadge.setText(!TextUtils.isEmpty(patientAllergies)
+                    ? "! " + patientAllergies
+                    : "Không ghi nhận");
+        }
+        if (edtExamReason != null) {
+            edtExamReason.setText(!TextUtils.isEmpty(examReason) ? examReason : "");
+        }
+        bindMedicalHistory();
 
         ImageButton btnBackExam = findViewById(R.id.btnBackExam);
         edtSymptoms = findViewById(R.id.edtSymptoms);
@@ -153,6 +218,84 @@ public class MedicalExamActivity extends Activity {
                 }
             });
         }
+    }
+
+    /** "45 tuổi · Nam" từ ngày sinh và giới tính; thiếu phần nào thì bỏ phần đó. */
+    private String buildAgeGender() {
+        int age = calculateAge(patientDob);
+        String agePart = age >= 0 ? age + " tuổi" : "";
+        String genderPart = !TextUtils.isEmpty(patientGender) ? patientGender : "";
+        if (!agePart.isEmpty() && !genderPart.isEmpty()) return agePart + " · " + genderPart;
+        if (!agePart.isEmpty()) return agePart;
+        if (!genderPart.isEmpty()) return genderPart;
+        return "Chưa cập nhật";
+    }
+
+    private int calculateAge(String dob) {
+        if (TextUtils.isEmpty(dob)) return -1;
+        try {
+            String datePart = dob.length() >= 10 ? dob.substring(0, 10) : dob;
+            Date birth = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(datePart);
+            if (birth == null) return -1;
+            Calendar b = Calendar.getInstance();
+            b.setTime(birth);
+            Calendar now = Calendar.getInstance();
+            int age = now.get(Calendar.YEAR) - b.get(Calendar.YEAR);
+            if (now.get(Calendar.DAY_OF_YEAR) < b.get(Calendar.DAY_OF_YEAR)) age--;
+            return Math.max(age, 0);
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    /** Hiện tiền sử bệnh: các chẩn đoán gần nhất trong medical_records của bệnh nhân. */
+    private void bindMedicalHistory() {
+        TextView tvHistory = findViewById(R.id.tvExamMedicalHistory);
+        if (tvHistory == null) return;
+
+        if (medicalHistoryText != null) {
+            tvHistory.setText(medicalHistoryText);
+            return;
+        }
+        if (TextUtils.isEmpty(patientId)) {
+            tvHistory.setText("Chưa có dữ liệu");
+            return;
+        }
+
+        tvHistory.setText("Đang tải...");
+        SupabaseClient.api().getPatientMedicalHistoryRaw(
+                "eq." + patientId,
+                "diagnosis,created_at",
+                "created_at.desc"
+        ).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<List<JsonObject>> call, Response<List<JsonObject>> response) {
+                if (!response.isSuccessful() || response.body() == null) {
+                    showHistory("Không tải được (" + response.code() + ")", false);
+                    return;
+                }
+                Set<String> diagnoses = new LinkedHashSet<>();
+                for (JsonObject rec : response.body()) {
+                    if (rec.has("diagnosis") && !rec.get("diagnosis").isJsonNull()) {
+                        String d = rec.get("diagnosis").getAsString().trim();
+                        if (!d.isEmpty()) diagnoses.add(d);
+                    }
+                    if (diagnoses.size() >= 3) break;
+                }
+                showHistory(diagnoses.isEmpty() ? "Chưa có tiền sử khám" : TextUtils.join(", ", diagnoses), true);
+            }
+
+            @Override
+            public void onFailure(Call<List<JsonObject>> call, Throwable t) {
+                showHistory("Không tải được tiền sử", false);
+            }
+        });
+    }
+
+    private void showHistory(String text, boolean cache) {
+        if (cache) medicalHistoryText = text;
+        TextView tvHistory = findViewById(R.id.tvExamMedicalHistory);
+        if (tvHistory != null) tvHistory.setText(text);
     }
 
     private boolean validateExamForm() {
@@ -193,6 +336,19 @@ public class MedicalExamActivity extends Activity {
         EditText edtNewDosage = findViewById(R.id.edtNewMedicineDosage);
         EditText edtNewQty = findViewById(R.id.edtNewMedicineQty);
         EditText edtNewUsage = findViewById(R.id.edtNewMedicineUsage);
+        EditText edtSearchMedicine = findViewById(R.id.edtSearchMedicine);
+        EditText edtDoctorAdvice = findViewById(R.id.edtDoctorAdvice);
+
+        if (edtDoctorAdvice != null && !savedAdvice.isEmpty()) {
+            edtDoctorAdvice.setText(savedAdvice);
+        }
+
+        TextView tvPrescriptionPatientInfo = findViewById(R.id.tvPrescriptionPatientInfo);
+        if (tvPrescriptionPatientInfo != null) {
+            String name = !TextUtils.isEmpty(patientName) ? patientName : "Bệnh nhân";
+            String meta = buildAgeGender();
+            tvPrescriptionPatientInfo.setText("Chưa cập nhật".equals(meta) ? name : name + " · " + meta);
+        }
 
         if (containerMedicines != null) {
             containerMedicines.removeAllViews();
@@ -203,13 +359,56 @@ public class MedicalExamActivity extends Activity {
         updateMedicineCount(tvMedicineCount);
 
         if (btnBackPrescription != null) {
-            btnBackPrescription.setOnClickListener(v -> showExamStep());
+            btnBackPrescription.setOnClickListener(v -> {
+                // Giữ lại lời dặn khi quay về bước 1
+                if (edtDoctorAdvice != null) savedAdvice = edtDoctorAdvice.getText().toString().trim();
+                showExamStep();
+            });
         }
 
         if (btnAddMedicineRow != null && layoutQuickAddMedicine != null) {
             btnAddMedicineRow.setOnClickListener(v -> {
-                boolean isVisible = layoutQuickAddMedicine.getVisibility() == View.VISIBLE;
-                layoutQuickAddMedicine.setVisibility(isVisible ? View.GONE : View.VISIBLE);
+                String keyword = edtSearchMedicine != null ? edtSearchMedicine.getText().toString().trim() : "";
+                if (keyword.isEmpty()) {
+                    boolean isVisible = layoutQuickAddMedicine.getVisibility() == View.VISIBLE;
+                    layoutQuickAddMedicine.setVisibility(isVisible ? View.GONE : View.VISIBLE);
+                    return;
+                }
+
+                List<String> matches = findMedicineMatches(keyword);
+                boolean exactMatch = false;
+                for (String m : matches) {
+                    if (m.equalsIgnoreCase(keyword)) { exactMatch = true; break; }
+                }
+                if (matches.isEmpty()) {
+                    openQuickAddWithName(layoutQuickAddMedicine, edtNewName, edtNewDosage, keyword);
+                    edtSearchMedicine.setText("");
+                    return;
+                }
+
+                List<String> options = new ArrayList<>(matches);
+                if (!exactMatch) options.add("+ Thêm thuốc mới: " + keyword);
+                new AlertDialog.Builder(this)
+                        .setTitle("Chọn thuốc")
+                        .setItems(options.toArray(new String[0]), (dialog, which) -> {
+                            String chosen = which < matches.size() ? matches.get(which) : keyword;
+                            openQuickAddWithName(layoutQuickAddMedicine, edtNewName, edtNewDosage, chosen);
+                            edtSearchMedicine.setText("");
+                        })
+                        .setNegativeButton("Hủy", null)
+                        .show();
+            });
+        }
+
+        if (edtSearchMedicine != null && btnAddMedicineRow != null) {
+            edtSearchMedicine.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+            edtSearchMedicine.setSingleLine(true);
+            edtSearchMedicine.setOnEditorActionListener((tv, actionId, event) -> {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
+                    btnAddMedicineRow.performClick();
+                    return true;
+                }
+                return false;
             });
         }
 
@@ -244,6 +443,7 @@ public class MedicalExamActivity extends Activity {
 
         if (btnSaveMedicalRecord != null) {
             btnSaveMedicalRecord.setOnClickListener(v -> {
+                savedAdvice = edtDoctorAdvice != null ? edtDoctorAdvice.getText().toString().trim() : "";
                 btnSaveMedicalRecord.setEnabled(false);
                 btnSaveMedicalRecord.setText("Đang lưu bệnh án...");
                 saveFullExamRecordToSupabase(btnSaveMedicalRecord);
@@ -269,7 +469,11 @@ public class MedicalExamActivity extends Activity {
         recordBody.addProperty("doctor_id", doctorId);
         recordBody.addProperty("symptoms", savedSymptoms);
         recordBody.addProperty("diagnosis", savedDiagnosis);
-        recordBody.addProperty("notes", savedTreatment);
+        // Phác đồ + lời dặn/hẹn tái khám (lưu cả khi không kê thuốc)
+        String recordNotes = savedAdvice.isEmpty()
+                ? savedTreatment
+                : savedTreatment + "\n\nLời dặn & hẹn tái khám: " + savedAdvice;
+        recordBody.addProperty("notes", recordNotes);
         recordBody.add("vital_signs", vitalSigns);
 
         SupabaseClient.api().createMedicalRecord(recordBody).enqueue(new Callback<>() {
@@ -303,7 +507,7 @@ public class MedicalExamActivity extends Activity {
     private void savePrescriptionToSupabase(String medicalRecordId, Button btnSave) {
         JsonObject prescriptionBody = new JsonObject();
         prescriptionBody.addProperty("medical_record_id", medicalRecordId);
-        prescriptionBody.addProperty("notes", savedTreatment);
+        prescriptionBody.addProperty("notes", savedAdvice.isEmpty() ? savedTreatment : savedAdvice);
 
         SupabaseClient.api().createPrescription(prescriptionBody).enqueue(new Callback<>() {
             @Override
@@ -442,4 +646,4 @@ public class MedicalExamActivity extends Activity {
             tvCount.setText(prescribedMedicines.size() + " loại thuốc");
         }
     }
-}
+}

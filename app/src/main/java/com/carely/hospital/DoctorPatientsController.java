@@ -293,6 +293,7 @@ public class DoctorPatientsController {
         if (rec.has("vital_signs") && rec.get("vital_signs").isJsonObject()) {
             JsonObject vitals = rec.getAsJsonObject("vital_signs");
             String bp = getStr(vitals, "blood_pressure");
+            if (bp.isEmpty()) bp = getStr(vitals, "bp"); // dữ liệu cũ/seed dùng key "bp"
             String hr = getStr(vitals, "heart_rate");
             StringBuilder vitalStr = new StringBuilder();
             if (!bp.isEmpty()) vitalStr.append("HA: ").append(bp);
@@ -307,8 +308,10 @@ public class DoctorPatientsController {
 
         addCardDetail(card, "Phác đồ điều trị", getStr(rec, "notes"));
 
-        if (rec.has("prescriptions") && rec.get("prescriptions").isJsonArray()) {
-            JsonArray prescriptions = rec.getAsJsonArray("prescriptions");
+        // Supabase trả "prescriptions" dạng OBJECT khi quan hệ là 1-1 (mỗi bệnh án 1 đơn),
+        // dạng MẢNG khi là 1-nhiều -> chấp nhận cả hai
+        JsonArray prescriptions = toJsonArray(rec, "prescriptions");
+        {
             if (prescriptions.size() > 0) {
                 TextView tvMedHeader = new TextView(activity);
                 tvMedHeader.setText("Đơn thuốc đã kê:");
@@ -320,8 +323,8 @@ public class DoctorPatientsController {
                 for (JsonElement presEl : prescriptions) {
                     if (!presEl.isJsonObject()) continue;
                     JsonObject pres = presEl.getAsJsonObject();
-                    if (pres.has("prescription_items") && pres.get("prescription_items").isJsonArray()) {
-                        JsonArray items = pres.getAsJsonArray("prescription_items");
+                    {
+                        JsonArray items = toJsonArray(pres, "prescription_items");
                         for (JsonElement itemEl : items) {
                             if (!itemEl.isJsonObject()) continue;
                             JsonObject item = itemEl.getAsJsonObject();
@@ -342,6 +345,16 @@ public class DoctorPatientsController {
         }
 
         parent.addView(card);
+    }
+
+    /** Đọc một trường có thể là mảng, object đơn hoặc null thành JsonArray. */
+    private JsonArray toJsonArray(JsonObject obj, String key) {
+        JsonArray result = new JsonArray();
+        if (obj == null || !obj.has(key) || obj.get(key).isJsonNull()) return result;
+        JsonElement el = obj.get(key);
+        if (el.isJsonArray()) return el.getAsJsonArray();
+        if (el.isJsonObject()) result.add(el);
+        return result;
     }
 
     private String getStr(JsonObject obj, String key) {
@@ -473,4 +486,4 @@ public class DoctorPatientsController {
         if (!phone.isEmpty()) return "SĐT: " + phone;
         return "Bệnh nhân Carely";
     }
-}
+}

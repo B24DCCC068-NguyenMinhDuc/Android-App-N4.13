@@ -233,7 +233,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Tăng huyết áp"
+                        android:text="--"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -296,7 +296,8 @@
                     android:id="@+id/edtExamReason"
                     style="@style/CarelyInput"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginTop="6dp"
                     android:background="@drawable/bg_role_default"
                     android:enabled="false"
@@ -383,7 +384,8 @@
                             android:id="@+id/edtBloodPressure"
                             style="@style/CarelyInput"
                             android:layout_width="match_parent"
-                            android:layout_height="48dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="6dp"
                             android:hint="120/80"
                             android:inputType="text" />
@@ -408,7 +410,8 @@
                             android:id="@+id/edtHeartRate"
                             style="@style/CarelyInput"
                             android:layout_width="match_parent"
-                            android:layout_height="48dp"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="6dp"
                             android:hint="76"
                             android:inputType="number" />
@@ -471,4 +474,4 @@
                 android:textStyle="bold" />
         </LinearLayout>
     </ScrollView>
-</LinearLayout>
+</LinearLayout>

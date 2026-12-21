@@ -15,6 +15,7 @@ import android.widget.Toast;
 
 import com.carely.hospital.data.SessionManager;
 import com.carely.hospital.data.model.Appointment;
+import com.carely.hospital.data.model.DoctorSchedule;
 import com.carely.hospital.data.repository.AppointmentRepository;
 
 import java.text.SimpleDateFormat;
@@ -57,6 +58,11 @@ public class DoctorActivity extends Activity {
         profileController = new DoctorProfileController(this, sessionManager, apiHelper);
         scheduleController = new DoctorScheduleController(this, sessionManager, apiHelper, profileController.getRoom());
         patientsController = new DoctorPatientsController(this, apiHelper, this::openExamScreen);
+        scheduleController.setOnRoomResolvedListener(room -> {
+            profileController.setRoom(room);
+            profileController.bindIdentityUI();
+            updateDashboardOverview();
+        });
 
         tabHomeContent = findViewById(R.id.tabHomeContent);
         tabScheduleContent = findViewById(R.id.tabScheduleContent);
@@ -74,7 +80,7 @@ public class DoctorActivity extends Activity {
         View btnStartNextExam = findViewById(R.id.btnStartNextExam);
         if (btnStartNextExam != null) {
             btnStartNextExam.setOnClickListener(view -> {
-                List<Appointment> waiting = patientsController.getWaitingAppointments();
+                List<Appointment> waiting = getTodayWaitingAppointments();
                 if (!waiting.isEmpty()) {
                     openExamScreen(waiting.get(0));
                 } else {
@@ -85,9 +91,7 @@ public class DoctorActivity extends Activity {
 
         View notificationButton = findViewById(R.id.notificationButton);
         if (notificationButton != null) {
-            notificationButton.setOnClickListener(
-                    view -> Toast.makeText(this, "Không có thông báo mới", Toast.LENGTH_SHORT).show()
-            );
+            notificationButton.setOnClickListener(view -> showNotificationsDialog());
         }
 
         setupBottomNavigation();
@@ -130,6 +134,10 @@ public class DoctorActivity extends Activity {
         appointmentRepository.getAppointmentsForDoctor(doctorId).enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<List<Appointment>> call, Response<List<Appointment>> response) {
+                if (!response.isSuccessful()) {
+                    Toast.makeText(DoctorActivity.this,
+                            "Lỗi tải lịch hẹn (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                }
                 List<Appointment> data = (response.isSuccessful() && response.body() != null)
                         ? response.body()
                         : new ArrayList<>();
@@ -139,12 +147,86 @@ public class DoctorActivity extends Activity {
 
             @Override
             public void onFailure(Call<List<Appointment>> call, Throwable t) {
+                Toast.makeText(DoctorActivity.this,
+                        "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 patientsController.updateFromAppointments(new ArrayList<>());
                 updateDashboardOverview();
             }
         });
 
         scheduleController.loadFromSupabase();
+    }
+
+    /** Thông báo: lịch hẹn chờ khám hôm nay và trạng thái các ca trực đã đăng ký. */
+    private void showNotificationsDialog() {
+        boolean showAppointments = DoctorProfileController.isNotifyAppointmentsEnabled(this);
+        boolean showShifts = DoctorProfileController.isNotifyShiftsEnabled(this);
+
+        StringBuilder sb = new StringBuilder();
+        if (!showAppointments && !showShifts) {
+            sb.append("Bạn đã tắt tất cả thông báo.\nBật lại trong Cá nhân › Cài đặt thông báo.");
+        }
+
+        if (showAppointments) {
+            List<Appointment> today = getTodayWaitingAppointments();
+            sb.append("LỊCH HẸN CHỜ KHÁM HÔM NAY\n");
+            if (today.isEmpty()) {
+                sb.append("• Không có lịch hẹn nào\n");
+            } else {
+                for (Appointment a : today) {
+                    String reason = a.getReason().isEmpty() ? "Khám bệnh" : a.getReason();
+                    sb.append("• ").append(a.getDisplayTime()).append(" · ")
+                            .append(a.getPatientName()).append(" — ").append(reason).append("\n");
+                }
+            }
+        }
+
+        if (showShifts) {
+            if (sb.length() > 0) sb.append("\n");
+            sb.append("CA TRỰC ĐÃ ĐĂNG KÝ\n");
+            List<DoctorSchedule> schedules = scheduleController.getSchedules();
+            if (schedules.isEmpty()) {
+                sb.append("• Chưa đăng ký ca trực nào\n");
+            } else {
+                for (DoctorSchedule s : schedules) {
+                    // day_of_week trong DB: 0 = Chủ nhật ... 6 = Thứ bảy; Calendar: SUNDAY = 1
+                    String day = DoctorScheduleController.getVietnameseDayOfWeek(s.getDayOfWeek() + 1);
+                    boolean approved = Boolean.TRUE.equals(s.getAvailable());
+                    sb.append("• ").append(day).append(" ").append(s.getTimeRange());
+                    if (!s.getRoomNumber().isEmpty()) sb.append(" · ").append(s.getRoomNumber());
+                    sb.append(approved ? " — Đã được duyệt" : " — Đang chờ Admin duyệt").append("\n");
+                }
+            }
+        }
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Thông báo")
+                .setMessage(sb.toString().trim())
+                .setPositiveButton("Đóng", null)
+                .setNeutralButton("Làm mới", (d, w) -> {
+                    loadDataFromSupabase();
+                    Toast.makeText(this, "Đang tải lại dữ liệu...", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    /** Lịch hẹn chưa khám có ngày hẹn là hôm nay (theo giờ máy). Dùng cho trang chủ. */
+    private List<Appointment> getTodayWaitingAppointments() {
+        List<Appointment> result = new ArrayList<>();
+        Calendar today = Calendar.getInstance();
+        for (Appointment appt : patientsController.getWaitingAppointments()) {
+            String raw = appt.getAppointmentDate();
+            if (raw == null || raw.trim().isEmpty()) continue;
+            long millis = parseIsoTimestamp(raw.trim());
+            if (millis <= 0L) continue;
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(millis);
+            if (c.get(Calendar.YEAR) == today.get(Calendar.YEAR)
+                    && c.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)) {
+                result.add(appt);
+            }
+        }
+        return result;
     }
 
     private void updateDashboardOverview() {
@@ -157,7 +239,7 @@ public class DoctorActivity extends Activity {
         LinearLayout containerToday = findViewById(R.id.containerTodayAppointments);
         View cardNext = findViewById(R.id.cardNextAppointment);
 
-        List<Appointment> waiting = patientsController.getWaitingAppointments();
+        List<Appointment> waiting = getTodayWaitingAppointments();
 
         if (cardNext instanceof ViewGroup && ((ViewGroup) cardNext).getChildCount() > 0) {
             View firstChild = ((ViewGroup) cardNext).getChildAt(0);
@@ -169,7 +251,7 @@ public class DoctorActivity extends Activity {
         }
 
         if (tvSummary != null) {
-            tvSummary.setText("Bạn có " + waiting.size() + " lịch hẹn đang chờ khám");
+            tvSummary.setText("Bạn có " + waiting.size() + " lịch hẹn chờ khám hôm nay");
         }
         if (tvTodayCount != null) {
             tvTodayCount.setText(waiting.size() + " lịch hẹn");
@@ -292,6 +374,7 @@ public class DoctorActivity extends Activity {
             intent.putExtra("phone", appt.getPatient().getPhone());
             intent.putExtra("gender", appt.getPatient().getGender());
             intent.putExtra("allergies", appt.getPatient().getAllergies());
+            intent.putExtra("date_of_birth", appt.getPatient().getDateOfBirth());
         }
         startActivity(intent);
     }
@@ -410,4 +493,4 @@ public class DoctorActivity extends Activity {
             navProfileLabel.setTextColor(isProfile ? activeColor : inactiveColor);
         }
     }
-}
+}

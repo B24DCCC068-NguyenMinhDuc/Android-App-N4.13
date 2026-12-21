@@ -20,11 +20,19 @@ public class SessionManager {
     private static final String KEY_ROLE         = "role";
     private static final String KEY_FULL_NAME    = "full_name";
     private static final String KEY_INITIALS     = "avatar_initials";
+    private static final String KEY_PHONE        = "phone";
+    private static final String KEY_DEPARTMENT   = "department";
+    private static final String KEY_SPECIALTY    = "specialty";
 
     private final SharedPreferences prefs;
 
     public SessionManager(Context context) {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        // Khi SupabaseClient tự làm mới token, lưu token mới lại để lần mở app sau vẫn dùng được
+        SupabaseClient.getInstance().setTokenListener((access, refresh) -> prefs.edit()
+                .putString(KEY_TOKEN, access)
+                .putString(KEY_REFRESH, refresh)
+                .apply());
     }
 
     // ---- Save ----
@@ -44,6 +52,7 @@ public class SessionManager {
 
         // Immediately set the token on the HTTP client
         SupabaseClient.getInstance().setAccessToken(response.getAccessToken());
+        SupabaseClient.getInstance().setRefreshToken(response.getRefreshToken());
     }
 
     /** Save profile data fetched from profiles table */
@@ -53,6 +62,9 @@ public class SessionManager {
         if (profile.getFullName() != null) editor.putString(KEY_FULL_NAME, profile.getFullName());
         if (profile.getRole() != null) editor.putString(KEY_ROLE, profile.getRole());
         if (profile.getInitials() != null) editor.putString(KEY_INITIALS, profile.getInitials());
+        if (profile.getPhone() != null) editor.putString(KEY_PHONE, profile.getPhone());
+        if (profile.getDepartment() != null) editor.putString(KEY_DEPARTMENT, profile.getDepartment());
+        if (profile.getSpecialty() != null) editor.putString(KEY_SPECIALTY, profile.getSpecialty());
         editor.apply();
     }
 
@@ -70,6 +82,9 @@ public class SessionManager {
     public String getRole()       { return prefs.getString(KEY_ROLE, "patient"); }
     public String getFullName()   { return prefs.getString(KEY_FULL_NAME, ""); }
     public String getInitials()   { return prefs.getString(KEY_INITIALS, ""); }
+    public String getPhone()      { return prefs.getString(KEY_PHONE, ""); }
+    public String getDepartment() { return prefs.getString(KEY_DEPARTMENT, ""); }
+    public String getSpecialty()  { return prefs.getString(KEY_SPECIALTY, ""); }
 
     public boolean isLoggedIn()   { return getToken() != null; }
 
@@ -80,6 +95,7 @@ public class SessionManager {
         String token = getToken();
         if (token != null) {
             SupabaseClient.getInstance().setAccessToken(token);
+            SupabaseClient.getInstance().setRefreshToken(getRefreshToken());
             return true;
         }
         return false;
