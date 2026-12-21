@@ -14,6 +14,18 @@ android {
         versionName "1.0"
     }
 
+    sourceSets {
+        main {
+            res.srcDirs = [
+                'src/main/res/common',
+                'src/main/res/admin_layout',
+                'src/main/res/doctor_layout',
+                'src/main/res/patient_layout',
+                'src/main/res'
+            ]
+        }
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11
