@@ -28,11 +28,15 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorScheduleController {
+    public interface OnRoomResolvedListener {
+        void onRoomResolved(String room);
+    }
 
     private final Activity activity;
     private final SessionManager sessionManager;
     private final DoctorApiHelper apiHelper;
-    private final String defaultRoom;
+    private String defaultRoom;
+    private OnRoomResolvedListener roomListener;
 
     private final List<DoctorSchedule> doctorSchedules = new ArrayList<>();
     private Calendar currentWeekStart;
@@ -43,6 +47,25 @@ public class DoctorScheduleController {
         this.sessionManager = sessionManager;
         this.apiHelper = apiHelper;
         this.defaultRoom = defaultRoom;
+    }
+
+    public List<DoctorSchedule> getSchedules() {
+        return new ArrayList<>(doctorSchedules);
+    }
+
+    public void setOnRoomResolvedListener(OnRoomResolvedListener listener) {
+        this.roomListener = listener;
+    }
+
+    private void resolveRoomFromSchedules() {
+        for (DoctorSchedule s : doctorSchedules) {
+            String r = s.getRoomNumber();
+            if (r != null && !r.trim().isEmpty()) {
+                defaultRoom = r.trim();
+                if (roomListener != null) roomListener.onRoomResolved(defaultRoom);
+                return;
+            }
+        }
     }
 
     public void init() {
@@ -109,6 +132,9 @@ public class DoctorScheduleController {
                 doctorSchedules.clear();
                 if (response.isSuccessful() && response.body() != null) {
                     doctorSchedules.addAll(response.body());
+                    resolveRoomFromSchedules();
+                } else if (!response.isSuccessful()) {
+                    Toast.makeText(activity, "Lỗi tải lịch trực (" + response.code() + ")", Toast.LENGTH_SHORT).show();
                 }
                 renderWeekCalendar();
             }
@@ -175,7 +201,7 @@ public class DoctorScheduleController {
 
         EditText edtRoom = new EditText(activity);
         edtRoom.setHint("Ví dụ: Phòng 302");
-        edtRoom.setText(defaultRoom);
+        if (defaultRoom != null && !defaultRoom.startsWith("Chưa")) edtRoom.setText(defaultRoom);
         container.addView(edtRoom);
 
         new AlertDialog.Builder(activity)
@@ -186,7 +212,10 @@ public class DoctorScheduleController {
                     int chosenDayIdx = spDay.getSelectedItemPosition();
                     int chosenShiftIdx = spShift.getSelectedItemPosition();
                     String room = edtRoom.getText().toString().trim();
-                    if (room.isEmpty()) room = defaultRoom;
+                    if (room.isEmpty()) {
+                        Toast.makeText(activity, "Vui lòng nhập phòng khám", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
 
                     String startTime = "08:00:00";
                     String endTime = "16:00:00";

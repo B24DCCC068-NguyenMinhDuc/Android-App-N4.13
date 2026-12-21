@@ -153,6 +153,13 @@ public interface SupabaseApi {
             @Body JsonArray items
     );
 
+    @GET("rest/v1/prescription_items")
+    Call<List<JsonObject>> getMedicineNames(
+            @Query("select") String select,
+            @Query("order") String order,
+            @Query("limit") Integer limit
+    );
+
     @GET("rest/v1/invoices")
     Call<List<Invoice>> getAllInvoices(
             @Query("select") String select

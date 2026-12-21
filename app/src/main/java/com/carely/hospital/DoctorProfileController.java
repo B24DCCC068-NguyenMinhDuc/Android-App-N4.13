@@ -3,6 +3,7 @@ package com.carely.hospital;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
@@ -28,12 +29,27 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorProfileController {
+    private static final String DEFAULT_ROOM = "Chưa xếp phòng";
 
-    private static final String PREF_DOCTOR_BASIC = "carely_doctor_basic_info";
+    private static final String PREF_NOTIFY = "carely_doctor_notify";
+    private static final String KEY_NOTIFY_APPOINTMENTS = "notify_appointments";
+    private static final String KEY_NOTIFY_SHIFTS = "notify_shifts";
+
+    public static boolean isNotifyAppointmentsEnabled(Context ctx) {
+        return ctx.getSharedPreferences(PREF_NOTIFY, Context.MODE_PRIVATE)
+                .getBoolean(KEY_NOTIFY_APPOINTMENTS, true);
+    }
+
+    public static boolean isNotifyShiftsEnabled(Context ctx) {
+        return ctx.getSharedPreferences(PREF_NOTIFY, Context.MODE_PRIVATE)
+                .getBoolean(KEY_NOTIFY_SHIFTS, true);
+    }
 
     private final Activity activity;
     private final SessionManager sessionManager;
     private final DoctorApiHelper apiHelper;
+
+    private String room = DEFAULT_ROOM;
 
     public DoctorProfileController(Activity activity, SessionManager sessionManager, DoctorApiHelper apiHelper) {
         this.activity = activity;
@@ -64,9 +80,7 @@ public class DoctorProfileController {
 
         View menuNotificationSettings = activity.findViewById(R.id.menuNotificationSettings);
         if (menuNotificationSettings != null) {
-            menuNotificationSettings.setOnClickListener(
-                    v -> Toast.makeText(activity, "Đã bật thông báo lịch hẹn và ca trực", Toast.LENGTH_SHORT).show()
-            );
+            menuNotificationSettings.setOnClickListener(v -> showNotificationSettingsDialog());
         }
 
         Button btnDoctorLogout = activity.findViewById(R.id.btnDoctorLogout);
@@ -117,7 +131,10 @@ public class DoctorProfileController {
         String room = getRoom();
 
         TextView headerInitials = activity.findViewById(R.id.headerInitials);
-        if (headerInitials != null) headerInitials.setText(initials);
+        if (headerInitials != null) {
+            headerInitials.setText(initials);
+            fitAvatarText(headerInitials);
+        }
 
         TextView tvDoctorGreeting = activity.findViewById(R.id.tvDoctorGreeting);
         if (tvDoctorGreeting != null) tvDoctorGreeting.setText("Xin chào, " + fullName);
@@ -130,6 +147,9 @@ public class DoctorProfileController {
 
         TextView tvProfileDeptCode = activity.findViewById(R.id.tvProfileDeptCode);
         if (tvProfileDeptCode != null) tvProfileDeptCode.setText(department + " · Mã BS: " + doctorCode);
+
+        TextView tvDoctorDegree = activity.findViewById(R.id.tvDoctorDegree);
+        if (tvDoctorDegree != null) tvDoctorDegree.setText(getSpecialty());
 
         TextView tvDoctorRoom = activity.findViewById(R.id.tvDoctorRoom);
         if (tvDoctorRoom != null) tvDoctorRoom.setText(room);
@@ -145,6 +165,28 @@ public class DoctorProfileController {
         }
     }
 
+    private void showNotificationSettingsDialog() {
+        SharedPreferences notifyPrefs = activity.getSharedPreferences(PREF_NOTIFY, Context.MODE_PRIVATE);
+        String[] items = {"Lịch hẹn chờ khám hôm nay", "Trạng thái đăng ký ca trực"};
+        boolean[] checked = {
+                isNotifyAppointmentsEnabled(activity),
+                isNotifyShiftsEnabled(activity)
+        };
+
+        new AlertDialog.Builder(activity)
+                .setTitle("Cài đặt thông báo")
+                .setMultiChoiceItems(items, checked, (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setNegativeButton("Hủy", null)
+                .setPositiveButton("Lưu", (dialog, which) -> {
+                    notifyPrefs.edit()
+                            .putBoolean(KEY_NOTIFY_APPOINTMENTS, checked[0])
+                            .putBoolean(KEY_NOTIFY_SHIFTS, checked[1])
+                            .apply();
+                    Toast.makeText(activity, "Đã lưu cài đặt thông báo", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
     public void showProfessionalProfileDialog() {
         LinearLayout container = new LinearLayout(activity);
         container.setOrientation(LinearLayout.VERTICAL);
@@ -152,6 +194,7 @@ public class DoctorProfileController {
 
         addReadOnlyRow(container, "Tên bác sĩ", getDisplayName());
         addReadOnlyRow(container, "Khoa", getDepartment());
+        addReadOnlyRow(container, "Chuyên khoa", getSpecialty());
         addReadOnlyRow(container, "Mã bác sĩ", getDoctorCode());
         addReadOnlyRow(container, "Phòng khám", getRoom());
 
@@ -196,40 +239,36 @@ public class DoctorProfileController {
 
         EditText edtName = addInputField(container, "Họ và tên", getDisplayName());
         EditText edtEmail = addInputField(container, "Email", getDisplayEmail());
+        edtEmail.setEnabled(false);
         EditText edtPhone = addInputField(container, "Số điện thoại", getDisplayPhone());
+        edtPhone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
 
         new AlertDialog.Builder(activity)
                 .setTitle("Chỉnh sửa thông tin cơ bản")
                 .setView(container)
                 .setNegativeButton("Hủy", null)
                 .setNeutralButton("Xóa SĐT", (dialog, which) -> {
-                    prefs().edit().remove(key("phone")).apply();
-                    bindIdentityUI();
-                    Toast.makeText(activity, "Đã xóa số điện thoại", Toast.LENGTH_SHORT).show();
+                    Map<String, Object> body = new HashMap<>();
+                    body.put("phone", "");
+                    updateProfileOnSupabase(body, "Đã xóa số điện thoại");
                 })
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     String newName = edtName.getText().toString().trim();
-                    String newEmail = edtEmail.getText().toString().trim();
                     String newPhone = edtPhone.getText().toString().trim();
 
                     if (newName.isEmpty()) {
                         Toast.makeText(activity, "Họ và tên không được để trống", Toast.LENGTH_SHORT).show();
                         return;
                     }
+                    if (!newPhone.isEmpty() && !newPhone.matches("[0-9+ ]{8,15}")) {
+                        Toast.makeText(activity, "Số điện thoại không hợp lệ", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
 
-                    prefs().edit()
-                            .putString(key("email"), newEmail)
-                            .putString(key("phone"), newPhone)
-                            .apply();
-
-                    Profile updated = new Profile();
-                    updated.setFullName(newName);
-                    updated.setRole(sessionManager.getRole());
-                    sessionManager.saveProfile(updated);
-
-                    updateBasicInfoOnSupabase(newName);
-                    bindIdentityUI();
-                    Toast.makeText(activity, "Đã cập nhật thông tin cá nhân", Toast.LENGTH_SHORT).show();
+                    Map<String, Object> body = new HashMap<>();
+                    body.put("full_name", newName);
+                    body.put("phone", newPhone);
+                    updateProfileOnSupabase(body, "Đã cập nhật thông tin cá nhân");
                 })
                 .show();
     }
@@ -249,24 +288,40 @@ public class DoctorProfileController {
         return edt;
     }
 
-    private void updateBasicInfoOnSupabase(String newFullName) {
+    private void updateProfileOnSupabase(Map<String, Object> body, String successMessage) {
         String userId = sessionManager.getUserId();
-        if (userId == null || userId.isEmpty()) return;
+        if (userId == null || userId.isEmpty()) {
+            Toast.makeText(activity, "Vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        Map<String, Object> profileBody = new HashMap<>();
-        profileBody.put("full_name", newFullName);
         apiHelper.service().updateProfile(
                 DoctorApiHelper.SUPABASE_ANON_KEY,
                 apiHelper.authHeader(),
                 "eq." + userId,
-                profileBody
+                body
         ).enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<List<Profile>> call, Response<List<Profile>> response) {
+                if (!response.isSuccessful()) {
+                    Toast.makeText(activity, "Lỗi cập nhật hồ sơ (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                List<Profile> rows = response.body();
+                if (rows == null || rows.isEmpty()) {
+                    Toast.makeText(activity, "Không cập nhật được hồ sơ (kiểm tra quyền RLS của bảng profiles)", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Profile saved = rows.get(0);
+                sessionManager.saveProfile(saved);
+                if (saved.getPhone() != null) sessionManager.savePhone(saved.getPhone());
+                bindIdentityUI();
+                Toast.makeText(activity, successMessage, Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onFailure(Call<List<Profile>> call, Throwable t) {
+                Toast.makeText(activity, "Lỗi kết nối máy chủ: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -294,37 +349,37 @@ public class DoctorProfileController {
                 .show();
     }
 
-    private SharedPreferences prefs() {
-        return activity.getSharedPreferences(PREF_DOCTOR_BASIC, Activity.MODE_PRIVATE);
-    }
-
-    private String key(String field) {
-        String userId = sessionManager.getUserId();
-        return (userId != null && !userId.isEmpty() ? userId : "default") + "_" + field;
-    }
-
     public String getDisplayName() {
         String name = sessionManager.getFullName();
         return (name != null && !name.trim().isEmpty()) ? name : "Bác sĩ";
     }
 
     public String getDisplayEmail() {
-        String saved = prefs().getString(key("email"), "");
-        if (!saved.isEmpty()) return saved;
         String sessionEmail = sessionManager.getEmail();
         return sessionEmail != null ? sessionEmail : "";
     }
 
     public String getDisplayPhone() {
-        return prefs().getString(key("phone"), "");
+        String phone = sessionManager.getPhone();
+        return phone != null ? phone : "";
     }
 
     public String getDepartment() {
-        return "Khoa Nội tổng quát";
+        String dept = sessionManager.getDepartment();
+        return (dept != null && !dept.trim().isEmpty()) ? dept : "Chưa cập nhật khoa";
+    }
+
+    public String getSpecialty() {
+        String sp = sessionManager.getSpecialty();
+        return (sp != null && !sp.trim().isEmpty()) ? sp : "Chưa cập nhật";
     }
 
     public String getRoom() {
-        return "Phòng 302";
+        return room;
+    }
+
+    public void setRoom(String newRoom) {
+        room = (newRoom != null && !newRoom.trim().isEmpty()) ? newRoom.trim() : DEFAULT_ROOM;
     }
 
     public String getDoctorCode() {
@@ -335,9 +390,19 @@ public class DoctorProfileController {
         return "DOC-" + shortCode;
     }
 
+    public static void fitAvatarText(TextView tv) {
+        if (tv == null) return;
+        tv.setSingleLine(true);
+        tv.setIncludeFontPadding(false);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, 13f);
+    }
+
     public static String getInitials(String name) {
         if (name == null || name.trim().isEmpty()) return "BS";
-        String[] parts = name.trim().split("\\s+");
+        String cleaned = name.trim().replaceAll(
+                "^(?i)((bs|bsck\\d*|ths|ts|pgs|gs|dr|ds|yt)\\.?\\s+)+", "");
+        if (cleaned.isEmpty()) cleaned = name.trim();
+        String[] parts = cleaned.split("\\s+");
         if (parts.length == 1) {
             return parts[0].substring(0, Math.min(2, parts[0].length())).toUpperCase(Locale.ROOT);
         }

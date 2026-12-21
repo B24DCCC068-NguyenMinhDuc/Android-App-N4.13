@@ -26,11 +26,17 @@ public class SessionManager {
     private static final String KEY_BLOOD_TYPE   = "blood_type";
     private static final String KEY_PATIENT_ID   = "patient_id";
     private static final String KEY_ADDRESS      = "address";
+    private static final String KEY_DEPARTMENT   = "department";
+    private static final String KEY_SPECIALTY    = "specialty";
 
     private final SharedPreferences prefs;
 
     public SessionManager(Context context) {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        SupabaseClient.getInstance().setTokenListener((access, refresh) -> prefs.edit()
+                .putString(KEY_TOKEN, access)
+                .putString(KEY_REFRESH, refresh)
+                .apply());
     }
 
     // ---- Save ----
@@ -60,6 +66,7 @@ public class SessionManager {
         if (response.getAccessToken() != null) {
             SupabaseClient.getInstance().setAccessToken(response.getAccessToken());
         }
+        SupabaseClient.getInstance().setRefreshToken(response.getRefreshToken());
     }
 
     /** Save profile data fetched from profiles table */
@@ -74,7 +81,13 @@ public class SessionManager {
         if (profile.getPhone() != null && !profile.getPhone().isEmpty()) {
             editor.putString(KEY_PHONE, profile.getPhone());
         }
+        if (profile.getDepartment() != null) editor.putString(KEY_DEPARTMENT, profile.getDepartment());
+        if (profile.getSpecialty() != null) editor.putString(KEY_SPECIALTY, profile.getSpecialty());
         editor.apply();
+    }
+
+    public void savePhone(String phone) {
+        prefs.edit().putString(KEY_PHONE, phone != null ? phone : "").apply();
     }
 
     /** Save patient data fetched from patients table */
@@ -116,6 +129,8 @@ public class SessionManager {
     public String getBloodType()   { return prefs.getString(KEY_BLOOD_TYPE, ""); }
     public String getPatientId()   { return prefs.getString(KEY_PATIENT_ID, ""); }
     public String getAddress()     { return prefs.getString(KEY_ADDRESS, ""); }
+    public String getDepartment()  { return prefs.getString(KEY_DEPARTMENT, ""); }
+    public String getSpecialty()   { return prefs.getString(KEY_SPECIALTY, ""); }
 
     public boolean isLoggedIn()    { return getToken() != null; }
 
@@ -126,6 +141,7 @@ public class SessionManager {
         String token = getToken();
         if (token != null) {
             SupabaseClient.getInstance().setAccessToken(token);
+            SupabaseClient.getInstance().setRefreshToken(getRefreshToken());
             return true;
         }
         return false;
