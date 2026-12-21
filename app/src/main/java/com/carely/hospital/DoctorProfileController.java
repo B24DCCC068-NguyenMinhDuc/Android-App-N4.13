@@ -322,7 +322,10 @@ public class DoctorProfileController {
                     Toast.makeText(activity, "Không cập nhật được hồ sơ (kiểm tra quyền RLS của bảng profiles)", Toast.LENGTH_LONG).show();
                     return;
                 }
-                sessionManager.saveProfile(rows.get(0));
+                Profile saved = rows.get(0);
+                sessionManager.saveProfile(saved);
+                // saveProfile bỏ qua SĐT rỗng (để không ghi đè dữ liệu bệnh nhân) -> ghi riêng
+                if (saved.getPhone() != null) sessionManager.savePhone(saved.getPhone());
                 bindIdentityUI();
                 Toast.makeText(activity, successMessage, Toast.LENGTH_SHORT).show();
             }
@@ -422,4 +425,4 @@ public class DoctorProfileController {
         }
         return ("" + parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase(Locale.ROOT);
     }
-}
+}

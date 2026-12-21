@@ -493,4 +493,4 @@ public class DoctorActivity extends Activity {
             navProfileLabel.setTextColor(isProfile ? activeColor : inactiveColor);
         }
     }
-}
+}

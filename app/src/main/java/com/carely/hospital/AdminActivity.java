@@ -1,8 +1,8 @@
-
 package com.carely.hospital;
 
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -218,7 +218,7 @@ public class AdminActivity extends BaseActivity {
                 R.layout.content_admin_revenue,
                 adminContent,
                 true
-        );
+            );
 
         AdminRevenueUi.bind(
                 this,
@@ -343,7 +343,7 @@ public class AdminActivity extends BaseActivity {
             logoutButton.setTextSize(16);
 
             logoutButton.setGravity(
-                    android.view.Gravity.CENTER
+                    Gravity.CENTER
             );
 
             logoutButton.setBackgroundResource(

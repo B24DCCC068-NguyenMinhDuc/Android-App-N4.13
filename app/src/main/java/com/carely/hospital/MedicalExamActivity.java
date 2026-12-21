@@ -646,4 +646,4 @@ public class MedicalExamActivity extends Activity {
             tvCount.setText(prescribedMedicines.size() + " loại thuốc");
         }
     }
-}
+}

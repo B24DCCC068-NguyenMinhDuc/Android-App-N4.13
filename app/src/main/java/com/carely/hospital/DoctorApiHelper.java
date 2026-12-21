@@ -94,4 +94,4 @@ public class DoctorApiHelper {
         }
         return "Bearer " + token;
     }
-}
+}
