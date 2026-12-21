@@ -1,4 +1,3 @@
-
 package com.carely.hospital;
 
 import android.app.Activity;
@@ -375,7 +374,7 @@ public class AdminAppointmentsUi {
         // Ma lich hen
         setText(
                 view,
-                R.id.dialogApptCode,
+                R.id.appointmentDialogCode,
                 isMinhAnh
                         ? "Mã LH · LH-240601"
                         : "Mã LH · LH-240602"
@@ -384,34 +383,16 @@ public class AdminAppointmentsUi {
         // Ho ten benh nhan
         setText(
                 view,
-                R.id.dialogApptPatientName,
+                R.id.appointmentDialogPatient,
                 isMinhAnh
                         ? "Nguyễn Minh Anh"
                         : "Trần Quốc Huy"
         );
 
-        // Thong tin ca nhan
-        setText(
-                view,
-                R.id.dialogApptPatientExtra,
-                isMinhAnh
-                        ? "12/03/1992 · Nữ · 32 tuổi"
-                        : "Nam · 45 tuổi"
-        );
-
-        // Thong tin lien he
-        setText(
-                view,
-                R.id.dialogApptPatientContact,
-                isMinhAnh
-                        ? "Điện thoại: 090 123 4567 · BN-018"
-                        : "Mã bệnh nhân: BN-019"
-        );
-
         // Bac si phu trach
         setText(
                 view,
-                R.id.dialogApptDoctorName,
+                R.id.appointmentDialogDoctor,
                 isMinhAnh
                         ? "BS. Maya Chen"
                         : "BS. Alex Rivera"
@@ -420,7 +401,7 @@ public class AdminAppointmentsUi {
         // Khoa
         setText(
                 view,
-                R.id.dialogApptDoctorExtra,
+                R.id.appointmentDialogDoctorInfo,
                 isMinhAnh
                         ? "BS-001 · Khoa Tim mạch"
                         : "BS-002 · Khoa Nội tổng quát"
@@ -429,7 +410,7 @@ public class AdminAppointmentsUi {
         // Gio kham
         setText(
                 view,
-                R.id.dialogApptTime,
+                R.id.appointmentDialogTime,
                 isMinhAnh
                         ? "08:30 · 24/06/2024"
                         : "09:15 · 24/06/2024"
@@ -438,7 +419,7 @@ public class AdminAppointmentsUi {
         // Phong kham
         setText(
                 view,
-                R.id.dialogApptRoom,
+                R.id.appointmentDialogRoom,
                 isMinhAnh
                         ? "Phòng 302"
                         : "Chưa cập nhật"
@@ -447,7 +428,7 @@ public class AdminAppointmentsUi {
         // Ly do kham
         setText(
                 view,
-                R.id.dialogApptReason,
+                R.id.appointmentDialogReason,
                 isMinhAnh
                         ? "Đau ngực nhẹ, hồi hộp khi vận động "
                           + "trong 2 ngày gần đây."
@@ -455,13 +436,13 @@ public class AdminAppointmentsUi {
         );
 
         TextView statusLabel =
-                view.findViewById(R.id.dialogApptStatus);
+                view.findViewById(R.id.appointmentDialogStatus);
 
         int[] statusButtonIds = {
-                R.id.dialogStatusPending,
-                R.id.dialogStatusConfirmed,
-                R.id.dialogStatusDone,
-                R.id.dialogStatusCancelled
+                R.id.appointmentStatusPending,
+                R.id.appointmentStatusConfirmed,
+                R.id.appointmentStatusCompleted,
+                R.id.appointmentStatusCancelled
         };
 
         // Trang thai ban dau
@@ -481,33 +462,37 @@ public class AdminAppointmentsUi {
             String selected =
                     STATUSES[selectedStatus[0]];
 
-            statusLabel.setText(selected);
+            if (statusLabel != null) {
+                statusLabel.setText(selected);
 
-            updateStatusBadge(
-                    activity,
-                    statusLabel,
-                    selected
-            );
+                updateStatusBadge(
+                        activity,
+                        statusLabel,
+                        selected
+                );
+            }
 
             for (int i = 0; i < statusButtonIds.length; i++) {
 
                 TextView option =
                         view.findViewById(statusButtonIds[i]);
 
-                boolean active = selectedStatus[0] == i;
+                if (option != null) {
+                    boolean active = selectedStatus[0] == i;
 
-                option.setBackgroundResource(
-                        active
-                                ? R.drawable.bg_mint_card
-                                : R.drawable.bg_appt_pill
-                );
+                    option.setBackgroundResource(
+                            active
+                                    ? R.drawable.bg_mint_card
+                                    : R.drawable.bg_appt_pill
+                    );
 
-                option.setTypeface(
-                        null,
-                        active
-                                ? Typeface.BOLD
-                                : Typeface.NORMAL
-                );
+                    option.setTypeface(
+                            null,
+                            active
+                                    ? Typeface.BOLD
+                                    : Typeface.NORMAL
+                    );
+                }
             }
         };
 
@@ -516,12 +501,13 @@ public class AdminAppointmentsUi {
 
             final int position = i;
 
-            view.findViewById(statusButtonIds[i])
-                    .setOnClickListener(v -> {
-
-                        selectedStatus[0] = position;
-                        updateSelection.run();
-                    });
+            View statusBtn = view.findViewById(statusButtonIds[i]);
+            if (statusBtn != null) {
+                statusBtn.setOnClickListener(v -> {
+                    selectedStatus[0] = position;
+                    updateSelection.run();
+                });
+            }
         }
 
         AlertDialog dialog =
@@ -530,26 +516,30 @@ public class AdminAppointmentsUi {
                         .create();
 
         // Nut dong
-        view.findViewById(R.id.dialogApptClose)
-                .setOnClickListener(v -> dialog.dismiss());
+        View closeBtn = view.findViewById(R.id.appointmentDialogClose);
+        if (closeBtn != null) {
+            closeBtn.setOnClickListener(v -> dialog.dismiss());
+        }
 
         // Nut Hoan tat
-        view.findViewById(R.id.dialogApptSave)
-                .setOnClickListener(v -> {
+        View saveBtn = view.findViewById(R.id.appointmentDialogSave);
+        if (saveBtn != null) {
+            saveBtn.setOnClickListener(v -> {
 
-                    currentStatuses[index] =
-                            STATUSES[selectedStatus[0]];
+                currentStatuses[index] =
+                        STATUSES[selectedStatus[0]];
 
-                    refresh.run();
+                refresh.run();
 
-                    dialog.dismiss();
+                dialog.dismiss();
 
-                    Toast.makeText(
-                            activity,
-                            "Đã cập nhật trạng thái (demo)",
-                            Toast.LENGTH_SHORT
-                    ).show();
-                });
+                Toast.makeText(
+                        activity,
+                        "Đã cập nhật trạng thái (demo)",
+                        Toast.LENGTH_SHORT
+                ).show();
+            });
+        }
 
         updateSelection.run();
         dialog.show();

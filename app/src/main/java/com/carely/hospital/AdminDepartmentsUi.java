@@ -1,4 +1,3 @@
-
 package com.carely.hospital;
 
 import android.app.Activity;
