@@ -32,7 +32,6 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorActivity extends Activity {
-
     private static final long ONE_HOUR_MILLIS = 60L * 60L * 1000L;
 
     private ImageView navHomeIcon, navScheduleIcon, navExamIcon, navPeopleIcon, navProfileIcon;
@@ -157,7 +156,6 @@ public class DoctorActivity extends Activity {
         scheduleController.loadFromSupabase();
     }
 
-    /** Thông báo: lịch hẹn chờ khám hôm nay và trạng thái các ca trực đã đăng ký. */
     private void showNotificationsDialog() {
         boolean showAppointments = DoctorProfileController.isNotifyAppointmentsEnabled(this);
         boolean showShifts = DoctorProfileController.isNotifyShiftsEnabled(this);
@@ -189,7 +187,6 @@ public class DoctorActivity extends Activity {
                 sb.append("• Chưa đăng ký ca trực nào\n");
             } else {
                 for (DoctorSchedule s : schedules) {
-                    // day_of_week trong DB: 0 = Chủ nhật ... 6 = Thứ bảy; Calendar: SUNDAY = 1
                     String day = DoctorScheduleController.getVietnameseDayOfWeek(s.getDayOfWeek() + 1);
                     boolean approved = Boolean.TRUE.equals(s.getAvailable());
                     sb.append("• ").append(day).append(" ").append(s.getTimeRange());
@@ -210,7 +207,6 @@ public class DoctorActivity extends Activity {
                 .show();
     }
 
-    /** Lịch hẹn chưa khám có ngày hẹn là hôm nay (theo giờ máy). Dùng cho trang chủ. */
     private List<Appointment> getTodayWaitingAppointments() {
         List<Appointment> result = new ArrayList<>();
         Calendar today = Calendar.getInstance();

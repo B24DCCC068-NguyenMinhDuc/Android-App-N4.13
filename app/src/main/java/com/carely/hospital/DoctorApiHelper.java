@@ -20,8 +20,6 @@ import retrofit2.http.POST;
 import retrofit2.http.Query;
 
 public class DoctorApiHelper {
-
-    // Dùng chung cấu hình với SupabaseClient để không bị lệch URL/key
     public static final String SUPABASE_URL = SupabaseClient.SUPABASE_URL;
     public static final String SUPABASE_ANON_KEY = SupabaseClient.SUPABASE_ANON_KEY;
 
@@ -74,7 +72,6 @@ public class DoctorApiHelper {
         this.sessionManager = sessionManager;
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(SUPABASE_URL)
-                // Dùng chung OkHttpClient: tự gắn token hiện tại và tự làm mới khi hết hạn
                 .client(SupabaseClient.getInstance().getHttpClient())
                 .addConverterFactory(GsonConverterFactory.create())
                 .build();
@@ -86,7 +83,6 @@ public class DoctorApiHelper {
     }
 
     public String authHeader() {
-        // Lưu ý: interceptor của SupabaseClient sẽ ghi đè header này bằng token mới nhất
         String token = SupabaseClient.getInstance().getAccessToken();
         if (token == null || token.isEmpty()) token = sessionManager.getToken();
         if (token == null || token.isEmpty()) {

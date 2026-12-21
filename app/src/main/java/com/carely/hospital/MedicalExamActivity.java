@@ -36,7 +36,6 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class MedicalExamActivity extends Activity {
-
     private static class MedicineEntry {
         final String name;
         final String dosage;
@@ -62,7 +61,6 @@ public class MedicalExamActivity extends Activity {
     private String patientAllergies;
     private String patientDob;
 
-    /** Tiền sử bệnh lấy từ medical_records (null = chưa tải). */
     private String medicalHistoryText;
 
     private String savedSymptoms = "";
@@ -72,7 +70,6 @@ public class MedicalExamActivity extends Activity {
     private String savedHeartRate = "";
     private String savedAdvice = "";
 
-    /** Tên thuốc đã từng kê trong hệ thống (để gợi ý khi tìm thuốc). */
     private final List<String> knownMedicineNames = new ArrayList<>();
 
     private final List<MedicineEntry> prescribedMedicines = new ArrayList<>();
@@ -118,7 +115,6 @@ public class MedicalExamActivity extends Activity {
 
                     @Override
                     public void onFailure(Call<List<JsonObject>> call, Throwable t) {
-                        // Không có gợi ý thì bác sĩ vẫn nhập tên thuốc bằng tay được
                     }
                 });
     }
@@ -147,7 +143,6 @@ public class MedicalExamActivity extends Activity {
 
         TextView tvDoctorInitialsHeader = findViewById(R.id.tvDoctorInitialsHeader);
         if (tvDoctorInitialsHeader != null) {
-            // Tự tính từ họ tên để bỏ qua "BS." ở đầu
             String docInitials = DoctorProfileController.getInitials(sessionManager.getFullName());
             tvDoctorInitialsHeader.setText(docInitials);
             DoctorProfileController.fitAvatarText(tvDoctorInitialsHeader);
@@ -160,7 +155,6 @@ public class MedicalExamActivity extends Activity {
         TextView tvExamAllergyBadge = findViewById(R.id.tvExamAllergyBadge);
         EditText edtExamReason = findViewById(R.id.edtExamReason);
 
-        // Luôn ghi đè chữ mẫu trong layout bằng dữ liệu thật (hoặc thông báo "chưa cập nhật")
         if (tvExamPatientName != null) {
             tvExamPatientName.setText(!TextUtils.isEmpty(patientName) ? patientName : "Chưa rõ tên");
         }
@@ -220,7 +214,6 @@ public class MedicalExamActivity extends Activity {
         }
     }
 
-    /** "45 tuổi · Nam" từ ngày sinh và giới tính; thiếu phần nào thì bỏ phần đó. */
     private String buildAgeGender() {
         int age = calculateAge(patientDob);
         String agePart = age >= 0 ? age + " tuổi" : "";
@@ -248,7 +241,6 @@ public class MedicalExamActivity extends Activity {
         }
     }
 
-    /** Hiện tiền sử bệnh: các chẩn đoán gần nhất trong medical_records của bệnh nhân. */
     private void bindMedicalHistory() {
         TextView tvHistory = findViewById(R.id.tvExamMedicalHistory);
         if (tvHistory == null) return;
@@ -360,7 +352,6 @@ public class MedicalExamActivity extends Activity {
 
         if (btnBackPrescription != null) {
             btnBackPrescription.setOnClickListener(v -> {
-                // Giữ lại lời dặn khi quay về bước 1
                 if (edtDoctorAdvice != null) savedAdvice = edtDoctorAdvice.getText().toString().trim();
                 showExamStep();
             });
@@ -469,7 +460,6 @@ public class MedicalExamActivity extends Activity {
         recordBody.addProperty("doctor_id", doctorId);
         recordBody.addProperty("symptoms", savedSymptoms);
         recordBody.addProperty("diagnosis", savedDiagnosis);
-        // Phác đồ + lời dặn/hẹn tái khám (lưu cả khi không kê thuốc)
         String recordNotes = savedAdvice.isEmpty()
                 ? savedTreatment
                 : savedTreatment + "\n\nLời dặn & hẹn tái khám: " + savedAdvice;

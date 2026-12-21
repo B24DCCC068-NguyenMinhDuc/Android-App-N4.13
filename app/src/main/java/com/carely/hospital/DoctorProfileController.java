@@ -29,10 +29,8 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorProfileController {
-
     private static final String DEFAULT_ROOM = "Chưa xếp phòng";
 
-    // Cài đặt thông báo của bác sĩ (lưu trên máy)
     private static final String PREF_NOTIFY = "carely_doctor_notify";
     private static final String KEY_NOTIFY_APPOINTMENTS = "notify_appointments";
     private static final String KEY_NOTIFY_SHIFTS = "notify_shifts";
@@ -51,7 +49,6 @@ public class DoctorProfileController {
     private final SessionManager sessionManager;
     private final DoctorApiHelper apiHelper;
 
-    /** Phòng khám lấy từ lịch trực (doctor_schedules.room_number) sau khi tải từ Supabase. */
     private String room = DEFAULT_ROOM;
 
     public DoctorProfileController(Activity activity, SessionManager sessionManager, DoctorApiHelper apiHelper) {
@@ -168,7 +165,6 @@ public class DoctorProfileController {
         }
     }
 
-    /** Bật/tắt từng loại thông báo hiện ở nút chuông. */
     private void showNotificationSettingsDialog() {
         SharedPreferences notifyPrefs = activity.getSharedPreferences(PREF_NOTIFY, Context.MODE_PRIVATE);
         String[] items = {"Lịch hẹn chờ khám hôm nay", "Trạng thái đăng ký ca trực"};
@@ -243,7 +239,6 @@ public class DoctorProfileController {
 
         EditText edtName = addInputField(container, "Họ và tên", getDisplayName());
         EditText edtEmail = addInputField(container, "Email", getDisplayEmail());
-        // Email là tài khoản đăng nhập (Supabase Auth), không đổi ở đây
         edtEmail.setEnabled(false);
         EditText edtPhone = addInputField(container, "Số điện thoại", getDisplayPhone());
         edtPhone.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
@@ -293,10 +288,6 @@ public class DoctorProfileController {
         return edt;
     }
 
-    /**
-     * Gửi PATCH lên bảng profiles. Chỉ cập nhật giao diện và báo thành công
-     * sau khi Supabase trả về bản ghi đã sửa.
-     */
     private void updateProfileOnSupabase(Map<String, Object> body, String successMessage) {
         String userId = sessionManager.getUserId();
         if (userId == null || userId.isEmpty()) {
@@ -318,13 +309,11 @@ public class DoctorProfileController {
                 }
                 List<Profile> rows = response.body();
                 if (rows == null || rows.isEmpty()) {
-                    // 200 nhưng không có dòng nào được sửa: thường do RLS chặn UPDATE trên profiles
                     Toast.makeText(activity, "Không cập nhật được hồ sơ (kiểm tra quyền RLS của bảng profiles)", Toast.LENGTH_LONG).show();
                     return;
                 }
                 Profile saved = rows.get(0);
                 sessionManager.saveProfile(saved);
-                // saveProfile bỏ qua SĐT rỗng (để không ghi đè dữ liệu bệnh nhân) -> ghi riêng
                 if (saved.getPhone() != null) sessionManager.savePhone(saved.getPhone());
                 bindIdentityUI();
                 Toast.makeText(activity, successMessage, Toast.LENGTH_SHORT).show();
@@ -389,7 +378,6 @@ public class DoctorProfileController {
         return room;
     }
 
-    /** Gọi khi tải lịch trực xong, truyền phòng lấy từ doctor_schedules. */
     public void setRoom(String newRoom) {
         room = (newRoom != null && !newRoom.trim().isEmpty()) ? newRoom.trim() : DEFAULT_ROOM;
     }
@@ -402,10 +390,6 @@ public class DoctorProfileController {
         return "DOC-" + shortCode;
     }
 
-    /**
-     * Ô avatar nhỏ có kích thước cố định: giữ chữ viết tắt trên 1 dòng và dùng cỡ chữ
-     * theo dp để không bị xuống dòng/che mất chữ khi máy đặt cỡ chữ hệ thống lớn.
-     */
     public static void fitAvatarText(TextView tv) {
         if (tv == null) return;
         tv.setSingleLine(true);
@@ -415,7 +399,6 @@ public class DoctorProfileController {
 
     public static String getInitials(String name) {
         if (name == null || name.trim().isEmpty()) return "BS";
-        // Bỏ học hàm/học vị đứng đầu ("BS. Maya Chen" -> "MC", không phải "BC")
         String cleaned = name.trim().replaceAll(
                 "^(?i)((bs|bsck\\d*|ths|ts|pgs|gs|dr|ds|yt)\\.?\\s+)+", "");
         if (cleaned.isEmpty()) cleaned = name.trim();

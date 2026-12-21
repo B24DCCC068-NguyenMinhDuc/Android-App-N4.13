@@ -35,7 +35,6 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorPatientsController {
-
     public interface OnExamOpenListener {
         void onOpenExam(Appointment appointment);
     }
@@ -293,7 +292,7 @@ public class DoctorPatientsController {
         if (rec.has("vital_signs") && rec.get("vital_signs").isJsonObject()) {
             JsonObject vitals = rec.getAsJsonObject("vital_signs");
             String bp = getStr(vitals, "blood_pressure");
-            if (bp.isEmpty()) bp = getStr(vitals, "bp"); // dữ liệu cũ/seed dùng key "bp"
+            if (bp.isEmpty()) bp = getStr(vitals, "bp");
             String hr = getStr(vitals, "heart_rate");
             StringBuilder vitalStr = new StringBuilder();
             if (!bp.isEmpty()) vitalStr.append("HA: ").append(bp);
@@ -308,8 +307,6 @@ public class DoctorPatientsController {
 
         addCardDetail(card, "Phác đồ điều trị", getStr(rec, "notes"));
 
-        // Supabase trả "prescriptions" dạng OBJECT khi quan hệ là 1-1 (mỗi bệnh án 1 đơn),
-        // dạng MẢNG khi là 1-nhiều -> chấp nhận cả hai
         JsonArray prescriptions = toJsonArray(rec, "prescriptions");
         {
             if (prescriptions.size() > 0) {
@@ -347,7 +344,6 @@ public class DoctorPatientsController {
         parent.addView(card);
     }
 
-    /** Đọc một trường có thể là mảng, object đơn hoặc null thành JsonArray. */
     private JsonArray toJsonArray(JsonObject obj, String key) {
         JsonArray result = new JsonArray();
         if (obj == null || !obj.has(key) || obj.get(key).isJsonNull()) return result;

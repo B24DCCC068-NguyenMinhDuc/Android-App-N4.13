@@ -22,7 +22,6 @@ public final class SupabaseClient {
     public static final String SUPABASE_ANON_KEY  = "sb_publishable_dRrMihaRKtS8svEwbr7EOg_Y_IRiWvu";
     // ▲▲▲ PASTE YOUR VALUES HERE ▲▲▲
 
-    /** Được gọi mỗi khi token được làm mới, để SessionManager lưu lại vào máy. */
     public interface TokenListener {
         void onTokensRefreshed(String accessToken, String refreshToken);
     }
@@ -38,7 +37,7 @@ public final class SupabaseClient {
     private final Object refreshLock = new Object();
 
     private volatile String accessToken;   // set after login
-    private volatile String refreshToken;  // dùng để xin access token mới khi hết hạn
+    private volatile String refreshToken;
     private volatile TokenListener tokenListener;
 
     private SupabaseClient() {
@@ -63,16 +62,14 @@ public final class SupabaseClient {
             return chain.proceed(builder.build());
         };
 
-        // Khi Supabase trả 401 (thường là "JWT expired"), tự làm mới token rồi gửi lại request 1 lần.
         Authenticator tokenAuthenticator = (route, response) -> {
             Request failed = response.request();
             if (failed.url().encodedPath().contains("/auth/v1/")) return null;
-            if (response.priorResponse() != null) return null; // đã thử lại rồi, không lặp vô hạn
+            if (response.priorResponse() != null) return null;
 
             String failedAuth = failed.header("Authorization");
             synchronized (refreshLock) {
                 String current = accessToken;
-                // Một request khác đã làm mới token trong lúc chờ -> chỉ cần gửi lại với token mới
                 if (current != null && !("Bearer " + current).equals(failedAuth)) {
                     return failed.newBuilder().header("Authorization", "Bearer " + current).build();
                 }
@@ -96,7 +93,6 @@ public final class SupabaseClient {
         api = retrofit.create(SupabaseApi.class);
     }
 
-    /** Gọi đồng bộ (chạy trên thread mạng của OkHttp) endpoint refresh_token của Supabase Auth. */
     private boolean refreshSessionBlocking() {
         String currentRefresh = refreshToken;
         if (currentRefresh == null || currentRefresh.isEmpty()) return false;
@@ -142,7 +138,6 @@ public final class SupabaseClient {
         return api;
     }
 
-    /** OkHttpClient dùng chung (đã có header apikey/Authorization và tự làm mới token). */
     public OkHttpClient getHttpClient() {
         return httpClient;
     }

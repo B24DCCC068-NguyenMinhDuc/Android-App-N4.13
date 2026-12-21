@@ -79,14 +79,9 @@ public class Appointment {
         return "Doctor";
     }
 
-    /**
-     * Giờ hẹn theo GIỜ CỦA MÁY (Supabase trả về giờ UTC, vd "2026-12-21T08:51:00+00:00").
-     * Hôm nay: "15:51". Ngày khác: "22/12 15:51".
-     */
     public String getDisplayTime() {
         long millis = getAppointmentMillis();
         if (millis <= 0L) {
-            // Không đọc được thì giữ cách cũ: cắt phần giờ trong chuỗi
             if (appointmentDate != null && appointmentDate.contains("T")) {
                 String timePart = appointmentDate.split("T")[1];
                 if (timePart.length() >= 5) return timePart.substring(0, 5);
@@ -105,12 +100,10 @@ public class Appointment {
                 .format(new java.util.Date(millis));
     }
 
-    /** Thời điểm hẹn (epoch millis), 0 nếu không đọc được. */
     public long getAppointmentMillis() {
         if (appointmentDate == null || appointmentDate.trim().isEmpty()) return 0L;
         String normalized = appointmentDate.trim();
 
-        // Bỏ phần lẻ của giây (".123456") vì SimpleDateFormat không đọc được micro giây
         int dotIdx = normalized.indexOf('.');
         if (dotIdx > 0) {
             int tzIdx = -1;
@@ -132,7 +125,6 @@ public class Appointment {
         for (String p : patterns) {
             try {
                 java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(p, java.util.Locale.US);
-                // Chuỗi không có múi giờ: Supabase lưu theo UTC
                 if (p.endsWith("'Z'") || !p.endsWith("XXX")) {
                     sdf.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
                 }

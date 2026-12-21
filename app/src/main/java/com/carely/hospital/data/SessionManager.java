@@ -33,7 +33,6 @@ public class SessionManager {
 
     public SessionManager(Context context) {
         prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        // Khi SupabaseClient tự làm mới token, lưu token mới lại để lần mở app sau vẫn dùng được
         SupabaseClient.getInstance().setTokenListener((access, refresh) -> prefs.edit()
                 .putString(KEY_TOKEN, access)
                 .putString(KEY_REFRESH, refresh)
@@ -87,7 +86,6 @@ public class SessionManager {
         editor.apply();
     }
 
-    /** Ghi thẳng SĐT (kể cả rỗng) — dùng khi bác sĩ bấm "Xóa SĐT" */
     public void savePhone(String phone) {
         prefs.edit().putString(KEY_PHONE, phone != null ? phone : "").apply();
     }

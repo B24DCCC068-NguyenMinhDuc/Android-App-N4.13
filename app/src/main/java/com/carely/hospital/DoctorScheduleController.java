@@ -28,8 +28,6 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorScheduleController {
-
-    /** Báo cho màn hình biết phòng khám của bác sĩ (lấy từ room_number trong lịch trực). */
     public interface OnRoomResolvedListener {
         void onRoomResolved(String room);
     }
@@ -51,7 +49,6 @@ public class DoctorScheduleController {
         this.defaultRoom = defaultRoom;
     }
 
-    /** Danh sách lịch trực đã tải từ Supabase (bản sao, chỉ để đọc). */
     public List<DoctorSchedule> getSchedules() {
         return new ArrayList<>(doctorSchedules);
     }
@@ -60,7 +57,6 @@ public class DoctorScheduleController {
         this.roomListener = listener;
     }
 
-    /** Lấy room_number đầu tiên có giá trị trong danh sách lịch trực. */
     private void resolveRoomFromSchedules() {
         for (DoctorSchedule s : doctorSchedules) {
             String r = s.getRoomNumber();
@@ -205,7 +201,6 @@ public class DoctorScheduleController {
 
         EditText edtRoom = new EditText(activity);
         edtRoom.setHint("Ví dụ: Phòng 302");
-        // Không điền sẵn chữ "Chưa xếp phòng" vào ô nhập
         if (defaultRoom != null && !defaultRoom.startsWith("Chưa")) edtRoom.setText(defaultRoom);
         container.addView(edtRoom);
 

@@ -97,8 +97,6 @@ BEGIN
     v_appointment_id, v_patient_id, v_doctor_auth_id, now() + interval '1 day', 1, 'confirmed', 'Khám tim mạch định kỳ'
   ) ON CONFLICT (id) DO NOTHING;
 
-  -- Lịch hẹn để TEST màn hình khám: app chỉ cho khám trong khoảng ±1 giờ quanh giờ hẹn.
-  -- Chạy lại script này bất cứ lúc nào để đặt lại giờ hẹn = 10 phút sau thời điểm chạy.
   INSERT INTO public.appointments (id, patient_id, doctor_id, appointment_date, queue_number, status, reason)
   VALUES (
     v_appointment_id2, v_patient_id, v_doctor_auth_id, now() + interval '10 minutes', 2, 'confirmed', 'Tái khám (lịch test)'
