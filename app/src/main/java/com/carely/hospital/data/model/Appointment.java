@@ -79,16 +79,59 @@ public class Appointment {
         return "Doctor";
     }
 
-    /** Helper: extract time representation from appointmentDate */
     public String getDisplayTime() {
-        if (appointmentDate != null && appointmentDate.contains("T")) {
-            try {
+        long millis = getAppointmentMillis();
+        if (millis <= 0L) {
+            if (appointmentDate != null && appointmentDate.contains("T")) {
                 String timePart = appointmentDate.split("T")[1];
-                if (timePart.length() >= 5) {
-                    return timePart.substring(0, 5);
+                if (timePart.length() >= 5) return timePart.substring(0, 5);
+            }
+            return appointmentDate != null ? appointmentDate : "";
+        }
+
+        java.util.Calendar appt = java.util.Calendar.getInstance();
+        appt.setTimeInMillis(millis);
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        boolean sameDay = appt.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR)
+                && appt.get(java.util.Calendar.DAY_OF_YEAR) == now.get(java.util.Calendar.DAY_OF_YEAR);
+
+        String pattern = sameDay ? "HH:mm" : "dd/MM HH:mm";
+        return new java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault())
+                .format(new java.util.Date(millis));
+    }
+
+    public long getAppointmentMillis() {
+        if (appointmentDate == null || appointmentDate.trim().isEmpty()) return 0L;
+        String normalized = appointmentDate.trim();
+
+        int dotIdx = normalized.indexOf('.');
+        if (dotIdx > 0) {
+            int tzIdx = -1;
+            for (int i = dotIdx + 1; i < normalized.length(); i++) {
+                char c = normalized.charAt(i);
+                if (c == '+' || c == '-' || c == 'Z') { tzIdx = i; break; }
+            }
+            normalized = tzIdx > 0
+                    ? normalized.substring(0, dotIdx) + normalized.substring(tzIdx)
+                    : normalized.substring(0, dotIdx);
+        }
+
+        String[] patterns = {
+                "yyyy-MM-dd'T'HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss'Z'",
+                "yyyy-MM-dd HH:mm:ssXXX",
+                "yyyy-MM-dd'T'HH:mm:ss"
+        };
+        for (String p : patterns) {
+            try {
+                java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat(p, java.util.Locale.US);
+                if (p.endsWith("'Z'") || !p.endsWith("XXX")) {
+                    sdf.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
                 }
+                java.util.Date d = sdf.parse(normalized);
+                if (d != null) return d.getTime();
             } catch (Exception ignored) {}
         }
-        return appointmentDate != null ? appointmentDate : "";
+        return 0L;
     }
 }

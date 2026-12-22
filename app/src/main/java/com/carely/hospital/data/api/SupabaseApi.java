@@ -26,244 +26,219 @@ import retrofit2.http.Query;
 
 public interface SupabaseApi {
 
-    // ==================================
-    // AUTH
-    // ==================================
+        // ==================================
+        // AUTH
+        // ==================================
 
-    @POST("auth/v1/token?grant_type=password")
-    Call<LoginResponse> login(
-            @Body LoginRequest body
-    );
+        @POST("auth/v1/token?grant_type=password")
+        Call<LoginResponse> login(
+                        @Body LoginRequest body);
 
-    @POST("auth/v1/signup")
-    Call<LoginResponse> signUp(
-            @Body SignUpRequest body
-    );
+        @POST("auth/v1/signup")
+        Call<LoginResponse> signUp(
+                        @Body SignUpRequest body);
 
-    // ==================================
-    // PROFILES
-    // ==================================
+        // ==================================
+        // PROFILES
+        // ==================================
 
-    @GET("rest/v1/profiles")
-    Call<List<Profile>> getProfiles(
-            @Query("select") String select
-    );
+        @GET("rest/v1/profiles")
+        Call<List<Profile>> getProfiles(
+                        @Query("select") String select);
 
-    @GET("rest/v1/profiles")
-    Call<List<Profile>> getProfileById(
-            @Query("id") String idFilter,
-            @Query("select") String select
-    );
+        @GET("rest/v1/profiles")
+        Call<List<Profile>> getProfileById(
+                        @Query("id") String idFilter,
+                        @Query("select") String select);
 
-    @GET("rest/v1/profiles")
-    Call<List<Profile>> getDoctors(
-            @Query("role") String roleFilter,
-            @Query("is_active") String activeFilter,
-            @Query("select") String select
-    );
+        @GET("rest/v1/profiles")
+        Call<List<Profile>> getDoctors(
+                        @Query("role") String roleFilter,
+                        @Query("is_active") String activeFilter,
+                        @Query("select") String select);
 
-    @PATCH("rest/v1/profiles")
-    Call<Void> updateProfile(
-            @Query("id") String idFilter,
-            @Body Profile body
-    );
+        @PATCH("rest/v1/profiles")
+        Call<Void> updateProfile(
+                        @Query("id") String idFilter,
+                        @Body Profile body);
 
-    // ==================================
-    // PATIENTS
-    // ==================================
+        // ==================================
+        // PATIENTS
+        // ==================================
 
-    @GET("rest/v1/patients")
-    Call<List<Patient>> getPatientByProfileId(
-            @Query("profile_id") String profileIdFilter,
-            @Query("select") String select
-    );
+        @GET("rest/v1/patients")
+        Call<List<Patient>> getPatientByProfileId(
+                        @Query("profile_id") String profileIdFilter,
+                        @Query("select") String select);
 
-    @GET("rest/v1/patients")
-    Call<List<Patient>> getAllPatients(
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/patients")
+        Call<List<Patient>> getAllPatients(
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @POST("rest/v1/patients")
-    Call<List<Patient>> createPatient(
-            @Body Patient patient
-    );
+        @POST("rest/v1/patients")
+        Call<List<Patient>> createPatient(
+                        @Body Patient patient);
 
-    // ==================================
-    // DOCTOR SCHEDULES
-    // ==================================
+        // ==================================
+        // DOCTOR SCHEDULES
+        // ==================================
 
-    @GET("rest/v1/doctor_schedules")
-    Call<List<DoctorSchedule>> getSchedulesByDoctor(
-            @Query("doctor_id") String doctorIdFilter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/doctor_schedules")
+        Call<List<DoctorSchedule>> getSchedulesByDoctor(
+                        @Query("doctor_id") String doctorIdFilter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @POST("rest/v1/doctor_schedules")
-    Call<List<DoctorSchedule>> createSchedule(
-            @Body DoctorSchedule schedule
-    );
+        @POST("rest/v1/doctor_schedules")
+        Call<List<DoctorSchedule>> createSchedule(
+                        @Body DoctorSchedule schedule);
 
-    // ==================================
-    // APPOINTMENTS
-    // ==================================
+        // ==================================
+        // APPOINTMENTS
+        // ==================================
 
-    @GET("rest/v1/appointments")
-    Call<List<Appointment>> getAppointmentsByPatient(
-            @Query("patient_id") String patientIdFilter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/appointments")
+        Call<List<Appointment>> getAppointmentsByPatient(
+                        @Query("patient_id") String patientIdFilter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @GET("rest/v1/appointments")
-    Call<List<Appointment>> getAppointmentsByDoctor(
-            @Query("doctor_id") String doctorIdFilter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/appointments")
+        Call<List<Appointment>> getAppointmentsByDoctor(
+                        @Query("doctor_id") String doctorIdFilter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @GET("rest/v1/appointments")
-    Call<List<Appointment>> getAllAppointments(
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/appointments")
+        Call<List<Appointment>> getAllAppointments(
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @Headers({
-            "Content-Type: application/json",
-            "Prefer: return=representation"
-    })
-    @POST("rest/v1/appointments")
-    Call<List<Appointment>> createAppointment(
-            @Body Appointment body
-    );
+        @Headers({
+                        "Content-Type: application/json",
+                        "Prefer: return=representation"
+        })
+        @POST("rest/v1/appointments")
+        Call<List<Appointment>> createAppointment(
+                        @Body Appointment body);
 
-    @PATCH("rest/v1/appointments")
-    Call<Void> updateAppointmentStatus(
-            @Query("id") String idFilter,
-            @Body Appointment body
-    );
+        @PATCH("rest/v1/appointments")
+        Call<Void> updateAppointmentStatus(
+                        @Query("id") String idFilter,
+                        @Body Appointment body);
 
-    // ==================================
-    // MEDICAL RECORDS
-    // ==================================
+        // ==================================
+        // MEDICAL RECORDS
+        // ==================================
 
-    @GET("rest/v1/medical_records")
-    Call<List<MedicalRecord>> getMedicalRecordsByPatient(
-            @Query("patient_id") String patientIdFilter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/medical_records")
+        Call<List<MedicalRecord>> getMedicalRecordsByPatient(
+                        @Query("patient_id") String patientIdFilter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @GET("rest/v1/medical_records")
-    Call<List<JsonObject>> getPatientMedicalHistoryRaw(
-            @Query("patient_id") String patientIdFilter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/medical_records")
+        Call<List<JsonObject>> getPatientMedicalHistoryRaw(
+                        @Query("patient_id") String patientIdFilter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @Headers({
-            "Content-Type: application/json",
-            "Prefer: return=representation"
-    })
-    @POST("rest/v1/medical_records")
-    Call<List<JsonObject>> createMedicalRecord(
-            @Body JsonObject body
-    );
+        @Headers({
+                        "Content-Type: application/json",
+                        "Prefer: return=representation"
+        })
+        @POST("rest/v1/medical_records")
+        Call<List<JsonObject>> createMedicalRecord(
+                        @Body JsonObject body);
 
-    // ==================================
-    // PRESCRIPTIONS
-    // ==================================
+        // ==================================
+        // PRESCRIPTIONS
+        // ==================================
 
-    @Headers({
-            "Content-Type: application/json",
-            "Prefer: return=representation"
-    })
-    @POST("rest/v1/prescriptions")
-    Call<List<JsonObject>> createPrescription(
-            @Body JsonObject body
-    );
+        @Headers({
+                        "Content-Type: application/json",
+                        "Prefer: return=representation"
+        })
+        @POST("rest/v1/prescriptions")
+        Call<List<JsonObject>> createPrescription(
+                        @Body JsonObject body);
 
-    @Headers({
-            "Content-Type: application/json",
-            "Prefer: return=representation"
-    })
-    @POST("rest/v1/prescription_items")
-    Call<List<JsonObject>> createPrescriptionItems(
-            @Body JsonArray items
-    );
+        @Headers({
+                        "Content-Type: application/json",
+                        "Prefer: return=representation"
+        })
+        @POST("rest/v1/prescription_items")
+        Call<List<JsonObject>> createPrescriptionItems(
+                        @Body JsonArray items);
 
-    // ==================================
-    // INVOICES
-    // ==================================
+        @GET("rét/v1/prescription_items")
+        Call<List<JsonObject>> getMedicineNames(
+                        @Query("select") String select,
+                        @Query("order") String order,
+                        @Query("limit") Integer limit);
 
-    @GET("rest/v1/invoices")
-    Call<List<Invoice>> getAllInvoices(
-            @Query("select") String select
-    );
+        // ==================================
+        // INVOICES
+        // ==================================
 
-    // ==================================
-    // UC19 - DASHBOARD ADMIN
-    // ==================================
+        @GET("rest/v1/invoices")
+        Call<List<Invoice>> getAllInvoices(
+                        @Query("select") String select);
 
-    @POST("rest/v1/rpc/admin_overview_secure")
-    Call<List<AdminOverviewStats>> getAdminOverviewStats(
-            @Query("select") String select
-    );
+        // ==================================
+        // UC19 - DASHBOARD ADMIN
+        // ==================================
 
-    @GET("rest/v1/doctor_schedules")
-    Call<List<DoctorSchedule>> getAdminSchedulesForDay(
-            @Query("day_of_week") String dayFilter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @POST("rest/v1/rpc/admin_overview_secure")
+        Call<List<AdminOverviewStats>> getAdminOverviewStats(
+                        @Query("select") String select);
 
-    @GET("rest/v1/invoices")
-    Call<List<JsonObject>> getAdminPaidInvoices(
-            @Query("paid_at") String paidAfter,
-            @Query("select") String select,
-            @Query("order") String order
-    );
+        @GET("rest/v1/doctor_schedules")
+        Call<List<DoctorSchedule>> getAdminSchedulesForDay(
+                        @Query("day_of_week") String dayFilter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @GET("rest/v1/profiles")
-    Call<List<JsonObject>> getAdminDashboardProfile(
-            @Query("id") String idFilter,
-            @Query("select") String select
-    );
+        @GET("rest/v1/invoices")
+        Call<List<JsonObject>> getAdminPaidInvoices(
+                        @Query("paid_at") String paidAfter,
+                        @Query("select") String select,
+                        @Query("order") String order);
 
-    @GET("rest/v1/doctor_schedules")
-    Call<List<JsonObject>> getAdminDashboardSchedules(
-            @Query("select") String select
-    );
+        @GET("rest/v1/profiles")
+        Call<List<JsonObject>> getAdminDashboardProfile(
+                        @Query("id") String idFilter,
+                        @Query("select") String select);
 
-    @GET("rest/v1/profiles")
-    Call<List<JsonObject>> getAdminDashboardDoctors(
-            @Query("role") String roleFilter,
-            @Query("is_active") String activeFilter,
-            @Query("select") String select
-    );
+        @GET("rest/v1/doctor_schedules")
+        Call<List<JsonObject>> getAdminDashboardSchedules(
+                        @Query("select") String select);
 
-    @GET("rest/v1/invoices")
-    Call<List<JsonObject>> getAdminDashboardPaidInvoices(
-            @Query("paid_at") String paidAtFilter,
-            @Query("select") String select
-    );
+        @GET("rest/v1/profiles")
+        Call<List<JsonObject>> getAdminDashboardDoctors(
+                        @Query("role") String roleFilter,
+                        @Query("is_active") String activeFilter,
+                        @Query("select") String select);
 
-    // ==================================
-    // UC21 - THEM BAC SI
-    // ==================================
+        @GET("rest/v1/invoices")
+        Call<List<JsonObject>> getAdminDashboardPaidInvoices(
+                        @Query("paid_at") String paidAtFilter,
+                        @Query("select") String select);
 
-    @POST("functions/v1/create-doctor")
-    Call<JsonObject> createDoctor(
-            @Body JsonObject body
-    );
+        // ==================================
+        // UC21 - THEM BAC SI
+        // ==================================
 
-    // ==================================
-    // UC22 - CAP NHAT BAC SI
-    // ==================================
+        @POST("functions/v1/create-doctor")
+        Call<JsonObject> createDoctor(
+                        @Body JsonObject body);
 
-    @POST("functions/v1/update-doctor")
-    Call<JsonObject> updateDoctor(
-            @Body JsonObject body
-    );
+        // ==================================
+        // UC22 - CAP NHAT BAC SI
+        // ==================================
+
+        @POST("functions/v1/update-doctor")
+        Call<JsonObject> updateDoctor(
+                        @Body JsonObject body);
 }
