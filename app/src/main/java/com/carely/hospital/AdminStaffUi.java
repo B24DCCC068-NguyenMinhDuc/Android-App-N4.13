@@ -2,347 +2,851 @@ package com.carely.hospital;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.Switch;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.carely.hospital.data.api.SupabaseClient;
+import com.carely.hospital.data.model.Profile;
+
+import java.text.Normalizer;
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
-public class AdminStaffUi {
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public final class AdminStaffUi {
+
+    private final Activity activity;
+    private final View root;
+    private final LinearLayout list;
+    private final View firstDemoCard;
+
+    private final List<Profile> profiles =
+            new ArrayList<>();
+
+    private final List<View> dynamicViews =
+            new ArrayList<>();
+
+    private EditText search;
+    private TextView footer;
+
+    // 0: Tat ca
+    // 1: Bac si
+    // 2: Benh nhan
+    private int filter = 0;
+    private boolean loaded = false;
+
+    private AdminStaffUi(
+            Activity activity,
+            View root,
+            LinearLayout list,
+            View firstDemoCard
+    ) {
+        this.activity = activity;
+        this.root = root;
+        this.list = list;
+        this.firstDemoCard = firstDemoCard;
+    }
+
+    // ====================================
+    // 1. KHOI TAO NHAN SU
+    // ====================================
 
     public static void bind(
             Activity activity,
             View root,
-            Runnable openDepartments) {
+            Runnable openDepartments
+    ) {
 
-        // 4 thẻ nhân sự mẫu
-        int[] cardIds = {
+        View firstCard = root.findViewById(
+                R.id.staffCardMaya
+        );
+
+        if (firstCard == null ||
+                !(firstCard.getParent()
+                        instanceof LinearLayout)) {
+
+            Toast.makeText(
+                    activity,
+                    "Không tìm thấy danh sách nhân sự",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            return;
+        }
+
+        LinearLayout container =
+                (LinearLayout) firstCard.getParent();
+
+        AdminStaffUi ui = new AdminStaffUi(
+                activity,
+                root,
+                container,
+                firstCard
+        );
+
+        ui.setup(openDepartments);
+        ui.loadProfiles();
+    }
+
+    // ====================================
+    // 2. SU KIEN CAC NUT
+    // ====================================
+
+    private void setup(
+            Runnable openDepartments
+    ) {
+
+        search = root.findViewById(
+                R.id.adminStaffSearch
+        );
+
+        footer = root.findViewById(
+                R.id.adminStaffFooter
+        );
+
+        // An cac card nhan su mau trong Figma
+        int[] sampleIds = {
                 R.id.staffCardMaya,
                 R.id.staffCardAlex,
                 R.id.staffCardMinhAnh,
                 R.id.staffCardQuocHuy
         };
 
-        int[] nameIds = {
-                R.id.staffNameMaya,
-                R.id.staffNameAlex,
-                R.id.staffNameMinhAnh,
-                R.id.staffNameQuocHuy
-        };
+        for (int id : sampleIds) {
+            View card = root.findViewById(id);
 
-        int[] statusIds = {
-                R.id.staffStatusMaya,
-                R.id.staffStatusAlex,
-                R.id.staffStatusMinhAnh,
-                R.id.staffStatusQuocHuy
-        };
+            if (card != null) {
+                card.setVisibility(View.GONE);
+            }
+        }
 
-        int[] switchIds = {
-                R.id.staffSwitchMaya,
-                R.id.staffSwitchAlex,
-                R.id.staffSwitchMinhAnh,
-                R.id.staffSwitchQuocHuy
-        };
-
-        int[] editIds = {
-                R.id.staffEditMaya,
-                R.id.staffEditAlex,
-                R.id.staffEditMinhAnh,
-                R.id.staffEditQuocHuy
-        };
-
-        int[] deleteIds = {
-                R.id.staffDeleteMaya,
-                R.id.staffDeleteAlex,
-                R.id.staffDeleteMinhAnh,
-                R.id.staffDeleteQuocHuy
-        };
-
-        // Mã và vai trò phục vụ tìm kiếm
-        String[] codes = {
-                "BS-001",
-                "BS-002",
-                "BN-018",
-                "BN-019"
-        };
-
-        String[] roles = {
-                "Bác sĩ",
-                "Bác sĩ",
-                "Bệnh nhân",
-                "Bệnh nhân"
-        };
-
-        View[] cards = new View[4];
-        TextView[] names = new TextView[4];
-        TextView[] statuses = new TextView[4];
-
-        boolean[] removed = new boolean[4];
-
-        EditText search =
-                root.findViewById(R.id.adminStaffSearch);
-
-        TextView footer =
-                root.findViewById(R.id.adminStaffFooter);
-
-        int[] filterIds = {
+        // Loc tat ca
+        setClick(
                 R.id.adminStaffFilterAll,
+                () -> selectFilter(0)
+        );
+
+        // Loc bac si
+        setClick(
                 R.id.adminStaffFilterDoctor,
-                R.id.adminStaffFilterPatient
-        };
+                () -> selectFilter(1)
+        );
 
-        // 0 = Tất cả, 1 = Bác sĩ, 2 = Bệnh nhân
-        final int[] selectedFilter = {0};
+        // Loc benh nhan
+        setClick(
+                R.id.adminStaffFilterPatient,
+                () -> selectFilter(2)
+        );
 
-        for (int i = 0; i < 4; i++) {
-            cards[i] = root.findViewById(cardIds[i]);
-            names[i] = root.findViewById(nameIds[i]);
-            statuses[i] = root.findViewById(statusIds[i]);
-        }
+        // UC21 - Them bac si
+        setClick(
+                R.id.adminStaffAdd,
+                () -> AdminCreateDoctorDialog.show(
+                        activity,
+                        this::loadProfiles
+                )
+        );
 
-        // Cập nhật danh sách khi tìm kiếm hoặc lọc
-        Runnable refresh = () -> {
-
-            String keyword = search.getText()
-                    .toString()
-                    .trim()
-                    .toLowerCase(Locale.ROOT);
-
-            int visibleCount = 0;
-
-            for (int i = 0; i < cards.length; i++) {
-
-                String accountText =
-                        names[i].getText().toString()
-                                + " " + codes[i];
-
-                boolean matchesSearch = accountText
-                        .toLowerCase(Locale.ROOT)
-                        .contains(keyword);
-
-                boolean matchesRole =
-                        selectedFilter[0] == 0
-                                || (selectedFilter[0] == 1
-                                && roles[i].equals("Bác sĩ"))
-                                || (selectedFilter[0] == 2
-                                && roles[i].equals("Bệnh nhân"));
-
-                boolean visible =
-                        !removed[i]
-                                && matchesSearch
-                                && matchesRole;
-
-                cards[i].setVisibility(
-                        visible ? View.VISIBLE : View.GONE
-                );
-
-                if (visible) {
-                    visibleCount++;
-                }
-            }
-
-            footer.setText(
-                    "Hiển thị " + visibleCount
-                            + " trong 228 tài khoản"
-            );
-        };
-
-        // 1. BỘ LỌC NHÂN SỰ
-        for (int i = 0; i < filterIds.length; i++) {
-
-            final int position = i;
-
-            TextView chip = root.findViewById(filterIds[i]);
-
-            chip.setOnClickListener(v -> {
-
-                selectedFilter[0] = position;
-
-                for (int j = 0; j < filterIds.length; j++) {
-
-                    TextView item =
-                            root.findViewById(filterIds[j]);
-
-                    boolean active = j == position;
-
-                    item.setBackgroundResource(
-                            active
-                                    ? R.drawable.bg_mint_card
-                                    : R.drawable.bg_chip_unselected
-                    );
-
-                    item.setTextColor(
-                            activity.getColor(
-                                    active
-                                            ? R.color.teal
-                                            : R.color.text_muted
-                            )
-                    );
-                }
-
-                refresh.run();
-            });
-        }
-
-        // 2. TÌM KIẾM
-        search.addTextChangedListener(new TextWatcher() {
-
-            @Override
-            public void beforeTextChanged(
-                    CharSequence s,
-                    int start,
-                    int count,
-                    int after) {
-            }
-
-            @Override
-            public void onTextChanged(
-                    CharSequence s,
-                    int start,
-                    int before,
-                    int count) {
-
-                refresh.run();
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
-
-        // 3. KHÓA / MỞ KHÓA
-        for (int i = 0; i < 4; i++) {
-
-            final int index = i;
-
-            Switch toggle =
-                    root.findViewById(switchIds[i]);
-
-            toggle.setOnCheckedChangeListener(
-                    (button, isChecked) -> {
-
-                        statuses[index].setText(
-                                isChecked
-                                        ? "Hoạt động"
-                                        : "Khóa"
-                        );
-
-                        statuses[index].setTextColor(
-                                activity.getColor(
-                                        isChecked
-                                                ? R.color.teal
-                                                : R.color.text_muted
-                                )
-                        );
-                    }
-            );
-        }
-
-        // 4. SỬA VÀ XÓA TÀI KHOẢN
-        for (int i = 0; i < 4; i++) {
-
-            final int index = i;
-
-            // Sửa tên hiển thị mẫu
-            root.findViewById(editIds[i])
-                    .setOnClickListener(v -> {
-
-                        EditText input = new EditText(activity);
-
-                        input.setSingleLine(true);
-                        input.setText(names[index].getText());
-
-                        new AlertDialog.Builder(activity)
-                                .setTitle("Sửa tài khoản")
-                                .setView(input)
-                                .setPositiveButton(
-                                        "Lưu",
-                                        (dialog, which) -> {
-
-                                            String newName =
-                                                    input.getText()
-                                                            .toString()
-                                                            .trim();
-
-                                            if (!newName.isEmpty()) {
-                                                names[index].setText(newName);
-                                                refresh.run();
-                                            }
-                                        }
-                                )
-                                .setNegativeButton("Hủy", null)
-                                .show();
-                    });
-
-            // Xóa tài khoản khỏi danh sách demo
-            root.findViewById(deleteIds[i])
-                    .setOnClickListener(v -> {
-
-                        new AlertDialog.Builder(activity)
-                                .setTitle("Xóa tài khoản")
-                                .setMessage(
-                                        "Bạn muốn ẩn tài khoản này "
-                                                + "khỏi danh sách demo?"
-                                )
-                                .setPositiveButton(
-                                        "Xóa",
-                                        (dialog, which) -> {
-
-                                            removed[index] = true;
-                                            refresh.run();
-                                        }
-                                )
-                                .setNegativeButton("Hủy", null)
-                                .show();
-                    });
-        }
-
-        // 5. THÊM TÀI KHOẢN - FORM DEMO
-        root.findViewById(R.id.adminStaffAdd)
-                .setOnClickListener(v -> {
-
-                    EditText input = new EditText(activity);
-                    input.setSingleLine(true);
-                    input.setHint("Nhập họ và tên");
-
-                    new AlertDialog.Builder(activity)
-                            .setTitle("Thêm tài khoản")
-                            .setView(input)
-                            .setPositiveButton(
-                                    "Tiếp tục",
-                                    (dialog, which) -> {
-
-                                        String name = input.getText()
-                                                .toString()
-                                                .trim();
-
-                                        Toast.makeText(
-                                                activity,
-                                                name.isEmpty()
-                                                        ? "Chưa nhập họ tên"
-                                                        : "Đã nhập: " + name
-                                                          + " (demo)",
-                                                Toast.LENGTH_SHORT
-                                        ).show();
-                                    }
-                            )
-                            .setNegativeButton("Hủy", null)
-                            .show();
-                });
-
-        // 6. CHUYỂN SANG KHOA / PHÒNG BAN
-        root.findViewById(R.id.adminStaffTabDepartments)
-                .setOnClickListener(v -> {
-
+        // Khoa / Phong ban
+        setClick(
+                R.id.adminStaffTabDepartments,
+                () -> {
                     if (openDepartments != null) {
                         openDepartments.run();
                     }
-                });
+                }
+        );
 
-        refresh.run();
+        // Tim kiem
+        if (search != null) {
+
+            search.setHint(
+                    "Tìm theo tên hoặc chuyên khoa"
+            );
+
+            search.addTextChangedListener(
+                    new TextWatcher() {
+
+                        @Override
+                        public void beforeTextChanged(
+                                CharSequence s,
+                                int start,
+                                int count,
+                                int after
+                        ) {
+                        }
+
+                        @Override
+                        public void onTextChanged(
+                                CharSequence s,
+                                int start,
+                                int before,
+                                int count
+                        ) {
+                            renderList();
+                        }
+
+                        @Override
+                        public void afterTextChanged(
+                                Editable s
+                        ) {
+                        }
+                    });
+        }
+
+        updateFilterButtons();
+    }
+
+    private void setClick(
+            int id,
+            Runnable action
+    ) {
+
+        View button = root.findViewById(id);
+
+        if (button != null) {
+            button.setOnClickListener(
+                    v -> action.run()
+            );
+        }
+    }
+
+    // ====================================
+    // 3. TAI DU LIEU SUPABASE
+    // ====================================
+
+    private void loadProfiles() {
+
+        loaded = false;
+
+        showMessage(
+                "Đang tải danh sách nhân sự..."
+        );
+
+        SupabaseClient.getInstance()
+                .getApi()
+                .getProfiles(
+                        "id,full_name,role,phone," +
+                                "specialty,department," +
+                                "consultation_fee,is_active"
+                )
+                .enqueue(
+                        new Callback<List<Profile>>() {
+
+                            @Override
+                            public void onResponse(
+                                    Call<List<Profile>> call,
+                                    Response<List<Profile>> response
+                            ) {
+
+                                if (!isCurrentPage()) {
+                                    return;
+                                }
+
+                                if (!response.isSuccessful() ||
+                                        response.body() == null) {
+
+                                    showMessage(
+                                            "Không tải được nhân sự (HTTP " +
+                                                    response.code() + ")"
+                                    );
+
+                                    return;
+                                }
+
+                                profiles.clear();
+
+                                for (Profile profile : response.body()) {
+
+                                    if (profile == null) {
+                                        continue;
+                                    }
+
+                                    String role = profile.getRole();
+
+                                    if ("doctor".equalsIgnoreCase(role) ||
+                                            "patient".equalsIgnoreCase(role)) {
+
+                                        profiles.add(profile);
+                                    }
+                                }
+
+                                loaded = true;
+                                renderList();
+                            }
+
+                            @Override
+                            public void onFailure(
+                                    Call<List<Profile>> call,
+                                    Throwable error
+                            ) {
+
+                                if (isCurrentPage()) {
+                                    showMessage(
+                                            "Lỗi kết nối Supabase"
+                                    );
+                                }
+                            }
+                        });
+    }
+
+    // ====================================
+    // 4. TIM KIEM VA LOC
+    // ====================================
+
+    private void selectFilter(int value) {
+
+        filter = value;
+
+        updateFilterButtons();
+        renderList();
+    }
+
+    private void updateFilterButtons() {
+
+        updateChip(
+                R.id.adminStaffFilterAll,
+                filter == 0
+        );
+
+        updateChip(
+                R.id.adminStaffFilterDoctor,
+                filter == 1
+        );
+
+        updateChip(
+                R.id.adminStaffFilterPatient,
+                filter == 2
+        );
+    }
+
+    private void updateChip(
+            int id,
+            boolean selected
+    ) {
+
+        TextView chip = root.findViewById(id);
+
+        if (chip == null) {
+            return;
+        }
+
+        chip.setBackgroundResource(
+                selected
+                        ? R.drawable.bg_mint_card
+                        : R.drawable.bg_chip_unselected
+        );
+
+        chip.setTextColor(
+                activity.getColor(
+                        selected
+                                ? R.color.teal
+                                : R.color.text_muted
+                )
+        );
+    }
+
+    private void renderList() {
+
+        if (!loaded || !isCurrentPage()) {
+            return;
+        }
+
+        clearDynamicViews();
+
+        String keyword = search == null
+                ? ""
+                : normalize(
+                search.getText().toString()
+        );
+
+        List<Profile> results =
+                new ArrayList<>();
+
+        for (Profile profile : profiles) {
+
+            String role = profile.getRole();
+
+            if (filter == 1 &&
+                    !"doctor".equalsIgnoreCase(role)) {
+                continue;
+            }
+
+            if (filter == 2 &&
+                    !"patient".equalsIgnoreCase(role)) {
+                continue;
+            }
+
+            String searchable = normalize(
+                    safe(profile.getFullName()) + " " +
+                            safe(profile.getSpecialty()) + " " +
+                            safe(profile.getDepartment()) + " " +
+                            safe(profile.getId())
+            );
+
+            if (searchable.contains(keyword)) {
+                results.add(profile);
+            }
+        }
+
+        if (footer != null) {
+            footer.setText(
+                    "Hiển thị " + results.size() +
+                            " trong " + profiles.size() +
+                            " tài khoản"
+            );
+        }
+
+        if (results.isEmpty()) {
+
+            showMessage(
+                    "Không có tài khoản phù hợp"
+            );
+
+            return;
+        }
+
+        int index = list.indexOfChild(
+                firstDemoCard
+        );
+
+        if (index < 0) {
+            return;
+        }
+
+        for (Profile profile : results) {
+
+            View card = createCard(profile);
+
+            list.addView(
+                    card,
+                    index++,
+                    new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+            );
+
+            dynamicViews.add(card);
+
+            View space = new View(activity);
+
+            list.addView(
+                    space,
+                    index++,
+                    new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            dp(8)
+                    )
+            );
+
+            dynamicViews.add(space);
+        }
+    }
+
+    // ====================================
+    // 5. HIEN THI THE NHAN SU
+    // ====================================
+
+    private View createCard(Profile profile) {
+
+        boolean isDoctor =
+                "doctor".equalsIgnoreCase(
+                        profile.getRole()
+                );
+
+        LinearLayout card =
+                new LinearLayout(activity);
+
+        card.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        card.setPadding(
+                dp(14),
+                dp(12),
+                dp(14),
+                dp(12)
+        );
+
+        GradientDrawable background =
+                new GradientDrawable();
+
+        background.setColor(Color.WHITE);
+        background.setCornerRadius(dp(12));
+
+        background.setStroke(
+                dp(1),
+                0xFFE0EAE7
+        );
+
+        card.setBackground(background);
+
+        String name = safe(
+                profile.getFullName()
+        );
+
+        if (name.isEmpty()) {
+            name = "Chưa cập nhật tên";
+        }
+
+        if (isDoctor &&
+                !name.startsWith("BS.") &&
+                !name.startsWith("Bác sĩ")) {
+
+            name = "BS. " + name;
+        }
+
+        TextView nameView = text(
+                name,
+                14,
+                R.color.text_primary,
+                true
+        );
+
+        nameView.setSingleLine(true);
+
+        nameView.setEllipsize(
+                TextUtils.TruncateAt.END
+        );
+
+        card.addView(nameView);
+
+        String subtitle = isDoctor
+                ? safe(profile.getDisplaySpecialty())
+                : "Tài khoản bệnh nhân";
+
+        TextView subtitleView = text(
+                subtitle,
+                11,
+                R.color.text_muted,
+                false
+        );
+
+        LinearLayout.LayoutParams subtitleParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        subtitleParams.topMargin = dp(6);
+
+        card.addView(
+                subtitleView,
+                subtitleParams
+        );
+
+        LinearLayout bottom =
+                new LinearLayout(activity);
+
+        bottom.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        bottom.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        LinearLayout.LayoutParams bottomParams =
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                );
+
+        bottomParams.topMargin = dp(12);
+
+        card.addView(
+                bottom,
+                bottomParams
+        );
+
+        TextView roleView = text(
+                isDoctor ? "Bác sĩ" : "Bệnh nhân",
+                11,
+                R.color.teal,
+                false
+        );
+
+        bottom.addView(
+                roleView,
+                new LinearLayout.LayoutParams(
+                        0,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        1f
+                )
+        );
+
+        boolean active = Boolean.TRUE.equals(
+                profile.getActive()
+        );
+
+        TextView status = text(
+                active ? "Hoạt động" : "Tạm ngưng",
+                11,
+                active
+                        ? R.color.teal
+                        : R.color.text_muted,
+                false
+        );
+
+        bottom.addView(status);
+
+        card.setClickable(true);
+        card.setFocusable(true);
+
+        card.setOnClickListener(
+                v -> showDetails(profile)
+        );
+
+        return card;
+    }
+
+    // ====================================
+    // 6. CHI TIET VA UC22 CHINH SUA
+    // ====================================
+
+    private void showDetails(Profile profile) {
+
+        boolean isDoctor =
+                "doctor".equalsIgnoreCase(
+                        profile.getRole()
+                );
+
+        StringBuilder message =
+                new StringBuilder();
+
+        message.append("Họ tên: ")
+                .append(display(profile.getFullName()))
+                .append("\n\n");
+
+        message.append("Vai trò: ")
+                .append(
+                        isDoctor ? "Bác sĩ" : "Bệnh nhân"
+                )
+                .append("\n\n");
+
+        message.append("Số điện thoại: ")
+                .append(display(profile.getPhone()))
+                .append("\n\n");
+
+        if (isDoctor) {
+
+            message.append("Chuyên khoa: ")
+                    .append(
+                            display(profile.getSpecialty())
+                    )
+                    .append("\n\n");
+
+            message.append("Khoa: ")
+                    .append(
+                            display(profile.getDepartment())
+                    )
+                    .append("\n\n");
+
+            message.append("Phí khám: ")
+                    .append(formatMoney(
+                            profile.getConsultationFee()
+                    ))
+                    .append("\n\n");
+        }
+
+        message.append("Trạng thái: ")
+                .append(
+                        Boolean.TRUE.equals(
+                                profile.getActive()
+                        )
+                                ? "Hoạt động"
+                                : "Tạm ngưng"
+                );
+
+        AlertDialog.Builder builder =
+                new AlertDialog.Builder(activity)
+                        .setTitle(
+                                isDoctor
+                                        ? "Thông tin bác sĩ"
+                                        : "Thông tin bệnh nhân"
+                        )
+                        .setMessage(
+                                message.toString()
+                        )
+                        .setPositiveButton(
+                                "Đóng",
+                                null
+                        );
+
+        // CHI BAC SI MOI CO NUT CHINH SUA
+        if (isDoctor) {
+
+            builder.setNeutralButton(
+                    "Chỉnh sửa",
+                    (dialog, which) ->
+                            AdminEditDoctorDialog.show(
+                                    activity,
+                                    profile,
+                                    this::loadProfiles
+                            )
+            );
+        }
+
+        builder.show();
+    }
+
+    // ====================================
+    // 7. HAM HO TRO
+    // ====================================
+
+    private void clearDynamicViews() {
+
+        for (View view : dynamicViews) {
+            if (view.getParent() == list) {
+                list.removeView(view);
+            }
+        }
+
+        dynamicViews.clear();
+    }
+
+    private void showMessage(String message) {
+
+        clearDynamicViews();
+
+        int index = list.indexOfChild(
+                firstDemoCard
+        );
+
+        if (index < 0) {
+            return;
+        }
+
+        TextView notice = text(
+                message,
+                12,
+                R.color.text_muted,
+                false
+        );
+
+        notice.setGravity(Gravity.CENTER);
+
+        list.addView(
+                notice,
+                index,
+                new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        dp(60)
+                )
+        );
+
+        dynamicViews.add(notice);
+    }
+
+    private TextView text(
+            String value,
+            int size,
+            int colorId,
+            boolean bold
+    ) {
+
+        TextView view = new TextView(activity);
+
+        view.setText(value);
+        view.setTextSize(size);
+
+        view.setTextColor(
+                activity.getColor(colorId)
+        );
+
+        if (bold) {
+            view.setTypeface(
+                    null,
+                    Typeface.BOLD
+            );
+        }
+
+        return view;
+    }
+
+    private String formatMoney(Object amount) {
+
+        if (amount == null) {
+            return "Chưa cập nhật";
+        }
+
+        try {
+            double value = Double.parseDouble(
+                    String.valueOf(amount)
+            );
+
+            NumberFormat formatter =
+                    NumberFormat.getNumberInstance(
+                            new Locale("vi", "VN")
+                    );
+
+            formatter.setMaximumFractionDigits(0);
+
+            return formatter.format(value) + " đ";
+
+        } catch (NumberFormatException e) {
+            return "Chưa cập nhật";
+        }
+    }
+
+    private String normalize(String value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        return Normalizer.normalize(
+                        value.toLowerCase(
+                                new Locale("vi", "VN")
+                        ),
+                        Normalizer.Form.NFD
+                ).replaceAll("\\p{M}+", "")
+                .replace("đ", "d")
+                .trim();
+    }
+
+    private String display(String value) {
+
+        return value == null ||
+                value.trim().isEmpty()
+                ? "Chưa cập nhật"
+                : value;
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value;
+    }
+
+    private int dp(int value) {
+
+        return Math.round(
+                value * activity.getResources()
+                        .getDisplayMetrics().density
+        );
+    }
+
+    private boolean isCurrentPage() {
+
+        return root.getParent() != null
+                && root.isAttachedToWindow()
+                && !activity.isFinishing()
+                && !activity.isDestroyed();
     }
 }

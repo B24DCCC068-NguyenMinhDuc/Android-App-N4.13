@@ -31,6 +31,10 @@ public class MedicalRecord {
     @SerializedName("created_at")
     private String createdAt;
 
+    // Embedded via PostgREST: select=*,doctor:profiles!doctor_id(*)
+    @SerializedName("doctor")
+    private Profile doctor;
+
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
@@ -56,4 +60,7 @@ public class MedicalRecord {
     public void setNotes(String notes) { this.notes = notes; }
 
     public String getCreatedAt() { return createdAt; }
+
+    public Profile getDoctor() { return doctor; }
+    public void setDoctor(Profile doctor) { this.doctor = doctor; }
 }
