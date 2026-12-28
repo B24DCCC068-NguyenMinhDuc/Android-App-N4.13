@@ -1,5 +1,8 @@
 package com.carely.hospital;
 
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -10,8 +13,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.carely.hospital.data.api.SupabaseClient;
+import com.carely.hospital.data.model.Profile;
+import com.carely.hospital.data.repository.AuthRepository;
 
 import java.util.List;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -19,13 +25,16 @@ import retrofit2.Response;
 
 public class AdminActivity extends BaseActivity {
 
+    private static final int TEAL = 0xFF0D9488;
+
     private FrameLayout adminContent;
+    private AuthRepository authRepository;
 
     private int selectedTab = 0;
     private boolean showingRevenue = false;
     private boolean showingDepartments = false;
 
-    // 5 NUT DIEU HUONG
+    // 5 NUT DIEU HUONG ADMIN
     private final int[] navIds = {
             R.id.navHome,
             R.id.navSchedule,
@@ -47,16 +56,33 @@ public class AdminActivity extends BaseActivity {
             R.id.navScheduleLabel,
             R.id.navAdminAppointmentsLabel,
             R.id.navPeopleLabel,
-            R.id.navProfileLabel
+          R.id.navProfileLabel
     };
+
+    // ====================================
+    // 1. KHOI TAO ADMIN
+    // ====================================
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (!sessionManager.restoreSession()
+                || !sessionManager.hasSavedSession()) {
+            redirectToLogin();
+            return;
+        }
+
+        authRepository = new AuthRepository();
+
         setContentView(R.layout.activity_admin);
 
-        adminContent = findViewById(R.id.adminContent);
+        adminContent = findViewById(
+                R.id.adminContent
+        );
+
+        // Avatar Admin
+        updateHeaderAvatar();
 
         // Avatar Admin
         TextView avatar = findViewById(
@@ -77,15 +103,44 @@ public class AdminActivity extends BaseActivity {
             );
         }
 
-        // Nut thong bao
+        // Nut thong bao (dong bo voi cai dat thong bao trang Ca nhan)
         View notification = findViewById(
                 R.id.notificationButton
         );
 
         if (notification != null) {
-            notification.setOnClickListener(
-                    v -> showToast("Chưa có thông báo mới")
-            );
+
+            notification.setOnClickListener(v -> {
+                boolean en = AdminProfileUi.isEnglish(this);
+                String summary = AdminProfileUi.getNotificationSummary(
+                        this,
+                        sessionManager.getEmail()
+                );
+                String message = (en
+                        ? "No new notifications.\n\n"
+                        : "Chưa có thông báo mới.\n\n") + summary;
+
+                AlertDialog dialog = new AlertDialog.Builder(this)
+                        .setTitle(en ? "Notification status" : "Trạng thái thông báo")
+                        .setMessage(message)
+                        .setNegativeButton(en ? "Close" : "Đóng", null)
+                        .setPositiveButton(
+                                en ? "Settings" : "Cài đặt",
+                                (d, which) -> AdminProfileUi.openNotificationSettings(
+                                        this,
+                                        adminContent
+                                )
+                        )
+                        .create();
+                dialog.show();
+
+                if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null) {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(TEAL);
+                }
+                if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null) {
+                    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.GRAY);
+                }
+            });
         }
 
         // Gan su kien 5 tab
@@ -95,6 +150,7 @@ public class AdminActivity extends BaseActivity {
             View nav = findViewById(navIds[i]);
 
             if (nav != null) {
+
                 nav.setOnClickListener(
                         v -> showTab(position)
                 );
@@ -104,7 +160,8 @@ public class AdminActivity extends BaseActivity {
         int firstTab = savedInstanceState == null
                 ? 0
                 : savedInstanceState.getInt(
-                "selected_tab", 0
+                "selected_tab",
+                0
         );
 
         if (savedInstanceState != null &&
@@ -125,7 +182,14 @@ public class AdminActivity extends BaseActivity {
 
             showTab(firstTab);
         }
+
+        // Cap nhat lai thong tin ten/chu viet tat tu Supabase o nen
+        refreshAdminProfile(null);
     }
+
+    // ====================================
+    // 2. LUU TRANG THAI
+    // ====================================
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
@@ -148,7 +212,7 @@ public class AdminActivity extends BaseActivity {
     }
 
     // ====================================
-    // CHUYEN GIAO DIEN ADMIN
+    // 3. CHUYEN CAC TAB ADMIN
     // ====================================
 
     private void showTab(int tab) {
@@ -175,23 +239,24 @@ public class AdminActivity extends BaseActivity {
             View dashboardRoot =
                     adminContent.getChildAt(0);
 
-            // Nut xem bao cao doanh thu
-            TextView report = adminContent.findViewById(
-                    R.id.adminReportLink
-            );
+            TextView report =
+                    adminContent.findViewById(
+                            R.id.adminReportLink
+                    );
 
             if (report != null) {
+
                 report.setOnClickListener(
                         v -> showRevenue()
                 );
             }
 
-            // MOI: Lay thong ke that tu Supabase
+            // Lay thong ke that tu Supabase
             loadOverviewStats(dashboardRoot);
 
         } else if (tab == 1) {
 
-            // 02 - LICH TRUC
+            // 02 - QUAN LY LICH TRUC
             getLayoutInflater().inflate(
                     R.layout.content_admin_duty,
                     adminContent,
@@ -205,7 +270,7 @@ public class AdminActivity extends BaseActivity {
 
         } else if (tab == 2) {
 
-            // 03 - LICH HEN
+            // 03 - QUAN LY LICH HEN
             getLayoutInflater().inflate(
                     R.layout.content_admin_appointments,
                     adminContent,
@@ -219,7 +284,7 @@ public class AdminActivity extends BaseActivity {
 
         } else if (tab == 3) {
 
-            // 04 - NHAN SU
+            // 04 - QUAN LY NHAN SU
             getLayoutInflater().inflate(
                     R.layout.content_admin_staff,
                     adminContent,
@@ -234,24 +299,41 @@ public class AdminActivity extends BaseActivity {
 
         } else if (tab == 4) {
 
-            // 05 - CA NHAN
+            // 05 - TRANG CA NHAN
             getLayoutInflater().inflate(
                     R.layout.content_admin_profile,
                     adminContent,
                     true
             );
 
-            setupProfileLogout(adminContent);
+            View profileRoot =
+                    adminContent.getChildCount() > 0
+                            ? adminContent.getChildAt(0)
+                            : adminContent;
+
+            AdminProfileUi.bind(
+                    this,
+                    profileRoot,
+                    sessionManager.getFullName(),
+                    sessionManager.getEmail(),
+                    this::handleLogout
+            );
+
+            if (isBlank(sessionManager.getFullName())) {
+                refreshAdminProfile(profileRoot);
+            }
         }
 
         updateNavigationColor();
     }
 
     // ====================================
-    // UC19 - LAY THONG KE SUPABASE
+    // 4. UC19 - THONG KE TONG QUAN
     // ====================================
 
-    private void loadOverviewStats(View dashboardRoot) {
+    private void loadOverviewStats(
+            View dashboardRoot
+    ) {
 
         if (dashboardRoot == null) {
             return;
@@ -278,8 +360,14 @@ public class AdminActivity extends BaseActivity {
                                     Response<List<AdminOverviewStats>> response
                             ) {
 
-                                // Khong cap nhat neu da chuyen tab
-                                if (!isCurrentDashboard(dashboardRoot)) {
+                                if (!isCurrentDashboard(
+                                        dashboardRoot
+                                )) {
+                                    return;
+                                }
+
+                                if (response.code() == 401) {
+                                    handleSessionExpired();
                                     return;
                                 }
 
@@ -321,10 +409,12 @@ public class AdminActivity extends BaseActivity {
                             @Override
                             public void onFailure(
                                     Call<List<AdminOverviewStats>> call,
-                                    Throwable t
+                                    Throwable error
                             ) {
 
-                                if (!isCurrentDashboard(dashboardRoot)) {
+                                if (!isCurrentDashboard(
+                                        dashboardRoot
+                                )) {
                                     return;
                                 }
 
@@ -339,8 +429,127 @@ public class AdminActivity extends BaseActivity {
                         });
     }
 
-    // Kiem tra dashboard cu con hien khong
-    private boolean isCurrentDashboard(View root) {
+    // ====================================
+    // 5. DONG BO HO SO ADMIN
+    // ====================================
+
+    private void refreshAdminProfile(
+            View targetProfileRoot
+    ) {
+
+        String userId = sessionManager.getUserId();
+
+        if (isBlank(userId) || authRepository == null) {
+            return;
+        }
+
+        authRepository.getMyProfile(userId)
+                .enqueue(new Callback<List<Profile>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Profile>> call,
+                            Response<List<Profile>> response
+                    ) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        if (response.code() == 401) {
+                            handleSessionExpired();
+                            return;
+                        }
+
+                        if (!response.isSuccessful()
+                                || response.body() == null
+                                || response.body().isEmpty()) {
+                            return;
+                        }
+
+                        sessionManager.saveProfile(
+                                response.body().get(0)
+                        );
+
+                        updateHeaderAvatar();
+
+                        if (selectedTab == 4
+                                && !showingRevenue
+                                && !showingDepartments
+                                && adminContent != null
+                                && adminContent.getChildCount() > 0) {
+
+                            View currentRoot =
+                                    targetProfileRoot != null
+                                            && adminContent.getChildAt(0) == targetProfileRoot
+                                            ? targetProfileRoot
+                                            : adminContent.getChildAt(0);
+
+                            AdminProfileUi.updateProfile(
+                                    currentRoot,
+                                    sessionManager.getFullName(),
+                                    sessionManager.getEmail()
+                            );
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<List<Profile>> call,
+                            Throwable error
+                    ) {
+                        // Giu du lieu hien thi tu SessionManager neu tam mat mang
+                    }
+                });
+    }
+
+    private void updateHeaderAvatar() {
+
+        TextView avatar = findViewById(
+                R.id.headerInitials
+        );
+
+        if (avatar == null) {
+            return;
+        }
+
+        String initials = sessionManager.getInitials();
+
+        if (isBlank(initials)) {
+            initials = buildInitials(
+                    sessionManager.getFullName()
+            );
+        }
+
+        avatar.setText(initials);
+    }
+
+    private String buildInitials(String name) {
+
+        if (isBlank(name)) {
+            return "AD";
+        }
+
+        String[] parts = name.trim().split("\\s+");
+
+        if (parts.length == 1) {
+            return parts[0]
+                    .substring(0, Math.min(2, parts[0].length()))
+                    .toUpperCase(Locale.ROOT);
+        }
+
+        return (parts[0].substring(0, 1)
+                + parts[parts.length - 1].substring(0, 1))
+                .toUpperCase(Locale.ROOT);
+    }
+
+    // ====================================
+    // 6. KIEM TRA DASHBOARD HIEN TAI
+    // ====================================
+
+    private boolean isCurrentDashboard(
+            View root
+    ) {
 
         return adminContent != null
                 && adminContent.getChildCount() > 0
@@ -353,7 +562,7 @@ public class AdminActivity extends BaseActivity {
     }
 
     // ====================================
-    // TRANG DOANH THU
+    // 7. TRANG VIEN PHI VA DOANH THU
     // ====================================
 
     private void showRevenue() {
@@ -370,17 +579,45 @@ public class AdminActivity extends BaseActivity {
                 true
             );
 
+        // Giu nguyen chuc nang doanh thu
         AdminRevenueUi.bind(
                 this,
                 adminContent,
                 () -> showTab(0)
         );
 
+        // MOI: NUT MO UC24
+        View openInvoices =
+                adminContent.findViewById(
+                        R.id.openAdminInvoices
+                );
+
+        if (openInvoices != null) {
+
+            openInvoices.setOnClickListener(
+                    this::openAdminInvoices
+            );
+        }
+
         updateNavigationColor();
     }
 
     // ====================================
-    // TRANG KHOA / PHONG BAN
+    // 8. UC24 - QUAN LY HOA DON VIEN PHI
+    // ====================================
+
+    public void openAdminInvoices(View view) {
+
+        Intent intent = new Intent(
+                this,
+                AdminInvoicesActivity.class
+        );
+
+        startActivity(intent);
+    }
+
+    // ====================================
+    // 9. TRANG KHOA / PHONG BAN
     // ====================================
 
     private void showDepartments() {
@@ -407,6 +644,35 @@ public class AdminActivity extends BaseActivity {
     }
 
     // ====================================
+    // 10. DANG XUAT & HET PHIEN
+    // ====================================
+
+    private void handleLogout() {
+        sessionManager.clearSession();
+        logout();
+    }
+
+    private void handleSessionExpired() {
+        sessionManager.clearSession();
+        showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+        redirectToLogin();
+    }
+
+    private void redirectToLogin() {
+        Intent intent = new Intent(
+                this,
+                LoginActivity.class
+        );
+        intent.addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_CLEAR_TASK
+        );
+        startActivity(intent);
+        finish();
+    }
+
+    // ====================================
+    // 11. CAP NHAT MAU TAB
     // DANG XUAT
     // ====================================
 
@@ -464,7 +730,8 @@ public class AdminActivity extends BaseActivity {
 
         for (int i = 0; i < navIds.length; i++) {
 
-            boolean active = i == selectedTab;
+            boolean active =
+                    i == selectedTab;
 
             int color = getColor(
                     active
@@ -479,6 +746,7 @@ public class AdminActivity extends BaseActivity {
                     findViewById(labelIds[i]);
 
             if (icon != null) {
+
                 icon.setColorFilter(color);
             }
 
@@ -497,7 +765,7 @@ public class AdminActivity extends BaseActivity {
     }
 
     // ====================================
-    // NUT BACK
+    // 12. NUT BACK
     // ====================================
 
     @Override
@@ -519,5 +787,9 @@ public class AdminActivity extends BaseActivity {
 
             super.onBackPressed();
         }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 }

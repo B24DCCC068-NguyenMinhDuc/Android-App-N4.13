@@ -462,6 +462,22 @@ public class DoctorPatientsController {
                         appt.getReason().isEmpty() ? "Khám bệnh theo lịch hẹn" : appt.getReason()
                 );
 
+                Button btnConfirm = convertView.findViewById(R.id.btnConfirmAppointment);
+                if (btnConfirm != null) {
+                    boolean isPending = "pending".equalsIgnoreCase(appt.getStatus());
+                    if (isPending) {
+                        btnConfirm.setText("Xác nhận lịch");
+                        btnConfirm.setEnabled(true);
+                        btnConfirm.setAlpha(1.0f);
+                        btnConfirm.setOnClickListener(v -> confirmAppointmentStatus(appt));
+                    } else {
+                        btnConfirm.setText("✓ Đã xác nhận");
+                        btnConfirm.setEnabled(false);
+                        btnConfirm.setAlpha(0.6f);
+                        btnConfirm.setOnClickListener(null);
+                    }
+                }
+
                 Button btnStart = convertView.findViewById(R.id.btnStartExam);
                 btnStart.setOnClickListener(v -> {
                     if (examOpenListener != null) examOpenListener.onOpenExam(appt);
@@ -471,6 +487,31 @@ public class DoctorPatientsController {
         };
 
         lvWaitingPatients.setAdapter(waitingAdapter);
+    }
+
+    private void confirmAppointmentStatus(Appointment appt) {
+        if (appt == null || appt.getId() == null) return;
+
+        Appointment body = new Appointment();
+        body.setStatus("confirmed");
+
+        SupabaseClient.api().updateAppointmentStatus("eq." + appt.getId(), body).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(activity, "Đã xác nhận lịch hẹn thành công!", Toast.LENGTH_SHORT).show();
+                    appt.setStatus("confirmed");
+                    if (waitingAdapter != null) waitingAdapter.notifyDataSetChanged();
+                } else {
+                    Toast.makeText(activity, "Không thể xác nhận: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Toast.makeText(activity, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private String buildPatientMeta(Patient patient) {

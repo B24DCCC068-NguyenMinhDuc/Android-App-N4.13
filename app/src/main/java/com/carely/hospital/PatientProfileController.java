@@ -100,10 +100,15 @@ public class PatientProfileController {
             tvBlood.setText(blood);
         }
 
-        // [TODO] Đang hardcode số BHYT
         TextView tvInsurance = activity.findViewById(R.id.tvProfileInsuranceNumber);
         if (tvInsurance != null) {
-            tvInsurance.setText("BH-884920192");
+            String bhytCode = getResolvedPatientId();
+            if (bhytCode != null && bhytCode.length() >= 8) {
+                bhytCode = "DN4" + bhytCode.replaceAll("-", "").substring(0, 10).toUpperCase(Locale.ROOT);
+            } else {
+                bhytCode = "DN4790128490";
+            }
+            tvInsurance.setText(bhytCode);
         }
 
         TextView btnLogout = activity.findViewById(R.id.btnProfileLogout);

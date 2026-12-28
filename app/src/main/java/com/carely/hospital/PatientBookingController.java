@@ -92,43 +92,70 @@ public class PatientBookingController {
             btnConfirm.setOnClickListener(v -> submitBookingToSupabase());
         }
 
-        setupSpecialtyChips();
+        bindSpecialtyChipsDynamic();
         bindDoctorSelectionList();
     }
 
-    private void setupSpecialtyChips() {
-        TextView chip1 = activity.findViewById(R.id.chipSpecialty1);
-        TextView chip2 = activity.findViewById(R.id.chipSpecialty2);
-        TextView chip3 = activity.findViewById(R.id.chipSpecialty3);
+    private String selectedSpecialtyFilter = "all";
 
-        if (chip1 != null) chip1.setOnClickListener(v -> filterDoctorsBySpecialty("all", chip1, chip2, chip3));
-        if (chip2 != null) chip2.setOnClickListener(v -> filterDoctorsBySpecialty("Tim mạch", chip2, chip1, chip3));
-        if (chip3 != null) chip3.setOnClickListener(v -> filterDoctorsBySpecialty("Nội tổng quát", chip3, chip1, chip2));
+    private void bindSpecialtyChipsDynamic() {
+        LinearLayout container = activity.findViewById(R.id.containerSpecialtyChips);
+        if (container == null) return;
+        container.removeAllViews();
+
+        List<String> specialties = new ArrayList<>();
+        specialties.add("Tất cả");
+
+        for (Profile doc : availableDoctors) {
+            String spec = doc.getDisplaySpecialty();
+            if (spec != null && !spec.trim().isEmpty() && !specialties.contains(spec)) {
+                specialties.add(spec);
+            }
+        }
+
+        for (int i = 0; i < specialties.size(); i++) {
+            final String spec = specialties.get(i);
+            boolean isAll = "Tất cả".equals(spec);
+            final String filterValue = isAll ? "all" : spec;
+            boolean isSelected = filterValue.equalsIgnoreCase(selectedSpecialtyFilter);
+
+            TextView chip = new TextView(activity);
+            chip.setText(spec);
+            chip.setTextSize(13f);
+            chip.setPadding(36, 20, 36, 20);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.setMargins(16, 0, 0, 0);
+            chip.setLayoutParams(lp);
+
+            if (isSelected) {
+                chip.setBackgroundResource(R.drawable.bg_chip_selected);
+                chip.setTextColor(activity.getColor(R.color.white));
+                chip.setTypeface(null, Typeface.BOLD);
+            } else {
+                chip.setBackgroundResource(R.drawable.bg_chip_unselected);
+                chip.setTextColor(activity.getColor(R.color.text_muted));
+                chip.setTypeface(null, Typeface.NORMAL);
+            }
+
+            chip.setOnClickListener(v -> {
+                selectedSpecialtyFilter = filterValue;
+                applySpecialtyFilter();
+                bindSpecialtyChipsDynamic();
+            });
+
+            container.addView(chip);
+        }
     }
 
-    private void filterDoctorsBySpecialty(String specialty, TextView selectedChip, TextView unselected1, TextView unselected2) {
-        if (selectedChip != null) {
-            selectedChip.setBackgroundResource(R.drawable.bg_chip_selected);
-            selectedChip.setTextColor(activity.getColor(R.color.white));
-            selectedChip.setTypeface(null, Typeface.BOLD);
-        }
-        if (unselected1 != null) {
-            unselected1.setBackgroundResource(R.drawable.bg_chip_unselected);
-            unselected1.setTextColor(activity.getColor(R.color.text_muted));
-            unselected1.setTypeface(null, Typeface.NORMAL);
-        }
-        if (unselected2 != null) {
-            unselected2.setBackgroundResource(R.drawable.bg_chip_unselected);
-            unselected2.setTextColor(activity.getColor(R.color.text_muted));
-            unselected2.setTypeface(null, Typeface.NORMAL);
-        }
-
+    private void applySpecialtyFilter() {
         filteredDoctors.clear();
-        if ("all".equalsIgnoreCase(specialty)) {
+        if ("all".equalsIgnoreCase(selectedSpecialtyFilter)) {
             filteredDoctors.addAll(availableDoctors);
         } else {
             for (Profile doc : availableDoctors) {
-                if (doc.getDisplaySpecialty().toLowerCase().contains(specialty.toLowerCase())) {
+                if (doc.getDisplaySpecialty().toLowerCase().contains(selectedSpecialtyFilter.toLowerCase())) {
                     filteredDoctors.add(doc);
                 }
             }
@@ -141,6 +168,7 @@ public class PatientBookingController {
 
     public void updateDoctors(List<Profile> doctors) {
         this.availableDoctors = doctors != null ? new ArrayList<>(doctors) : new ArrayList<>();
+        bindSpecialtyChipsDynamic();
         loadDoctorSchedulesForBooking();
     }
 

@@ -69,9 +69,23 @@
         android:orientation="horizontal">
 
         <Button
+            android:id="@+id/btnConfirmAppointment"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_button_outline"
+            android:paddingHorizontal="16dp"
+            android:stateListAnimator="@null"
+            android:text="Xác nhận lịch"
+            android:textAllCaps="false"
+            android:textColor="@color/teal"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btnStartExam"
             android:layout_width="140dp"
             android:layout_height="42dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_button"
             android:stateListAnimator="@null"
             android:text="Bắt đầu khám"

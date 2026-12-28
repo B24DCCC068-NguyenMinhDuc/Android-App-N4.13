@@ -18,8 +18,11 @@ import com.carely.hospital.data.repository.DoctorRepository;
 import com.carely.hospital.data.repository.PatientRepository;
 import com.google.gson.JsonObject;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import retrofit2.Call;
@@ -96,6 +99,12 @@ public class PatientActivity extends BaseActivity {
         layoutProfile = findViewById(R.id.layoutProfile);
 
         profileController.updateHeaderIdentity();
+
+        TextView tvDateEyebrow = findViewById(R.id.tvHomeDateEyebrow);
+        if (tvDateEyebrow != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("EEEE, dd 'THÁNG' MM", new Locale("vi", "VN"));
+            tvDateEyebrow.setText(sdf.format(new Date()).toUpperCase(Locale.ROOT));
+        }
     }
 
     private void setupHeaderActions() {
@@ -136,6 +145,7 @@ public class PatientActivity extends BaseActivity {
             public void onResponse(Call<List<Profile>> call, Response<List<Profile>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     bookingController.updateDoctors(response.body());
+                    updateHomeDoctorTeam(response.body());
                 }
             }
 
@@ -178,22 +188,27 @@ public class PatientActivity extends BaseActivity {
                     appointmentRepository.getAppointmentsForPatient(fallbackProfileId).enqueue(new Callback<>() {
                         @Override
                         public void onResponse(Call<List<Appointment>> call2, Response<List<Appointment>> resp2) {
-                            scheduleController.updateAppointments((resp2.isSuccessful() && resp2.body() != null) ? resp2.body() : new ArrayList<>());
+                            List<Appointment> list = (resp2.isSuccessful() && resp2.body() != null) ? resp2.body() : new ArrayList<>();
+                            scheduleController.updateAppointments(list);
+                            updateHomeNextAppointment(list);
                         }
 
                         @Override
                         public void onFailure(Call<List<Appointment>> call2, Throwable t) {
                             scheduleController.updateAppointments(new ArrayList<>());
+                            updateHomeNextAppointment(new ArrayList<>());
                         }
                     });
                 } else {
                     scheduleController.updateAppointments(data);
+                    updateHomeNextAppointment(data);
                 }
             }
 
             @Override
             public void onFailure(Call<List<Appointment>> call, Throwable t) {
                 scheduleController.updateAppointments(new ArrayList<>());
+                updateHomeNextAppointment(new ArrayList<>());
             }
         });
 
@@ -227,6 +242,124 @@ public class PatientActivity extends BaseActivity {
                         recordsController.updateRecordsRaw(new ArrayList<>());
                     }
                 });
+    }
+
+    private void updateHomeNextAppointment(List<Appointment> appointments) {
+        View container = findViewById(R.id.containerHomeNextAppointment);
+        if (container == null) return;
+
+        Appointment nextAppt = null;
+        if (appointments != null) {
+            for (Appointment appt : appointments) {
+                if (!"cancelled".equalsIgnoreCase(appt.getStatus()) && !"completed".equalsIgnoreCase(appt.getStatus())) {
+                    nextAppt = appt;
+                    break;
+                }
+            }
+        }
+
+        TextView tvHeaderBadge = findViewById(R.id.tvNextApptHeaderBadge);
+
+        if (nextAppt == null) {
+            if (tvHeaderBadge != null) tvHeaderBadge.setText("0 lịch hẹn");
+            TextView tvDocName = findViewById(R.id.tvNextApptDocName);
+            TextView tvSpecialty = findViewById(R.id.tvNextApptSpecialtyTime);
+            TextView tvRoom = findViewById(R.id.tvNextApptRoom);
+            TextView tvStatus = findViewById(R.id.tvNextApptStatus);
+            TextView tvFullDate = findViewById(R.id.tvNextApptFullDate);
+
+            if (tvDocName != null) tvDocName.setText("Chưa có lịch khám sắp tới");
+            if (tvSpecialty != null) tvSpecialty.setText("Đặt lịch ngay bên dưới");
+            if (tvRoom != null) tvRoom.setText("Carely Hospital");
+            if (tvStatus != null) {
+                tvStatus.setText("Chưa đặt");
+                tvStatus.setTextColor(getColor(R.color.text_muted));
+            }
+            if (tvFullDate != null) tvFullDate.setText("Hôm nay");
+            return;
+        }
+
+        if (tvHeaderBadge != null) tvHeaderBadge.setText("01 lịch hẹn");
+
+        String docName = nextAppt.getDoctor() != null ? nextAppt.getDoctor().getFullName() : "BS. Carely";
+        String spec = nextAppt.getDoctor() != null ? nextAppt.getDoctor().getDisplaySpecialty() : "Khám tổng quát";
+        String room = (nextAppt.getDoctor() != null && nextAppt.getDoctor().getDepartment() != null) ? nextAppt.getDoctor().getDepartment() : "Phòng 302";
+
+        TextView tvDay = findViewById(R.id.tvNextApptDay);
+        TextView tvMonth = findViewById(R.id.tvNextApptMonth);
+        TextView tvDocName = findViewById(R.id.tvNextApptDocName);
+        TextView tvSpecialty = findViewById(R.id.tvNextApptSpecialtyTime);
+        TextView tvRoom = findViewById(R.id.tvNextApptRoom);
+        TextView tvStatus = findViewById(R.id.tvNextApptStatus);
+        TextView tvFullDate = findViewById(R.id.tvNextApptFullDate);
+
+        if (tvDocName != null) tvDocName.setText(docName);
+        if (tvSpecialty != null) tvSpecialty.setText(spec + " · " + nextAppt.getDisplayTime());
+        if (tvRoom != null) tvRoom.setText(room);
+
+        boolean isConfirmed = "confirmed".equalsIgnoreCase(nextAppt.getStatus());
+        if (tvStatus != null) {
+            tvStatus.setText(isConfirmed ? "✓ Đã xác nhận" : "⏳ Chờ xác nhận");
+            tvStatus.setTextColor(getColor(isConfirmed ? R.color.teal : R.color.amber));
+        }
+
+        String fullDateStr = PatientProfileController.parseDateDisplay(nextAppt.getAppointmentDate());
+        if (tvFullDate != null) tvFullDate.setText(fullDateStr);
+
+        if (fullDateStr != null && fullDateStr.contains("/")) {
+            String[] parts = fullDateStr.split("/");
+            if (parts.length >= 2) {
+                if (tvDay != null) tvDay.setText(parts[0]);
+                if (tvMonth != null) tvMonth.setText("TH" + Integer.parseInt(parts[1]));
+            }
+        }
+    }
+
+    private void updateHomeDoctorTeam(List<Profile> doctors) {
+        LinearLayout container = findViewById(R.id.containerHomeDoctorCards);
+        if (container == null) return;
+        container.removeAllViews();
+
+        if (doctors == null || doctors.isEmpty()) return;
+
+        for (int i = 0; i < doctors.size(); i++) {
+            Profile doc = doctors.get(i);
+
+            LinearLayout card = new LinearLayout(this);
+            card.setBackgroundResource(R.drawable.bg_card);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(32, 32, 32, 32);
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(280, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.setMargins(20, 0, 0, 0);
+            card.setLayoutParams(lp);
+
+            View line = new View(this);
+            line.setLayoutParams(new LinearLayout.LayoutParams(48, 6));
+            line.setBackgroundColor(getColor(R.color.teal));
+
+            TextView tvName = new TextView(this);
+            tvName.setText(doc.getFullName());
+            tvName.setTextSize(14f);
+            tvName.setTypeface(null, Typeface.BOLD);
+            tvName.setTextColor(getColor(R.color.text_primary));
+            tvName.setPadding(0, 16, 0, 0);
+
+            TextView tvSpec = new TextView(this);
+            tvSpec.setText(doc.getDisplaySpecialty());
+            tvSpec.setTextSize(12f);
+            tvSpec.setTypeface(null, Typeface.BOLD);
+            tvSpec.setTextColor(getColor(R.color.teal));
+            tvSpec.setPadding(0, 8, 0, 0);
+
+            card.addView(line);
+            card.addView(tvName);
+            card.addView(tvSpec);
+
+            card.setOnClickListener(v -> selectTab("booking"));
+
+            container.addView(card);
+        }
     }
 
     @Override
