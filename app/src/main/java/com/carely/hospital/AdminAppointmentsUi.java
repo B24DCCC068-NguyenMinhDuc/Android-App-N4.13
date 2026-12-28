@@ -374,7 +374,7 @@ public class AdminAppointmentsUi {
         // Ma lich hen
         setText(
                 view,
-                R.id.appointmentDialogCode,
+                R.id.dialogApptCode,
                 isMinhAnh
                         ? "Mã LH · LH-240601"
                         : "Mã LH · LH-240602"
@@ -383,7 +383,7 @@ public class AdminAppointmentsUi {
         // Ho ten benh nhan
         setText(
                 view,
-                R.id.appointmentDialogPatient,
+                R.id.dialogApptPatientName,
                 isMinhAnh
                         ? "Nguyễn Minh Anh"
                         : "Trần Quốc Huy"
@@ -392,7 +392,7 @@ public class AdminAppointmentsUi {
         // Bac si phu trach
         setText(
                 view,
-                R.id.appointmentDialogDoctor,
+                R.id.dialogApptDoctorName,
                 isMinhAnh
                         ? "BS. Maya Chen"
                         : "BS. Alex Rivera"
@@ -401,7 +401,7 @@ public class AdminAppointmentsUi {
         // Khoa
         setText(
                 view,
-                R.id.appointmentDialogDoctorInfo,
+                R.id.dialogApptDoctorExtra,
                 isMinhAnh
                         ? "BS-001 · Khoa Tim mạch"
                         : "BS-002 · Khoa Nội tổng quát"
@@ -410,7 +410,7 @@ public class AdminAppointmentsUi {
         // Gio kham
         setText(
                 view,
-                R.id.appointmentDialogTime,
+                R.id.dialogApptTime,
                 isMinhAnh
                         ? "08:30 · 24/06/2024"
                         : "09:15 · 24/06/2024"
@@ -419,7 +419,7 @@ public class AdminAppointmentsUi {
         // Phong kham
         setText(
                 view,
-                R.id.appointmentDialogRoom,
+                R.id.dialogApptRoom,
                 isMinhAnh
                         ? "Phòng 302"
                         : "Chưa cập nhật"
@@ -428,7 +428,7 @@ public class AdminAppointmentsUi {
         // Ly do kham
         setText(
                 view,
-                R.id.appointmentDialogReason,
+                R.id.dialogApptReason,
                 isMinhAnh
                         ? "Đau ngực nhẹ, hồi hộp khi vận động "
                           + "trong 2 ngày gần đây."
@@ -436,13 +436,13 @@ public class AdminAppointmentsUi {
         );
 
         TextView statusLabel =
-                view.findViewById(R.id.appointmentDialogStatus);
+                view.findViewById(R.id.dialogApptStatus);
 
         int[] statusButtonIds = {
-                R.id.appointmentStatusPending,
-                R.id.appointmentStatusConfirmed,
-                R.id.appointmentStatusCompleted,
-                R.id.appointmentStatusCancelled
+                R.id.dialogStatusPending,
+                R.id.dialogStatusConfirmed,
+                R.id.dialogStatusDone,
+                R.id.dialogStatusCancelled
         };
 
         // Trang thai ban dau
@@ -516,13 +516,13 @@ public class AdminAppointmentsUi {
                         .create();
 
         // Nut dong
-        View closeBtn = view.findViewById(R.id.appointmentDialogClose);
+        View closeBtn = view.findViewById(R.id.dialogApptClose);
         if (closeBtn != null) {
             closeBtn.setOnClickListener(v -> dialog.dismiss());
         }
 
         // Nut Hoan tat
-        View saveBtn = view.findViewById(R.id.appointmentDialogSave);
+        View saveBtn = view.findViewById(R.id.dialogApptSave);
         if (saveBtn != null) {
             saveBtn.setOnClickListener(v -> {
 

@@ -629,6 +629,7 @@
 
             <!-- DANH SACH 3 HOA DON -->
             <LinearLayout
+                android:id="@+id/containerAdminInvoices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
