@@ -1,4 +1,3 @@
-
 package com.carely.hospital;
 
 import android.content.Intent;
@@ -17,6 +16,8 @@ import com.carely.hospital.data.repository.AuthRepository;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -25,12 +26,20 @@ import retrofit2.Response;
 public class LoginActivity extends BaseActivity {
 
     private static final String TAG = "CarelyLogin";
+    private static final long TOKEN_REFRESH_BUFFER_SECONDS = 60L;
 
     private EditText etUsername;
     private EditText etPassword;
     private View btnLogin;
 
     private AuthRepository authRepository;
+    private final ExecutorService authExecutor = Executors.newSingleThreadExecutor();
+
+    private boolean isLoggingIn = false;
+
+    // ==========================================
+    // 1. KHOI TAO MAN HINH DANG NHAP
+    // ==========================================
 
     private boolean isLoggingIn = false;
 
@@ -41,23 +50,6 @@ public class LoginActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        /*
-         * SUA LOI HTTP 401 KHI MO APP
-         *
-         * Khong tu dong chuyen vao Admin/Doctor/Patient
-         * bang phien dang nhap cu.
-         *
-         * Ly do:
-         * SessionManager co the van luu vai tro,
-         * nhung access token trong SupabaseClient
-         * chua duoc khoi phuc hoac da het han.
-         *
-         * Trong giai doan demo, yeu cau dang nhap lai
-         * de lay access token moi.
-         */
-
-        SupabaseClient.getInstance().clearToken();
 
         setContentView(R.layout.activity_login);
 
@@ -114,6 +106,10 @@ public class LoginActivity extends BaseActivity {
 
             btnRegister.setOnClickListener(v -> {
 
+                if (isLoggingIn) {
+                    return;
+                }
+
                 Intent intent = new Intent(
                         LoginActivity.this,
                         RegisterActivity.class
@@ -153,10 +149,167 @@ public class LoginActivity extends BaseActivity {
                     )
             );
         }
+
+        // ==========================================
+        // 6. TU DONG DANG NHAP LAI NEU CON PHIEN
+        // ==========================================
+
+        tryRestoreSession();
+    }
+
+    @Override
+    protected void onDestroy() {
+        authExecutor.shutdownNow();
+        super.onDestroy();
     }
 
     // ==========================================
-    // 6. UC18 - DANG NHAP TAI KHOAN
+    // 7. KHOI PHUC PHIEN DANG NHAP
+    // ==========================================
+
+    private void tryRestoreSession() {
+
+        boolean restored = sessionManager.restoreSession();
+
+        if (!restored || !sessionManager.hasSavedSession()) {
+            return;
+        }
+
+        String userId = sessionManager.getUserId();
+
+        if (TextUtils.isEmpty(userId)) {
+            sessionManager.clearSession();
+            return;
+        }
+
+        setLoading(true);
+
+        if (sessionManager.isTokenExpired(TOKEN_REFRESH_BUFFER_SECONDS)) {
+
+            if (TextUtils.isEmpty(sessionManager.getRefreshToken())) {
+                sessionManager.clearSession();
+                setLoading(false);
+                showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                return;
+            }
+
+            authExecutor.execute(() -> {
+
+                SupabaseClient.RefreshResult result =
+                        SupabaseClient.getInstance().refreshAccessTokenSync();
+
+                runOnUiThread(() -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    if (result == SupabaseClient.RefreshResult.SUCCESS) {
+
+                        fetchProfileForAutoLogin(userId);
+
+                    } else if (result == SupabaseClient.RefreshResult.INVALID_SESSION) {
+
+                        sessionManager.clearSession();
+                        setLoading(false);
+                        showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+
+                    } else {
+
+                        // Giu nguyen phien khi mat mang tam thoi
+                        setLoading(false);
+                        showToast("Không thể kết nối để khôi phục phiên đăng nhập. Vui lòng kiểm tra Internet.");
+                    }
+                });
+            });
+
+            return;
+        }
+
+        fetchProfileForAutoLogin(userId);
+    }
+
+    private void fetchProfileForAutoLogin(String userId) {
+
+        authRepository.getMyProfile(userId)
+                .enqueue(new Callback<List<Profile>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Profile>> call,
+                            Response<List<Profile>> response
+                    ) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        if (response.code() == 401 || response.code() == 403) {
+                            sessionManager.clearSession();
+                            setLoading(false);
+                            showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                            return;
+                        }
+
+                        if (!response.isSuccessful()) {
+                            Log.e(
+                                    TAG,
+                                    "Auto-login Profile HTTP " + response.code()
+                            );
+                            setLoading(false);
+                            showToast("Không thể xác minh phiên đăng nhập. Mã lỗi: " + response.code());
+                            return;
+                        }
+
+                        List<Profile> profiles = response.body();
+
+                        if (profiles == null || profiles.isEmpty()) {
+                            sessionManager.clearSession();
+                            setLoading(false);
+                            showToast("Tài khoản chưa có hồ sơ trong Supabase");
+                            return;
+                        }
+
+                        Profile profile = profiles.get(0);
+                        String role = normalizeRole(profile.getRole());
+
+                        if (!isValidRole(role)) {
+                            sessionManager.clearSession();
+                            setLoading(false);
+                            showToast("Tài khoản không có vai trò hợp lệ");
+                            return;
+                        }
+
+                        sessionManager.saveProfile(profile);
+                        setLoading(false);
+                        navigateToRoleScreen(role);
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<List<Profile>> call,
+                            Throwable error
+                    ) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        Log.e(
+                                TAG,
+                                "Lỗi kết nối khi tự động đăng nhập",
+                                error
+                        );
+
+                        // Giu nguyen phien khi mat mang tam thoi
+                        setLoading(false);
+                        showToast("Không thể kết nối Supabase. Vui lòng kiểm tra Internet.");
+                    }
+                });
+    }
+
+    // ==========================================
+    // 8. UC18 - DANG NHAP TAI KHOAN
     // ==========================================
 
     private void performLogin() {
@@ -321,7 +474,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // 7. LAY PROFILE VA XAC NHAN VAI TRO
+    // 9. LAY PROFILE VA XAC NHAN VAI TRO
     // ==========================================
 
     private void fetchProfileAndNavigate(
@@ -455,7 +608,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // 8. CHUAN HOA VAI TRO
+    // 10. CHUAN HOA VAI TRO
     // ==========================================
 
     private String normalizeRole(String role) {
@@ -476,7 +629,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // 9. TRANG THAI NUT DANG NHAP
+    // 11. TRANG THAI NUT DANG NHAP
     // ==========================================
 
     private void setLoading(boolean loading) {
@@ -494,7 +647,7 @@ public class LoginActivity extends BaseActivity {
     }
 
     // ==========================================
-    // 10. XU LY DANG NHAP THAT BAI
+    // 12. XU LY DANG NHAP THAT BAI
     // ==========================================
 
     private void failLogin(String message) {

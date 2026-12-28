@@ -1,99 +1,412 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/appointmentOverlay" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#9EA0AA" android:padding="18dp" tools:ignore="HardcodedText">
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/bg_carely_appointment_dialog"
+    android:clipToOutline="true">
 
-    <!-- THE TRANG O GIUA NEN XAM -->
-    <ScrollView android:id="@+id/appointmentCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:background="@drawable/bg_appointment_modal" android:clipToOutline="true" android:scrollbars="none" android:fillViewport="false">
+    <!-- =================================== -->
+    <!-- 1. HEADER -->
+    <!-- =================================== -->
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="18dp" android:paddingBottom="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="14dp">
 
-            <!-- HEADER -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Chi tiết lịch hẹn" android:textColor="#172033" android:textSize="21sp" android:textStyle="bold" android:includeFontPadding="false" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Chi tiết lịch hẹn"
+                android:textColor="#173D35"
+                android:textSize="20sp"
+                android:textStyle="bold"/>
 
-                <!-- NUT X TRON -->
-                <FrameLayout android:id="@+id/dialogApptClose" android:layout_width="44dp" android:layout_height="44dp" android:clickable="true" android:focusable="true" android:contentDescription="Đóng">
+            <TextView
+                android:id="@+id/dialogClose"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:gravity="center"
+                android:text="×"
+                android:textColor="#84948E"
+                android:textSize="26sp"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Đóng chi tiết lịch hẹn"/>
+        </LinearLayout>
 
-                    <TextView android:layout_width="38dp" android:layout_height="38dp" android:layout_gravity="center" android:background="@drawable/bg_appointment_close" android:gravity="center" android:text="×" android:textColor="#64748B" android:textSize="26sp" />
-                </FrameLayout>
-            </LinearLayout>
+        <!-- MA LICH HEN VA TRANG THAI -->
 
-            <!-- MA LICH HEN VA TRANG THAI -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-                <TextView android:id="@+id/dialogApptCode" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Mã LH · LH-240601" android:textColor="#64748B" android:textSize="12sp" />
+            <TextView
+                android:id="@+id/dialogAppointmentCode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Mã LH ·"
+                android:textColor="#82918F"
+                android:textSize="12sp"/>
 
-                <TextView android:id="@+id/dialogApptStatus" android:layout_width="116dp" android:layout_height="34dp" android:background="@drawable/bg_appointment_pending" android:gravity="center" android:text="Chờ xác nhận" android:textColor="#D97706" android:textSize="12sp" android:textStyle="bold" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/dialogStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp"
+                android:text="Chờ xác nhận"
+                android:textColor="#0D9488"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:background="#E1ECE8"/>
+
+    <!-- =================================== -->
+    <!-- 2. NOI DUNG CUON DUOC -->
+    <!-- =================================== -->
+
+    <ScrollView
+        android:id="@+id/dialogAppointmentScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="false"
+        android:scrollbars="none"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="24dp">
+
+            <!-- ============================== -->
+            <!-- 3. THONG TIN BENH NHAN -->
+            <!-- ============================== -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="THÔNG TIN BỆNH NHÂN"
+                android:textColor="#83918D"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
+
+            <!-- HO TEN -->
+            <TextView
+                android:id="@+id/dialogPatientName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:textColor="#173D35"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:lineSpacingExtra="3dp"/>
+
+            <!-- NGAY SINH / GIOI TINH / TUOI -->
+            <TextView
+                android:id="@+id/dialogPatientDobGender"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="11dp"
+                android:textColor="#718681"
+                android:textSize="13sp"
+                android:lineSpacingExtra="3dp"/>
+
+            <!-- SO DIEN THOAI -->
+            <TextView
+                android:id="@+id/dialogPatientPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="11dp"
+                android:textColor="#374C47"
+                android:textSize="14sp"
+                android:lineSpacingExtra="3dp"/>
+
+            <!-- MA BENH NHAN -->
+            <TextView
+                android:id="@+id/dialogPatientId"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="11dp"
+                android:textColor="#718681"
+                android:textSize="13sp"
+                android:lineSpacingExtra="3dp"/>
 
             <!-- DUONG PHAN CACH -->
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="17dp" android:background="#E2E8F0" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="23dp"
+                android:layout_marginBottom="19dp"
+                android:background="#E1ECE8"/>
 
-            <!-- THONG TIN BENH NHAN -->
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="19dp" android:text="THÔNG TIN BỆNH NHÂN" android:textColor="#64748B" android:textSize="11sp" android:textStyle="bold" />
+            <!-- ============================== -->
+            <!-- 4. BAC SI PHU TRACH -->
+            <!-- ============================== -->
 
-            <TextView android:id="@+id/dialogApptPatientName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Nguyễn Minh Anh" android:textColor="#172033" android:textSize="19sp" android:textStyle="bold" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="BÁC SĨ PHỤ TRÁCH"
+                android:textColor="#83918D"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="12/03/1992 · Nữ · 32 tuổi" android:textColor="#64748B" android:textSize="12sp" android:id="@+id/dialogApptPatientExtra" />
+            <TextView
+                android:id="@+id/dialogDoctorName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:textColor="#173D35"
+                android:textSize="17sp"
+                android:textStyle="bold"/>
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Điện thoại: 090 123 4567" android:textColor="#172033" android:textSize="12sp" android:id="@+id/dialogApptPatientContact" />
+            <TextView
+                android:id="@+id/dialogDoctorInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textColor="#718681"
+                android:textSize="13sp"/>
 
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Mã bệnh nhân: BN-018" android:textColor="#8490A0" android:textSize="11sp" />
+            <!-- ============================== -->
+            <!-- 5. THOI GIAN VA DIA DIEM -->
+            <!-- ============================== -->
 
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="19dp" android:background="#E2E8F0" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="horizontal">
 
-            <!-- BAC SI PHU TRACH -->
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="19dp" android:text="BÁC SĨ PHỤ TRÁCH" android:textColor="#64748B" android:textSize="11sp" android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginEnd="12dp">
 
-            <TextView android:id="@+id/dialogApptDoctorName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="BS. Maya Chen" android:textColor="#172033" android:textSize="17sp" android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="GIỜ KHÁM"
+                        android:textColor="#82918F"
+                        android:textSize="11sp"
+                        android:textStyle="bold"/>
 
-            <TextView android:id="@+id/dialogApptDoctorExtra" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:text="BS-001 · Khoa Tim mạch" android:textColor="#8490A0" android:textSize="12sp" />
-
-            <!-- GIO KHAM + DIA DIEM -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="68dp" android:layout_marginTop="17dp" android:background="#F8FAFC" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp">
-
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Giờ khám" android:textColor="#8490A0" android:textSize="10sp" />
-
-                    <TextView android:id="@+id/dialogApptTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="08:30 · 24/06/2024" android:textColor="#0D9488" android:textSize="12sp" android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/dialogAppointmentTime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:textColor="#0D9488"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:lineSpacingExtra="3dp"/>
                 </LinearLayout>
 
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Địa điểm" android:textColor="#8490A0" android:textSize="10sp" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="ĐỊA ĐIỂM"
+                        android:textColor="#82918F"
+                        android:textSize="11sp"
+                        android:textStyle="bold"/>
 
-                    <TextView android:id="@+id/dialogApptRoom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Phòng 302" android:textColor="#172033" android:textSize="12sp" android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/dialogLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:text="Chưa cập nhật"
+                        android:textColor="#173D35"
+                        android:textSize="13sp"
+                        android:lineSpacingExtra="3dp"/>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- TRIEU CHUNG -->
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="19dp" android:text="TRIỆU CHỨNG / LÝ DO KHÁM" android:textColor="#64748B" android:textSize="11sp" android:textStyle="bold" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="23dp"
+                android:layout_marginBottom="19dp"
+                android:background="#E1ECE8"/>
 
-            <TextView android:id="@+id/dialogApptReason" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="65dp" android:layout_marginTop="9dp" android:background="#F8FAFC" android:gravity="center_vertical" android:padding="12dp" android:text="Đau ngực nhẹ, hồi hộp khi vận động trong 2 ngày gần đây." android:textColor="#172033" android:textSize="12sp" android:lineSpacingExtra="3dp" />
+            <!-- ============================== -->
+            <!-- 6. LY DO KHAM -->
+            <!-- ============================== -->
 
-            <!-- CAP NHAT TRANG THAI -->
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="Cập nhật trạng thái" android:textColor="#172033" android:textSize="14sp" android:textStyle="bold" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TRIỆU CHỨNG / LÝ DO KHÁM"
+                android:textColor="#82918F"
+                android:textSize="11sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/dialogReason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Chưa cập nhật"
+                android:textColor="#374C47"
+                android:textSize="14sp"
+                android:lineSpacingExtra="4dp"/>
+
+            <!-- ============================== -->
+            <!-- 7. CAP NHAT TRANG THAI -->
+            <!-- ============================== -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:text="Trạng thái lịch hẹn"
+                android:textColor="#173D35"
+                android:textSize="15sp"
+                android:textStyle="bold"/>
 
             <!-- HANG 1 -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal" android:baselineAligned="false">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:orientation="horizontal">
 
-                <TextView android:id="@+id/dialogStatusPending" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:background="@drawable/bg_appointment_option" android:gravity="center" android:text="Chờ xác nhận" android:textColor="#C58A16" android:textSize="12sp" android:clickable="true" android:focusable="true" />
+                <TextView
+                    android:id="@+id/dialogBtnPending"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_appt_outline"
+                    android:gravity="center"
+                    android:text="Chờ xác nhận"
+                    android:textColor="#C29029"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
 
-                <TextView android:id="@+id/dialogStatusConfirmed" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="6dp" android:background="@drawable/bg_appointment_option" android:gravity="center" android:text="Đã xác nhận" android:textColor="#0D9488" android:textSize="12sp" android:clickable="true" android:focusable="true" />
+                <TextView
+                    android:id="@+id/dialogBtnConfirmed"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_appt_outline"
+                    android:gravity="center"
+                    android:text="Đã xác nhận"
+                    android:textColor="#0D9488"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
             </LinearLayout>
 
             <!-- HANG 2 -->
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:orientation="horizontal" android:baselineAligned="false">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="11dp"
+                android:orientation="horizontal">
 
-                <TextView android:id="@+id/dialogStatusDone" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginEnd="6dp" android:background="@drawable/bg_appointment_option" android:gravity="center" android:text="Đã khám" android:textColor="#2563EB" android:textSize="12sp" android:clickable="true" android:focusable="true" />
+                <TextView
+                    android:id="@+id/dialogBtnDone"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_appt_outline"
+                    android:gravity="center"
+                    android:text="Đã khám"
+                    android:textColor="#3869B5"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
 
-                <TextView android:id="@+id/dialogStatusCancelled" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:layout_marginStart="6dp" android:background="@drawable/bg_appointment_option" android:gravity="center" android:text="Đã hủy" android:textColor="#F43F63" android:textSize="12sp" android:clickable="true" android:focusable="true" />
+                <TextView
+                    android:id="@+id/dialogBtnCancelled"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_appt_outline"
+                    android:gravity="center"
+                    android:text="Đã hủy"
+                    android:textColor="#D66A77"
+                    android:textSize="12sp"
+                    android:clickable="true"
+                    android:focusable="true"/>
             </LinearLayout>
-
-            <!-- NUT HOAN TAT -->
-            <TextView android:id="@+id/dialogApptSave" android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginTop="18dp" android:background="@drawable/bg_appointment_save" android:gravity="center" android:text="Hoàn tất" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:clickable="true" android:focusable="true" />
 
         </LinearLayout>
     </ScrollView>
-</FrameLayout>
+
+    <!-- =================================== -->
+    <!-- 8. FOOTER CO DINH -->
+    <!-- =================================== -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="18dp"
+        android:background="#FFFFFF">
+
+        <TextView
+            android:id="@+id/dialogDone"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:gravity="center"
+            android:background="@drawable/bg_button"
+            android:text="Hoàn tất"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:clickable="true"
+            android:focusable="true"/>
+
+    </LinearLayout>
+
+</LinearLayout>

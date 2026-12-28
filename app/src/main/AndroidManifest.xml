@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Quyen ket noi Internet de su dung Supabase -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -9,28 +10,49 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Carely"
         android:usesCleartextTraffic="true">
+
+        <!-- Man hinh dang nhap -->
         <activity
             android:name=".LoginActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
+
+        <!-- Man hinh dang ky -->
         <activity
             android:name=".RegisterActivity"
             android:exported="false" />
+
+        <!-- Man hinh benh nhan -->
         <activity
             android:name=".PatientActivity"
             android:exported="false" />
+
+        <!-- Man hinh bac si -->
         <activity
             android:name=".DoctorActivity"
             android:exported="false" />
+
+        <!-- Man hinh kham benh -->
         <activity
             android:name=".MedicalExamActivity"
             android:exported="false" />
+
+        <!-- Man hinh quan tri vien -->
         <activity
             android:name=".AdminActivity"
             android:exported="false" />
+
+        <!-- UC24 - Quan ly hoa don vien phi -->
+        <activity
+            android:name=".AdminInvoicesActivity"
+            android:exported="false" />
+
     </application>
+
 </manifest>

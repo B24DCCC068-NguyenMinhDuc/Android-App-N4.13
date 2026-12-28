@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/screen"
@@ -141,11 +142,13 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/adminStaffCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="228 tài khoản"
+                android:text=""
                 android:textColor="@color/text_muted"
-                android:textSize="11sp" />
+                android:textSize="11sp"
+                tools:text="4 tài khoản" />
         </LinearLayout>
 
         <!-- CAC TAI KHOAN MAU -->
@@ -502,14 +505,17 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Hiển thị 4 trong 228 tài khoản" />
+                android:text=""
+                tools:text="Hiển thị 4 trong 4 tài khoản" />
 
             <TextView
+                android:id="@+id/adminStaffPage"
                 style="@style/StaffSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Trang 1 / 57"
-                android:textColor="@color/teal" />
+                android:text=""
+                android:textColor="@color/teal"
+                tools:text="Trang 1 / 1" />
         </LinearLayout>
 
     </LinearLayout>
