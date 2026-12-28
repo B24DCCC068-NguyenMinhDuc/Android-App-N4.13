@@ -1,4 +1,3 @@
-
 package com.carely.hospital.data.api;
 
 import com.carely.hospital.AdminOverviewStats;
@@ -167,6 +166,16 @@ public interface SupabaseApi {
     Call<Void> updateAppointmentStatus(
             @Query("id") String idFilter,
             @Body Appointment body
+    );
+
+    @Headers({
+            "Content-Type: application/json",
+            "Prefer: return=representation"
+    })
+    @PATCH("rest/v1/appointments")
+    Call<List<JsonObject>> updateAdminAppointmentStatus(
+            @Query("id") String idFilter,
+            @Body JsonObject body
     );
 
 

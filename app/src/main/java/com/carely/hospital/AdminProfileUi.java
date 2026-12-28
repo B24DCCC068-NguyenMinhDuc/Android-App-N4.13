@@ -19,6 +19,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.text.Editable;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
@@ -29,11 +30,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -51,19 +50,28 @@ import java.util.concurrent.Executors;
 public class AdminProfileUi {
 
     // Bang mau Carely
-    private static final int TEAL         = 0xFF0D9488;
-    private static final int TEAL_SOFT    = 0xFFCCFBF1;
-    private static final int TEAL_DARK    = 0xFF0F766E;
-    private static final int RED          = 0xFFE11D48;
-    private static final int AMBER        = 0xFFD97706;
-    private static final int BLUE         = 0xFF2563EB;
-    private static final int BLUE_SOFT    = 0xFFDBEAFE;
-    private static final int TEXT_PRIMARY = 0xFF0F172A;
-    private static final int TEXT_BODY    = 0xFF334155;
-    private static final int TEXT_MUTED   = 0xFF64748B;
-    private static final int SURFACE_SOFT = 0xFFF8FAFC;
-    private static final int BORDER       = 0xFFE2E8F0;
-    private static final int WHITE        = 0xFFFFFFFF;
+    private static final int TEAL          = 0xFF0D9488;
+    private static final int TEAL_SOFT     = 0xFFCCFBF1;
+    private static final int TEAL_TINT     = 0xFFF0FDFA;
+    private static final int TEAL_BORDER   = 0xFF99F6E4;
+    private static final int TEAL_DARK     = 0xFF0F766E;
+    private static final int RED           = 0xFFE11D48;
+    private static final int RED_TINT      = 0xFFFFF1F2;
+    private static final int RED_BORDER    = 0xFFFECDD3;
+    private static final int AMBER         = 0xFFD97706;
+    private static final int BLUE          = 0xFF2563EB;
+    private static final int BLUE_SOFT     = 0xFFDBEAFE;
+    private static final int BLUE_TINT     = 0xFFEFF6FF;
+    private static final int BLUE_BORDER   = 0xFFBFDBFE;
+    private static final int SLATE_DARK    = 0xFF475569;
+    private static final int TEXT_PRIMARY  = 0xFF0F172A;
+    private static final int TEXT_BODY     = 0xFF334155;
+    private static final int TEXT_MUTED    = 0xFF64748B;
+    private static final int SURFACE_SOFT  = 0xFFF8FAFC;
+    private static final int SURFACE_MUTED = 0xFFF1F5F9;
+    private static final int BORDER        = 0xFFE2E8F0;
+    private static final int BORDER_LIGHT  = 0xFFEEF2F6;
+    private static final int WHITE         = 0xFFFFFFFF;
 
     private static final String PREF_NAME = "carely_admin_settings";
 
@@ -391,7 +399,7 @@ public class AdminProfileUi {
         View refreshItem = createMenuRow(
                 activity,
                 "🔄",
-                0xFFF1F5F9,
+                SURFACE_MUTED,
                 en ? "Refresh login session" : "Làm mới phiên đăng nhập",
                 en ? "Renew access token without signing out"
                         : "Gia hạn token truy cập ngay bây giờ",
@@ -563,11 +571,8 @@ public class AdminProfileUi {
                 en
         );
 
-        final TextView tvError = new TextView(activity);
-        tvError.setTextColor(RED);
-        tvError.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        tvError.setVisibility(View.GONE);
-        body.addView(tvError, marginTop(activity, 4));
+        final TextView tvError = createErrorBanner(activity);
+        body.addView(tvError, marginTop(activity, 2));
 
         final DialogHandle[] handleHolder = new DialogHandle[1];
         final boolean[] isSubmitting = {false};
@@ -846,12 +851,10 @@ public class AdminProfileUi {
         body.addView(extraCard, marginBottom(activity, 10));
 
         // Nut khoi phuc mac dinh
-        TextView btnReset = new TextView(activity);
-        btnReset.setText(en ? "Reset to defaults" : "Khôi phục mặc định");
-        btnReset.setTextColor(TEAL_DARK);
-        btnReset.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        btnReset.setTypeface(null, Typeface.BOLD);
-        btnReset.setPadding(0, dp(activity, 4), 0, dp(activity, 6));
+        TextView btnReset = createSoftPillButton(
+                activity,
+                en ? "↺  Reset to defaults" : "↺  Khôi phục mặc định"
+        );
         btnReset.setOnClickListener(v -> {
             syncingMaster[0] = true;
             allRow.switchView.setChecked(true);
@@ -860,7 +863,7 @@ public class AdminProfileUi {
             badgeRow.switchView.setChecked(true);
             syncingMaster[0] = false;
         });
-        body.addView(btnReset);
+        body.addView(wrapLeft(btnReset, dp(activity, 2)));
 
         showCustomDialog(
                 activity,
@@ -896,42 +899,66 @@ public class AdminProfileUi {
     // 6. NGON NGU UNG DUNG
     // =========================================
 
+    private static final class OptionCardViews {
+        final LinearLayout container;
+        final TextView title;
+        final LinearLayout radioRing;
+        final View radioDot;
+
+        OptionCardViews(
+                LinearLayout container,
+                TextView title,
+                LinearLayout radioRing,
+                View radioDot
+        ) {
+            this.container = container;
+            this.title = title;
+            this.radioRing = radioRing;
+            this.radioDot = radioDot;
+        }
+    }
+
     private static void showLanguage(Activity activity, View root) {
         if (!isActivityAlive(activity)) return;
         boolean en = isEnglish(activity);
-        String current = getLanguage(activity);
+        final String[] selectedLang = { getLanguage(activity) };
 
         LinearLayout body = createVerticalContainer(activity);
 
-        RadioGroup group = new RadioGroup(activity);
-        group.setOrientation(RadioGroup.VERTICAL);
-
-        final int idVi = View.generateViewId();
-        final int idEn = View.generateViewId();
-
-        RadioButton rbVi = createLanguageRadio(
+        OptionCardViews viCard = createLanguageOptionCard(
                 activity,
-                idVi,
-                "Tiếng Việt  (Mặc định)",
-                LANG_VI.equals(current)
+                "VI",
+                0xFFFEF2F2,
+                0xFFDC2626,
+                "Tiếng Việt",
+                en ? "Default language" : "Ngôn ngữ mặc định"
         );
-        RadioButton rbEn = createLanguageRadio(
+        OptionCardViews enCard = createLanguageOptionCard(
                 activity,
-                idEn,
-                "English  (Profile & dialogs)",
-                LANG_EN.equals(current)
+                "EN",
+                BLUE_TINT,
+                BLUE,
+                "English",
+                en ? "Profile & dialogs" : "Trang Cá nhân & hộp thoại"
         );
 
-        group.addView(rbVi, marginBottom(activity, 8));
-        group.addView(rbEn);
-        body.addView(group, marginBottom(activity, 12));
+        body.addView(viCard.container, marginBottom(activity, 10));
+        body.addView(enCard.container);
 
-        body.addView(createCaption(
-                activity,
-                en
-                        ? "Applies immediately to the Profile screen and all settings dialogs. Other tabs require values-en/strings.xml to translate fully."
-                        : "Áp dụng ngay cho trang Cá nhân và toàn bộ hộp thoại cài đặt. Các tab khác cần bổ sung file res/values-en/strings.xml để dịch toàn bộ."
-        ));
+        Runnable refresh = () -> {
+            styleLanguageOptionCard(activity, viCard, LANG_VI.equals(selectedLang[0]));
+            styleLanguageOptionCard(activity, enCard, LANG_EN.equals(selectedLang[0]));
+        };
+        refresh.run();
+
+        viCard.container.setOnClickListener(v -> {
+            selectedLang[0] = LANG_VI;
+            refresh.run();
+        });
+        enCard.container.setOnClickListener(v -> {
+            selectedLang[0] = LANG_EN;
+            refresh.run();
+        });
 
         showCustomDialog(
                 activity,
@@ -943,8 +970,7 @@ public class AdminProfileUi {
                 TEAL,
                 null,
                 v -> {
-                    String selected = group.getCheckedRadioButtonId() == idEn
-                            ? LANG_EN : LANG_VI;
+                    String selected = selectedLang[0];
 
                     getPrefs(activity).edit()
                             .putString(KEY_LANGUAGE, selected)
@@ -960,6 +986,93 @@ public class AdminProfileUi {
                 },
                 true
         );
+    }
+
+    private static OptionCardViews createLanguageOptionCard(
+            Context ctx,
+            String code,
+            int badgeBg,
+            int badgeFg,
+            String title,
+            String subtitle
+    ) {
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(ctx, 14), dp(ctx, 13), dp(ctx, 14), dp(ctx, 13));
+        card.setClickable(true);
+        card.setFocusable(true);
+
+        // Huy hieu ma ngon ngu (VI / EN)
+        TextView codeBadge = new TextView(ctx);
+        codeBadge.setText(code);
+        codeBadge.setTextColor(badgeFg);
+        codeBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        codeBadge.setTypeface(null, Typeface.BOLD);
+        codeBadge.setGravity(Gravity.CENTER);
+        codeBadge.setBackground(roundRect(badgeBg, dp(ctx, 10), 0, 0));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                dp(ctx, 40), dp(ctx, 40)
+        );
+        badgeLp.rightMargin = dp(ctx, 12);
+        card.addView(codeBadge, badgeLp);
+
+        // Tieu de va mo ta ngan
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+
+        TextView tvTitle = new TextView(ctx);
+        tvTitle.setText(title);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        textCol.addView(tvTitle);
+
+        TextView tvSub = new TextView(ctx);
+        tvSub.setText(subtitle);
+        tvSub.setTextColor(TEXT_MUTED);
+        tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        textCol.addView(tvSub, marginTop(ctx, 2));
+
+        card.addView(textCol, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+        ));
+
+        // Vong tron radio tu ve
+        LinearLayout radioRing = new LinearLayout(ctx);
+        radioRing.setGravity(Gravity.CENTER);
+        View radioDot = new View(ctx);
+        radioDot.setBackground(oval(TEAL, 0, 0));
+        radioRing.addView(radioDot, new LinearLayout.LayoutParams(
+                dp(ctx, 10), dp(ctx, 10)
+        ));
+
+        LinearLayout.LayoutParams ringLp = new LinearLayout.LayoutParams(
+                dp(ctx, 22), dp(ctx, 22)
+        );
+        ringLp.leftMargin = dp(ctx, 12);
+        card.addView(radioRing, ringLp);
+
+        return new OptionCardViews(card, tvTitle, radioRing, radioDot);
+    }
+
+    private static void styleLanguageOptionCard(
+            Context ctx,
+            OptionCardViews card,
+            boolean selected
+    ) {
+        card.container.setBackground(roundRect(
+                selected ? TEAL_TINT : SURFACE_SOFT,
+                dp(ctx, 14),
+                selected ? TEAL : BORDER,
+                selected ? dpF(ctx, 1.5f) : dp(ctx, 1)
+        ));
+        card.title.setTextColor(selected ? TEAL_DARK : TEXT_PRIMARY);
+        card.radioRing.setBackground(oval(
+                WHITE,
+                selected ? TEAL : 0xFFCBD5E1,
+                selected ? dp(ctx, 2) : dpF(ctx, 1.5f)
+        ));
+        card.radioDot.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
     }
 
     // =========================================
@@ -1035,67 +1148,68 @@ public class AdminProfileUi {
         boolean en = isEnglish(activity);
         SharedPreferences prefs = getPrefs(activity);
 
+        String savedAddress = prefs.getString(KEY_HOSPITAL_ADDRESS, DEFAULT_HOSPITAL_ADDRESS);
+        String addressInput = DEFAULT_HOSPITAL_ADDRESS.equals(savedAddress) ? "" : savedAddress;
+
         LinearLayout body = createVerticalContainer(activity);
 
         final EditText etName = addTextField(
                 body, activity,
                 en ? "Hospital / system name" : "Tên bệnh viện / hệ thống",
                 prefs.getString(KEY_HOSPITAL_NAME, DEFAULT_HOSPITAL_NAME),
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS
+                en ? "Enter hospital name" : "Nhập tên bệnh viện",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS,
+                EditorInfo.IME_ACTION_NEXT
         );
         final EditText etAddress = addTextField(
                 body, activity,
                 en ? "Address" : "Địa chỉ cơ sở",
-                prefs.getString(KEY_HOSPITAL_ADDRESS, DEFAULT_HOSPITAL_ADDRESS),
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                addressInput,
+                en ? "Enter facility address" : "Nhập địa chỉ cơ sở",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES,
+                EditorInfo.IME_ACTION_NEXT
         );
         final EditText etPhone = addTextField(
                 body, activity,
                 en ? "Hotline / Phone" : "Hotline / Số điện thoại",
                 prefs.getString(KEY_HOSPITAL_PHONE, DEFAULT_HOSPITAL_PHONE),
-                InputType.TYPE_CLASS_PHONE
+                en ? "e.g. 1900 0000" : "Ví dụ: 1900 0000",
+                InputType.TYPE_CLASS_PHONE,
+                EditorInfo.IME_ACTION_NEXT
         );
         final EditText etEmail = addTextField(
                 body, activity,
                 en ? "Support email" : "Email liên hệ",
                 prefs.getString(KEY_HOSPITAL_EMAIL, DEFAULT_HOSPITAL_EMAIL),
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                "support@carely.com",
+                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+                EditorInfo.IME_ACTION_NEXT
         );
         final EditText etHours = addTextField(
                 body, activity,
                 en ? "Working hours" : "Giờ làm việc",
                 prefs.getString(KEY_HOSPITAL_HOURS, DEFAULT_HOSPITAL_HOURS),
-                InputType.TYPE_CLASS_TEXT
+                en ? "07:30 - 17:00 (Mon - Sat)" : "07:30 - 17:00 (Thứ 2 - Thứ 7)",
+                InputType.TYPE_CLASS_TEXT,
+                EditorInfo.IME_ACTION_DONE
         );
 
-        final TextView tvError = new TextView(activity);
-        tvError.setTextColor(RED);
-        tvError.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-        tvError.setVisibility(View.GONE);
-        body.addView(tvError, marginTop(activity, 2));
+        final TextView tvError = createErrorBanner(activity);
+        body.addView(tvError, marginBottom(activity, 8));
 
-        TextView btnRestore = new TextView(activity);
-        btnRestore.setText(en ? "Restore defaults" : "Khôi phục mặc định");
-        btnRestore.setTextColor(TEAL_DARK);
-        btnRestore.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-        btnRestore.setTypeface(null, Typeface.BOLD);
-        btnRestore.setPadding(0, dp(activity, 8), 0, dp(activity, 4));
+        TextView btnRestore = createSoftPillButton(
+                activity,
+                en ? "↺  Restore defaults" : "↺  Khôi phục mặc định"
+        );
         btnRestore.setOnClickListener(v -> {
             etName.setText(DEFAULT_HOSPITAL_NAME);
-            etAddress.setText(DEFAULT_HOSPITAL_ADDRESS);
+            etAddress.setText("");
             etPhone.setText(DEFAULT_HOSPITAL_PHONE);
             etEmail.setText(DEFAULT_HOSPITAL_EMAIL);
             etHours.setText(DEFAULT_HOSPITAL_HOURS);
             tvError.setVisibility(View.GONE);
         });
-        body.addView(btnRestore);
-
-        body.addView(createCaption(
-                activity,
-                en
-                        ? "Stored locally on this device (also used by Contact Support)."
-                        : "Lưu cục bộ trên thiết bị và dùng chung với mục Liên hệ hỗ trợ."
-        ));
+        body.addView(wrapLeft(btnRestore, dp(activity, 2)));
 
         final DialogHandle[] holder = new DialogHandle[1];
         holder[0] = showCustomDialog(
@@ -1160,58 +1274,84 @@ public class AdminProfileUi {
 
         body.addView(createRoleCard(
                 activity,
-                en ? "ADMIN" : "QUẢN TRỊ VIÊN (ADMIN)",
-                TEAL_SOFT,
-                TEAL_DARK,
+                en ? "ADMIN" : "QUẢN TRỊ VIÊN · ADMIN",
+                TEAL,
+                WHITE,
+                TEAL_TINT,
+                TEAL_BORDER,
                 en
                         ? "• Manage doctors, patients & departments\n• Manage duty schedules & appointments\n• Manage invoices & revenue reports"
                         : "• Quản lý bác sĩ, bệnh nhân và khoa\n• Quản lý lịch trực và lịch hẹn\n• Quản lý viện phí và doanh thu"
-        ), marginBottom(activity, 8));
+        ), marginBottom(activity, 7));
 
         body.addView(createRoleCard(
                 activity,
-                en ? "DOCTOR" : "BÁC SĨ (DOCTOR)",
-                BLUE_SOFT,
+                en ? "DOCTOR" : "BÁC SĨ · DOCTOR",
                 BLUE,
+                WHITE,
+                BLUE_TINT,
+                BLUE_BORDER,
                 en
                         ? "• View personal exam schedule\n• Examine patients & write records\n• Issue prescriptions"
                         : "• Quản lý lịch khám cá nhân\n• Khám bệnh và lập bệnh án\n• Kê đơn thuốc"
-        ), marginBottom(activity, 8));
+        ), marginBottom(activity, 7));
 
         body.addView(createRoleCard(
                 activity,
-                en ? "PATIENT" : "BỆNH NHÂN (PATIENT)",
-                0xFFF1F5F9,
-                TEXT_BODY,
+                en ? "PATIENT" : "BỆNH NHÂN · PATIENT",
+                SLATE_DARK,
+                WHITE,
+                SURFACE_SOFT,
+                BORDER,
                 en
                         ? "• Search doctors & departments\n• Book and track appointments\n• View personal profile & history"
                         : "• Tìm kiếm bác sĩ và đặt lịch khám\n• Xem hồ sơ cá nhân\n• Theo dõi lịch sử khám"
-        ), marginBottom(activity, 12));
+        ), marginBottom(activity, 10));
 
-        // Bang so sanh quyen ngan gon
-        LinearLayout matrix = createCardBox(activity, SURFACE_SOFT, BORDER);
-        addMatrixRow(matrix, activity,
+        // Bang so sanh quyen dang luoi sac net, soc xen ke
+        LinearLayout matrix = new LinearLayout(activity);
+        matrix.setOrientation(LinearLayout.VERTICAL);
+        matrix.setBackground(roundRect(WHITE, dp(activity, 14), BORDER, dp(activity, 1)));
+        matrix.setPadding(dp(activity, 1), dp(activity, 1), dp(activity, 1), dp(activity, 1));
+
+        addMatrixRow(
+                matrix, activity,
                 en ? "Feature" : "Chức năng",
-                "Adm", "Doc", "Pat", true);
-        matrix.addView(createDivider(activity));
-        addMatrixRow(matrix, activity,
-                en ? "Staff & departments" : "Nhân sự & khoa", "✓", "—", "—", false);
-        addMatrixRow(matrix, activity,
-                en ? "Invoices & revenue" : "Viện phí & doanh thu", "✓", "—", "—", false);
-        addMatrixRow(matrix, activity,
-                en ? "Duty schedules" : "Lịch trực", "✓", viewLabel, "—", false);
-        addMatrixRow(matrix, activity,
-                en ? "Appointments" : "Lịch hẹn", "✓", "✓", "✓", false);
-        addMatrixRow(matrix, activity,
-                en ? "Medical records" : "Bệnh án & đơn thuốc", "—", "✓", viewLabel, false);
-        body.addView(matrix, marginBottom(activity, 10));
-
-        body.addView(createCaption(
-                activity,
+                en ? "Adm" : "Admin",
+                en ? "Doc" : "BS",
+                en ? "Pat" : "BN",
+                true,
+                false,
+                false,
                 en
-                        ? "Reference overview. Real access is enforced by Supabase Auth & RLS policies."
-                        : "Đây là bảng mô tả vai trò. Quyền truy cập thực tế do Supabase Auth và RLS kiểm soát."
-        ));
+        );
+        addMatrixRow(
+                matrix, activity,
+                en ? "Staff & departments" : "Nhân sự & khoa",
+                "✓", "—", "—", false, false, false, en
+        );
+        addMatrixRow(
+                matrix, activity,
+                en ? "Invoices & revenue" : "Viện phí & doanh thu",
+                "✓", "—", "—", false, true, false, en
+        );
+        addMatrixRow(
+                matrix, activity,
+                en ? "Duty schedules" : "Lịch trực",
+                "✓", viewLabel, "—", false, false, false, en
+        );
+        addMatrixRow(
+                matrix, activity,
+                en ? "Appointments" : "Lịch hẹn",
+                "✓", "✓", "✓", false, true, false, en
+        );
+        addMatrixRow(
+                matrix, activity,
+                en ? "Medical records" : "Bệnh án & đơn thuốc",
+                "—", "✓", viewLabel, false, false, true, en
+        );
+
+        body.addView(matrix);
 
         showCustomDialog(
                 activity,
@@ -1232,68 +1372,50 @@ public class AdminProfileUi {
         boolean en = isEnglish(activity);
         SharedPreferences prefs = getPrefs(activity);
 
+        final int[] slotValues = {15, 20, 30, 45, 60};
+        final int[] cancelValues = {1, 2, 6, 12, 24};
+        final int[] selectedSlot = { getDefaultSlotMinutes(activity) };
+        final int[] selectedCancel = { getCancelLeadHours(activity) };
+
         LinearLayout body = createVerticalContainer(activity);
 
-        TextView lblSlot = createSectionLabel(
+        // Card 1: Thoi luong ca kham
+        LinearLayout slotCard = createCardBox(activity, SURFACE_SOFT, BORDER);
+        TextView slotValueBadge = addRuleCardHeader(
+                slotCard,
                 activity,
-                en ? "Default appointment slot (minutes)" : "Thời lượng ca khám mặc định (phút)"
+                en ? "Default appointment slot" : "Thời lượng ca khám mặc định",
+                selectedSlot[0] + (en ? " min" : " phút")
         );
-        body.addView(lblSlot, marginBottom(activity, 6));
-
-        int[] slotValues = {15, 20, 30, 45, 60};
-        int currentSlot = getDefaultSlotMinutes(activity);
-        final RadioGroup rgSlot = new RadioGroup(activity);
-        rgSlot.setOrientation(RadioGroup.HORIZONTAL);
-        for (int v : slotValues) {
-            RadioButton rb = new RadioButton(activity);
-            rb.setId(View.generateViewId());
-            rb.setTag(v);
-            rb.setText(String.valueOf(v));
-            rb.setTextColor(TEXT_PRIMARY);
-            rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-            rb.setButtonTintList(ColorStateList.valueOf(TEAL));
-            rb.setPadding(0, 0, dp(activity, 10), 0);
-            if (v == currentSlot) rb.setChecked(true);
-            rgSlot.addView(rb);
-        }
-        HorizontalScrollView slotScroll = new HorizontalScrollView(activity);
-        slotScroll.setHorizontalScrollBarEnabled(false);
-        slotScroll.addView(rgSlot);
-        body.addView(slotScroll, marginBottom(activity, 14));
-
-        TextView lblCancel = createSectionLabel(
+        String[] slotLabels = {"15", "20", "30", "45", "60"};
+        addChipSelectorRow(
+                slotCard,
                 activity,
-                en ? "Minimum cancellation notice (hours)" : "Báo hủy lịch tối thiểu trước (giờ)"
+                slotValues,
+                slotLabels,
+                selectedSlot,
+                value -> slotValueBadge.setText(value + (en ? " min" : " phút"))
         );
-        body.addView(lblCancel, marginBottom(activity, 6));
+        body.addView(slotCard, marginBottom(activity, 10));
 
-        int[] cancelValues = {1, 2, 6, 12, 24};
-        int currentCancel = getCancelLeadHours(activity);
-        final RadioGroup rgCancel = new RadioGroup(activity);
-        rgCancel.setOrientation(RadioGroup.HORIZONTAL);
-        for (int v : cancelValues) {
-            RadioButton rb = new RadioButton(activity);
-            rb.setId(View.generateViewId());
-            rb.setTag(v);
-            rb.setText(v + "h");
-            rb.setTextColor(TEXT_PRIMARY);
-            rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
-            rb.setButtonTintList(ColorStateList.valueOf(TEAL));
-            rb.setPadding(0, 0, dp(activity, 10), 0);
-            if (v == currentCancel) rb.setChecked(true);
-            rgCancel.addView(rb);
-        }
-        HorizontalScrollView cancelScroll = new HorizontalScrollView(activity);
-        cancelScroll.setHorizontalScrollBarEnabled(false);
-        cancelScroll.addView(rgCancel);
-        body.addView(cancelScroll, marginBottom(activity, 10));
-
-        body.addView(createCaption(
+        // Card 2: Thoi gian bao huy lich
+        LinearLayout cancelCard = createCardBox(activity, SURFACE_SOFT, BORDER);
+        TextView cancelValueBadge = addRuleCardHeader(
+                cancelCard,
                 activity,
-                en
-                        ? "Saved locally on this device for scheduling screens to reference."
-                        : "Lưu cục bộ trên thiết bị để dùng chung cho các màn hình lịch hẹn / lịch trực."
-        ));
+                en ? "Minimum cancellation notice" : "Báo hủy lịch tối thiểu trước",
+                selectedCancel[0] + (en ? " hrs" : " giờ")
+        );
+        String[] cancelLabels = {"1h", "2h", "6h", "12h", "24h"};
+        addChipSelectorRow(
+                cancelCard,
+                activity,
+                cancelValues,
+                cancelLabels,
+                selectedCancel,
+                value -> cancelValueBadge.setText(value + (en ? " hrs" : " giờ"))
+        );
+        body.addView(cancelCard);
 
         showCustomDialog(
                 activity,
@@ -1305,8 +1427,8 @@ public class AdminProfileUi {
                 TEAL,
                 null,
                 v -> {
-                    int chosenSlot = readSelectedTagInt(rgSlot, DEFAULT_SLOT_MINUTES);
-                    int chosenCancel = readSelectedTagInt(rgCancel, DEFAULT_CANCEL_HOURS);
+                    int chosenSlot = selectedSlot[0];
+                    int chosenCancel = selectedCancel[0];
                     prefs.edit()
                             .putInt(KEY_SLOT_MINUTES, chosenSlot)
                             .putInt(KEY_CANCEL_HOURS, chosenCancel)
@@ -1317,6 +1439,103 @@ public class AdminProfileUi {
                 },
                 true
         );
+    }
+
+    private interface IntConsumer {
+        void accept(int value);
+    }
+
+    private static TextView addRuleCardHeader(
+            LinearLayout card,
+            Context ctx,
+            String title,
+            String initialValueText
+    ) {
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView tvTitle = new TextView(ctx);
+        tvTitle.setText(title);
+        tvTitle.setTextColor(TEXT_PRIMARY);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        header.addView(tvTitle, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+        ));
+
+        TextView badge = new TextView(ctx);
+        badge.setText(initialValueText);
+        badge.setTextColor(TEAL_DARK);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        badge.setTypeface(null, Typeface.BOLD);
+        badge.setBackground(roundRect(TEAL_SOFT, dp(ctx, 20), 0, 0));
+        badge.setPadding(dp(ctx, 10), dp(ctx, 3), dp(ctx, 10), dp(ctx, 3));
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        bLp.leftMargin = dp(ctx, 8);
+        header.addView(badge, bLp);
+
+        card.addView(header, marginBottom(ctx, 10));
+        return badge;
+    }
+
+    private static void addChipSelectorRow(
+            LinearLayout parent,
+            Context ctx,
+            int[] values,
+            String[] labels,
+            int[] selectedHolder,
+            IntConsumer onChanged
+    ) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        final TextView[] chips = new TextView[values.length];
+
+        Runnable refresh = () -> {
+            for (int i = 0; i < values.length; i++) {
+                boolean active = values[i] == selectedHolder[0];
+                TextView chip = chips[i];
+                chip.setTextColor(active ? WHITE : TEXT_BODY);
+                chip.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+                chip.setBackground(roundRect(
+                        active ? TEAL : WHITE,
+                        dp(ctx, 10),
+                        active ? TEAL : BORDER,
+                        dp(ctx, 1)
+                ));
+            }
+        };
+
+        for (int i = 0; i < values.length; i++) {
+            final int value = values[i];
+            TextView chip = new TextView(ctx);
+            chip.setText(labels[i]);
+            chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            chip.setGravity(Gravity.CENTER);
+            chip.setSingleLine(true);
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            chip.setOnClickListener(v -> {
+                selectedHolder[0] = value;
+                refresh.run();
+                if (onChanged != null) onChanged.accept(value);
+            });
+
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    0, dp(ctx, 40), 1f
+            );
+            if (i > 0) lp.leftMargin = dp(ctx, 6);
+            chips[i] = chip;
+            row.addView(chip, lp);
+        }
+
+        refresh.run();
+        parent.addView(row);
     }
 
     // =========================================
@@ -1372,7 +1591,7 @@ public class AdminProfileUi {
         body.addView(createMenuRow(
                 activity,
                 "ℹ️",
-                0xFFF1F5F9,
+                SURFACE_MUTED,
                 en ? "App information" : "Thông tin ứng dụng",
                 en ? "Version, device & session status"
                         : "Phiên bản, thiết bị và trạng thái phiên",
@@ -1476,7 +1695,8 @@ public class AdminProfileUi {
         EditText search = createStyledEditText(
                 activity,
                 en ? "Search questions..." : "Tìm nhanh câu hỏi...",
-                InputType.TYPE_CLASS_TEXT
+                InputType.TYPE_CLASS_TEXT,
+                EditorInfo.IME_ACTION_SEARCH
         );
         body.addView(search, marginBottom(activity, 10));
 
@@ -1615,7 +1835,7 @@ public class AdminProfileUi {
         body.addView(createMenuRow(
                 activity,
                 "📋",
-                0xFFF1F5F9,
+                SURFACE_MUTED,
                 en ? "Copy diagnostics info" : "Sao chép thông tin chẩn đoán",
                 en ? "Version & device only (no token/password)"
                         : "Chỉ gồm phiên bản và thiết bị (không chứa token/mật khẩu)",
@@ -1835,14 +2055,14 @@ public class AdminProfileUi {
 
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(roundRect(WHITE, dp(activity, 20), 0, 0));
-        card.setPadding(dp(activity, 20), dp(activity, 18), dp(activity, 20), dp(activity, 14));
+        card.setBackground(roundRect(WHITE, dp(activity, 22), 0, 0));
+        card.setPadding(dp(activity, 20), dp(activity, 18), dp(activity, 20), dp(activity, 16));
 
         // Header
         TextView tvTitle = new TextView(activity);
         tvTitle.setText(title);
         tvTitle.setTextColor(TEXT_PRIMARY);
-        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+        tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
         tvTitle.setTypeface(null, Typeface.BOLD);
         card.addView(tvTitle);
 
@@ -1850,20 +2070,27 @@ public class AdminProfileUi {
             TextView tvSub = new TextView(activity);
             tvSub.setText(subtitle);
             tvSub.setTextColor(TEXT_MUTED);
-            tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
-            card.addView(tvSub, marginTop(activity, 3));
+            tvSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            card.addView(tvSub, marginTop(activity, 2));
         }
 
-        View headerDivider = createDivider(activity);
+        View headerDivider = createThinDivider(activity, BORDER_LIGHT);
         LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1)
         );
-        divLp.topMargin = dp(activity, 12);
-        divLp.bottomMargin = dp(activity, 12);
+        divLp.topMargin = dp(activity, 11);
+        divLp.bottomMargin = dp(activity, 11);
         card.addView(headerDivider, divLp);
 
-        // ScrollView tu co theo noi dung va gioi han toi da 62% chieu cao man hinh
-        final int maxBodyHeight = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.62f);
+        // Inset 1dp ngang de vien 1.5dp khong bi cat mep trong ScrollView
+        bodyView.setPadding(
+                bodyView.getPaddingLeft() + dp(activity, 1),
+                bodyView.getPaddingTop(),
+                bodyView.getPaddingRight() + dp(activity, 1),
+                bodyView.getPaddingBottom()
+        );
+
+        final int maxBodyHeight = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.68f);
         ScrollView scroll = new ScrollView(activity) {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1877,7 +2104,7 @@ public class AdminProfileUi {
                 );
             }
         };
-        scroll.setVerticalScrollBarEnabled(true);
+        scroll.setVerticalScrollBarEnabled(false);
         scroll.addView(bodyView, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1887,15 +2114,19 @@ public class AdminProfileUi {
                 ViewGroup.LayoutParams.WRAP_CONTENT
         ));
 
+        // Duong ke tach footer nhe nhang
+        View footerDivider = createThinDivider(activity, BORDER_LIGHT);
+        LinearLayout.LayoutParams fDivLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 1)
+        );
+        fDivLp.topMargin = dp(activity, 12);
+        fDivLp.bottomMargin = dp(activity, 12);
+        card.addView(footerDivider, fDivLp);
+
         // Footer buttons
         LinearLayout footer = new LinearLayout(activity);
         footer.setOrientation(LinearLayout.HORIZONTAL);
         footer.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        LinearLayout.LayoutParams footerLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-        );
-        footerLp.topMargin = dp(activity, 14);
 
         final AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setView(card)
@@ -1903,7 +2134,9 @@ public class AdminProfileUi {
 
         TextView btnNeg = null;
         if (!isBlank(negativeText)) {
-            btnNeg = createFooterButton(activity, negativeText, TEXT_MUTED, false);
+            btnNeg = createFooterButton(activity, negativeText, TEXT_BODY, false);
+            btnNeg.setBackground(roundRect(SURFACE_MUTED, dp(activity, 11), 0, 0));
+            btnNeg.setMinWidth(dp(activity, 68));
             btnNeg.setOnClickListener(v -> {
                 if (onNegative != null) onNegative.onClick(v);
                 dialog.dismiss();
@@ -1919,7 +2152,8 @@ public class AdminProfileUi {
         TextView btnPos = null;
         if (!isBlank(positiveText)) {
             btnPos = createFooterButton(activity, positiveText, WHITE, true);
-            btnPos.setBackground(roundRect(positiveColor, dp(activity, 10), 0, 0));
+            btnPos.setBackground(roundRect(positiveColor, dp(activity, 11), 0, 0));
+            btnPos.setMinWidth(dp(activity, 84));
             btnPos.setOnClickListener(v -> {
                 if (onPositive != null) onPositive.onClick(v);
                 if (dismissOnPositive) dialog.dismiss();
@@ -1927,14 +2161,18 @@ public class AdminProfileUi {
             footer.addView(btnPos);
         }
 
-        card.addView(footer, footerLp);
+        card.addView(footer, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
 
         dialog.show();
 
         Window win = dialog.getWindow();
         if (win != null) {
             win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            int width = (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.90f);
+            int screenWidth = activity.getResources().getDisplayMetrics().widthPixels;
+            int width = Math.min((int) (screenWidth * 0.90f), dp(activity, 420));
             win.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
@@ -1968,7 +2206,7 @@ public class AdminProfileUi {
         LinearLayout card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(roundRect(fillColor, dp(ctx, 14), strokeColor, dp(ctx, 1)));
-        card.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
+        card.setPadding(dp(ctx, 13), dp(ctx, 11), dp(ctx, 13), dp(ctx, 11));
         return card;
     }
 
@@ -2062,7 +2300,7 @@ public class AdminProfileUi {
                 new int[]{android.R.attr.state_checked},
                 new int[]{}
         };
-        sw.setThumbTintList(new ColorStateList(states, new int[]{TEAL, 0xFFF1F5F9}));
+        sw.setThumbTintList(new ColorStateList(states, new int[]{TEAL, SURFACE_MUTED}));
         sw.setTrackTintList(new ColorStateList(states, new int[]{0xFF5EEAD4, 0xFFCBD5E1}));
 
         row.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -2076,34 +2314,34 @@ public class AdminProfileUi {
         return new SwitchRowResult(row, sw);
     }
 
-    private static RadioButton createLanguageRadio(
-            Context ctx,
-            int id,
-            String label,
-            boolean checked
-    ) {
-        RadioButton rb = new RadioButton(ctx);
-        rb.setId(id);
-        rb.setText(label);
-        rb.setChecked(checked);
-        rb.setTextColor(TEXT_PRIMARY);
-        rb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-        rb.setButtonTintList(ColorStateList.valueOf(TEAL));
-        rb.setBackground(roundRect(SURFACE_SOFT, dp(ctx, 12), BORDER, dp(ctx, 1)));
-        rb.setPadding(dp(ctx, 10), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
-        return rb;
-    }
-
     private static LinearLayout createRoleCard(
             Context ctx,
             String badgeText,
             int badgeBg,
             int badgeFg,
+            int cardBg,
+            int cardBorder,
             String detail
     ) {
-        LinearLayout card = createCardBox(ctx, SURFACE_SOFT, BORDER);
-        card.addView(createBadge(ctx, badgeText, badgeBg, badgeFg));
-        card.addView(createBodyText(ctx, detail), marginTop(ctx, 6));
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(roundRect(cardBg, dp(ctx, 13), cardBorder, dp(ctx, 1)));
+        card.setPadding(dp(ctx, 12), dp(ctx, 9), dp(ctx, 12), dp(ctx, 9));
+
+        TextView badge = createBadge(ctx, badgeText, badgeBg, badgeFg);
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        bLp.bottomMargin = dp(ctx, 5);
+        card.addView(badge, bLp);
+
+        TextView tvDetail = new TextView(ctx);
+        tvDetail.setText(detail);
+        tvDetail.setTextColor(TEXT_BODY);
+        tvDetail.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        tvDetail.setLineSpacing(dp(ctx, 2), 1.0f);
+        card.addView(tvDetail);
+
         return card;
     }
 
@@ -2111,7 +2349,7 @@ public class AdminProfileUi {
         TextView tv = new TextView(ctx);
         tv.setText(text);
         tv.setTextColor(fg);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
         tv.setTypeface(null, Typeface.BOLD);
         tv.setBackground(roundRect(bg, dp(ctx, 6), 0, 0));
         tv.setPadding(dp(ctx, 8), dp(ctx, 3), dp(ctx, 8), dp(ctx, 3));
@@ -2120,6 +2358,42 @@ public class AdminProfileUi {
         );
         lp.bottomMargin = dp(ctx, 6);
         tv.setLayoutParams(lp);
+        return tv;
+    }
+
+    private static TextView createSoftPillButton(Context ctx, String label) {
+        TextView btn = new TextView(ctx);
+        btn.setText(label);
+        btn.setTextColor(TEAL_DARK);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+        btn.setTypeface(null, Typeface.BOLD);
+        btn.setBackground(roundRect(TEAL_TINT, dp(ctx, 10), TEAL_BORDER, dp(ctx, 1)));
+        btn.setPadding(dp(ctx, 12), dp(ctx, 7), dp(ctx, 12), dp(ctx, 7));
+        btn.setClickable(true);
+        btn.setFocusable(true);
+        return btn;
+    }
+
+    private static LinearLayout wrapLeft(View child, int topMarginPx) {
+        LinearLayout wrap = new LinearLayout(child.getContext());
+        wrap.setOrientation(LinearLayout.HORIZONTAL);
+        wrap.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        lp.topMargin = topMarginPx;
+        wrap.setLayoutParams(lp);
+        wrap.addView(child);
+        return wrap;
+    }
+
+    private static TextView createErrorBanner(Context ctx) {
+        TextView tv = new TextView(ctx);
+        tv.setTextColor(RED);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        tv.setBackground(roundRect(RED_TINT, dp(ctx, 10), RED_BORDER, dp(ctx, 1)));
+        tv.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+        tv.setVisibility(View.GONE);
         return tv;
     }
 
@@ -2135,7 +2409,7 @@ public class AdminProfileUi {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackground(roundRect(WHITE, dp(activity, 10), BORDER, dp(activity, 1)));
+        row.setBackground(roundRect(SURFACE_SOFT, dp(activity, 12), BORDER, dp(activity, 1)));
         row.setPadding(dp(activity, 12), 0, dp(activity, 8), 0);
 
         final EditText et = new EditText(activity);
@@ -2147,6 +2421,16 @@ public class AdminProfileUi {
         et.setSingleLine(true);
         et.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         et.setPadding(0, dp(activity, 10), 0, dp(activity, 10));
+
+        et.setOnFocusChangeListener((v, hasFocus) -> {
+            row.setBackground(roundRect(
+                    hasFocus ? WHITE : SURFACE_SOFT,
+                    dp(activity, 12),
+                    hasFocus ? TEAL : BORDER,
+                    hasFocus ? dpF(activity, 1.5f) : dp(activity, 1)
+            ));
+            row.setPadding(dp(activity, 12), 0, dp(activity, 8), 0);
+        });
 
         final TextView toggle = new TextView(activity);
         toggle.setText(en ? "Show" : "Hiện");
@@ -2183,26 +2467,46 @@ public class AdminProfileUi {
             Context ctx,
             String label,
             String value,
-            int inputType
+            String hint,
+            int inputType,
+            int imeOptions
     ) {
-        parent.addView(createSectionLabel(ctx, label), marginBottom(ctx, 4));
-        EditText et = createStyledEditText(ctx, "", inputType);
+        TextView lbl = createSectionLabel(ctx, label);
+        lbl.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        parent.addView(lbl, marginBottom(ctx, 4));
+        EditText et = createStyledEditText(ctx, hint, inputType, imeOptions);
         et.setText(value);
-        parent.addView(et, marginBottom(ctx, 10));
+        parent.addView(et, marginBottom(ctx, 9));
         return et;
     }
 
-    private static EditText createStyledEditText(Context ctx, String hint, int inputType) {
+    private static EditText createStyledEditText(
+            Context ctx,
+            String hint,
+            int inputType,
+            int imeOptions
+    ) {
         EditText et = new EditText(ctx);
         et.setHint(hint);
         et.setHintTextColor(0xFF94A3B8);
         et.setTextColor(TEXT_PRIMARY);
-        et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        et.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         et.setSingleLine(true);
         et.setInputType(inputType);
-        et.setBackground(roundRect(WHITE, dp(ctx, 10), BORDER, dp(ctx, 1)));
-        et.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+        et.setImeOptions(imeOptions);
+        applyInputStyle(et, ctx, false);
+        et.setOnFocusChangeListener((v, hasFocus) -> applyInputStyle(et, ctx, hasFocus));
         return et;
+    }
+
+    private static void applyInputStyle(EditText et, Context ctx, boolean focused) {
+        et.setBackground(roundRect(
+                focused ? WHITE : SURFACE_SOFT,
+                dp(ctx, 11),
+                focused ? TEAL : BORDER,
+                focused ? dpF(ctx, 1.5f) : dp(ctx, 1)
+        ));
+        et.setPadding(dp(ctx, 12), dp(ctx, 9), dp(ctx, 12), dp(ctx, 9));
     }
 
     private static void addKeyValueRow(
@@ -2253,34 +2557,91 @@ public class AdminProfileUi {
             String adm,
             String doc,
             String pat,
-            boolean header
+            boolean header,
+            boolean striped,
+            boolean lastRow,
+            boolean en
     ) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(0, dp(ctx, 5), 0, dp(ctx, 5));
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(ctx, 11), dp(ctx, header ? 7 : 6), dp(ctx, 8), dp(ctx, header ? 7 : 6));
+
+        int r = dp(ctx, 13);
+        if (header) {
+            row.setBackground(roundRectCorners(SURFACE_MUTED, r, r, 0, 0));
+        } else if (lastRow) {
+            row.setBackground(roundRectCorners(striped ? SURFACE_SOFT : WHITE, 0, 0, r, r));
+        } else {
+            row.setBackgroundColor(striped ? SURFACE_SOFT : WHITE);
+        }
 
         TextView tvF = new TextView(ctx);
         tvF.setText(feature);
-        tvF.setTextSize(TypedValue.COMPLEX_UNIT_SP, header ? 12f : 12.5f);
+        tvF.setSingleLine(true);
+        tvF.setEllipsize(TextUtils.TruncateAt.END);
+        tvF.setTextSize(TypedValue.COMPLEX_UNIT_SP, header ? 11f : 12f);
         tvF.setTextColor(header ? TEXT_MUTED : TEXT_BODY);
         tvF.setTypeface(null, header ? Typeface.BOLD : Typeface.NORMAL);
-        row.addView(tvF, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(tvF, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+        ));
 
-        row.addView(createMatrixCell(ctx, adm, header, TEAL_DARK));
-        row.addView(createMatrixCell(ctx, doc, header, BLUE));
-        row.addView(createMatrixCell(ctx, pat, header, TEXT_BODY));
+        int wAdm = dp(ctx, en ? 42 : 46);
+        int wOther = dp(ctx, 42);
+
+        row.addView(createMatrixCell(ctx, adm, header, TEAL_DARK, TEAL_SOFT, wAdm));
+        row.addView(createMatrixCell(ctx, doc, header, BLUE, BLUE_SOFT, wOther));
+        row.addView(createMatrixCell(ctx, pat, header, SLATE_DARK, SURFACE_MUTED, wOther));
         parent.addView(row);
+
+        if (!lastRow) {
+            parent.addView(createThinDivider(ctx, BORDER_LIGHT));
+        }
     }
 
-    private static TextView createMatrixCell(Context ctx, String text, boolean header, int accent) {
+    private static View createMatrixCell(
+            Context ctx,
+            String text,
+            boolean header,
+            int accentFg,
+            int accentBg,
+            int colWidthPx
+    ) {
+        LinearLayout cell = new LinearLayout(ctx);
+        cell.setGravity(Gravity.CENTER);
+        cell.setLayoutParams(new LinearLayout.LayoutParams(
+                colWidthPx, ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
         TextView tv = new TextView(ctx);
         tv.setText(text);
         tv.setGravity(Gravity.CENTER);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, header ? 11.5f : 11.5f);
-        tv.setTypeface(null, header || "✓".equals(text) ? Typeface.BOLD : Typeface.NORMAL);
-        tv.setTextColor(header ? TEXT_MUTED : ("—".equals(text) ? 0xFF94A3B8 : accent));
-        tv.setLayoutParams(new LinearLayout.LayoutParams(dp(ctx, 44), ViewGroup.LayoutParams.WRAP_CONTENT));
-        return tv;
+        tv.setSingleLine(true);
+
+        if (header) {
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+            tv.setTypeface(null, Typeface.BOLD);
+            tv.setTextColor(TEXT_MUTED);
+        } else if ("✓".equals(text)) {
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+            tv.setTypeface(null, Typeface.BOLD);
+            tv.setTextColor(accentFg);
+            tv.setBackground(roundRect(accentBg, dp(ctx, 6), 0, 0));
+            tv.setPadding(dp(ctx, 7), dp(ctx, 1), dp(ctx, 7), dp(ctx, 1));
+        } else if ("—".equals(text)) {
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+            tv.setTextColor(0xFFCBD5E1);
+        } else {
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+            tv.setTypeface(null, Typeface.BOLD);
+            tv.setTextColor(accentFg);
+            tv.setBackground(roundRect(accentBg, dp(ctx, 6), 0, 0));
+            tv.setPadding(dp(ctx, 6), dp(ctx, 2), dp(ctx, 6), dp(ctx, 2));
+        }
+
+        cell.addView(tv);
+        return cell;
     }
 
     private static TextView createFooterButton(
@@ -2296,9 +2657,9 @@ public class AdminProfileUi {
         btn.setTypeface(null, Typeface.BOLD);
         btn.setGravity(Gravity.CENTER);
         btn.setPadding(
-                dp(ctx, filled ? 18 : 12),
+                dp(ctx, filled ? 20 : 16),
                 dp(ctx, 10),
-                dp(ctx, filled ? 18 : 12),
+                dp(ctx, filled ? 20 : 16),
                 dp(ctx, 10)
         );
         return btn;
@@ -2332,8 +2693,12 @@ public class AdminProfileUi {
     }
 
     private static View createDivider(Context ctx) {
+        return createThinDivider(ctx, BORDER);
+    }
+
+    private static View createThinDivider(Context ctx, int color) {
         View v = new View(ctx);
-        v.setBackgroundColor(BORDER);
+        v.setBackgroundColor(color);
         v.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 dp(ctx, 1)
@@ -2350,6 +2715,38 @@ public class AdminProfileUi {
         GradientDrawable d = new GradientDrawable();
         d.setColor(fillColor);
         d.setCornerRadius(radiusPx);
+        if (strokeWidthPx > 0) {
+            d.setStroke(strokeWidthPx, strokeColor);
+        }
+        return d;
+    }
+
+    private static GradientDrawable roundRectCorners(
+            int fillColor,
+            float topLeft,
+            float topRight,
+            float bottomRight,
+            float bottomLeft
+    ) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fillColor);
+        d.setCornerRadii(new float[]{
+                topLeft, topLeft,
+                topRight, topRight,
+                bottomRight, bottomRight,
+                bottomLeft, bottomLeft
+        });
+        return d;
+    }
+
+    private static GradientDrawable oval(
+            int fillColor,
+            int strokeColor,
+            int strokeWidthPx
+    ) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(fillColor);
         if (strokeWidthPx > 0) {
             d.setStroke(strokeWidthPx, strokeColor);
         }
@@ -2454,15 +2851,6 @@ public class AdminProfileUi {
         return true;
     }
 
-    private static int readSelectedTagInt(RadioGroup group, int fallback) {
-        int id = group.getCheckedRadioButtonId();
-        View checked = group.findViewById(id);
-        if (checked != null && checked.getTag() instanceof Integer) {
-            return (Integer) checked.getTag();
-        }
-        return fallback;
-    }
-
     private static void showInlineError(TextView tvError, EditText focusField, String msg) {
         tvError.setText(msg);
         tvError.setVisibility(View.VISIBLE);
@@ -2529,6 +2917,10 @@ public class AdminProfileUi {
 
     private static int dp(Context ctx, int value) {
         return Math.round(value * ctx.getResources().getDisplayMetrics().density);
+    }
+
+    private static int dpF(Context ctx, float value) {
+        return Math.max(1, Math.round(value * ctx.getResources().getDisplayMetrics().density));
     }
 
     private static LinearLayout.LayoutParams marginTop(Context ctx, int topDp) {

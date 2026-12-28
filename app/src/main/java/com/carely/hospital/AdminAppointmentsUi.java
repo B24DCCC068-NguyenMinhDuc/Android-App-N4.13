@@ -1617,9 +1617,9 @@ public final class AdminAppointmentsUi {
     private TextView statusBadge(String status) {
 
         TextView badge = text(
-                statusLabel(status),
+                "",
                 11,
-                statusColor(status),
+                MUTED,
                 true
         );
 
@@ -1632,15 +1632,25 @@ public final class AdminAppointmentsUi {
                 dp(6)
         );
 
-        badge.setBackground(
-                rounded(
-                        statusBackground(status),
-                        statusBackground(status),
-                        12
-                )
-        );
+        applyStatusBadge(badge, status);
 
         return badge;
+    }
+
+    private void applyStatusBadge(
+            TextView badge,
+            String status
+    ) {
+
+        int bg = statusBackground(status);
+
+        badge.setText(statusLabel(status));
+
+        badge.setTextColor(statusColor(status));
+
+        badge.setBackground(
+                rounded(bg, bg, 12)
+        );
     }
 
     // =========================================
@@ -1708,9 +1718,9 @@ public final class AdminAppointmentsUi {
 
         header.setPadding(
                 dp(20),
-                dp(19),
+                dp(16),
                 dp(20),
-                dp(13)
+                dp(12)
         );
 
         header.addView(
@@ -1742,6 +1752,18 @@ public final class AdminAppointmentsUi {
 
         modal.addView(header);
 
+        // Duong phan cach co dinh duoi header
+        View headerDivider = new View(activity);
+        headerDivider.setBackgroundColor(BORDER);
+        LinearLayout.LayoutParams hdParams =
+                new LinearLayout.LayoutParams(
+                        -1,
+                        dp(1)
+                );
+        hdParams.leftMargin = dp(20);
+        hdParams.rightMargin = dp(20);
+        modal.addView(headerDivider, hdParams);
+
         // -------------------------------------
         // NOI DUNG CO THE CUON
         // -------------------------------------
@@ -1757,10 +1779,12 @@ public final class AdminAppointmentsUi {
 
         content.setPadding(
                 dp(20),
-                dp(5),
+                dp(12),
                 dp(20),
-                dp(28)
+                dp(18)
         );
+
+        final String[] currentStatus = { status };
 
         LinearLayout meta = row();
 
@@ -1778,11 +1802,14 @@ public final class AdminAppointmentsUi {
                 )
         );
 
-        meta.addView(statusBadge(status));
+        TextView modalStatusBadge =
+                statusBadge(currentStatus[0]);
+
+        meta.addView(modalStatusBadge);
 
         content.addView(meta);
 
-        divider(content, 18);
+        divider(content, 14, 14);
 
         // -------------------------------------
         // THONG TIN BENH NHAN
@@ -1799,7 +1826,7 @@ public final class AdminAppointmentsUi {
                 17,
                 DARK,
                 true,
-                14
+                10
         );
 
         String dob = get(
@@ -1831,7 +1858,7 @@ public final class AdminAppointmentsUi {
                 13,
                 MUTED,
                 false,
-                12
+                8
         );
 
         String phone = get(
@@ -1850,7 +1877,7 @@ public final class AdminAppointmentsUi {
                 14,
                 DARK,
                 false,
-                12
+                8
         );
 
         addPatientLine(
@@ -1859,7 +1886,7 @@ public final class AdminAppointmentsUi {
                 12,
                 MUTED,
                 false,
-                12
+                8
         );
 
         if (!queue.isEmpty()) {
@@ -1870,11 +1897,11 @@ public final class AdminAppointmentsUi {
                     12,
                     MUTED,
                     false,
-                    9
+                    6
             );
         }
 
-        divider(content, 23);
+        divider(content, 16, 14);
 
         // -------------------------------------
         // BAC SI PHU TRACH
@@ -1891,7 +1918,7 @@ public final class AdminAppointmentsUi {
                 17,
                 DARK,
                 true,
-                13
+                10
         );
 
         addText(
@@ -1902,7 +1929,7 @@ public final class AdminAppointmentsUi {
                 12,
                 MUTED,
                 false,
-                9
+                6
         );
 
         // -------------------------------------
@@ -1917,7 +1944,7 @@ public final class AdminAppointmentsUi {
                         -2
                 );
 
-        trp.topMargin = dp(23);
+        trp.topMargin = dp(16);
 
         content.addView(timeRow, trp);
 
@@ -1958,7 +1985,7 @@ public final class AdminAppointmentsUi {
                 12,
                 TEAL,
                 true,
-                9
+                7
         );
 
         addText(
@@ -1976,10 +2003,10 @@ public final class AdminAppointmentsUi {
                 12,
                 DARK,
                 true,
-                9
+                7
         );
 
-        divider(content, 23);
+        divider(content, 16, 14);
 
         // -------------------------------------
         // TRIEU CHUNG VA LY DO KHAM
@@ -1998,7 +2025,7 @@ public final class AdminAppointmentsUi {
                 13,
                 DARK,
                 false,
-                12
+                8
         );
 
         // -------------------------------------
@@ -2011,7 +2038,7 @@ public final class AdminAppointmentsUi {
                 14,
                 DARK,
                 true,
-                25
+                18
         );
 
         LinearLayout row1 = row();
@@ -2021,46 +2048,299 @@ public final class AdminAppointmentsUi {
         LinearLayout.LayoutParams p1 =
                 new LinearLayout.LayoutParams(
                         -1,
-                        dp(46)
+                        dp(44)
                 );
 
-        p1.topMargin = dp(14);
+        p1.topMargin = dp(12);
 
         content.addView(row1, p1);
 
         LinearLayout.LayoutParams p2 =
                 new LinearLayout.LayoutParams(
                         -1,
-                        dp(46)
+                        dp(44)
                 );
 
-        p2.topMargin = dp(11);
+        p2.topMargin = dp(10);
 
         content.addView(row2, p2);
 
-        addStatusButton(
-                row1,
+        TextView statusNotice = text(
+                "",
+                11,
+                MUTED,
+                false
+        );
+
+        statusNotice.setGravity(Gravity.CENTER);
+        statusNotice.setVisibility(View.GONE);
+
+        LinearLayout.LayoutParams noticeParams =
+                new LinearLayout.LayoutParams(
+                        -1,
+                        -2
+                );
+
+        noticeParams.topMargin = dp(10);
+
+        content.addView(statusNotice, noticeParams);
+
+        final String[] statusValues = {
                 "pending",
-                status
-        );
-
-        addStatusButton(
-                row1,
                 "confirmed",
-                status
-        );
-
-        addStatusButton(
-                row2,
                 "completed",
-                status
-        );
+                "cancelled"
+        };
 
-        addStatusButton(
-                row2,
-                "cancelled",
-                status
-        );
+        final TextView[] statusButtons =
+                new TextView[statusValues.length];
+
+        final boolean[] updating = { false };
+
+        final AlertDialog[] dialogHolder =
+                new AlertDialog[1];
+
+        Runnable refreshStatusButtons = () -> {
+
+            for (int i = 0; i < statusValues.length; i++) {
+
+                styleStatusButton(
+                        statusButtons[i],
+                        statusValues[i],
+                        currentStatus[0]
+                );
+            }
+        };
+
+        for (int i = 0; i < statusValues.length; i++) {
+
+            final String targetStatus = statusValues[i];
+
+            LinearLayout targetRow =
+                    i < 2 ? row1 : row2;
+
+            TextView button =
+                    createStatusButton(targetRow);
+
+            statusButtons[i] = button;
+
+            button.setOnClickListener(v -> {
+
+                if (updating[0]) {
+                    return;
+                }
+
+                if (targetStatus.equals(
+                        normalizeStatus(currentStatus[0])
+                )) {
+                    return;
+                }
+
+                if (id.isEmpty()) {
+
+                    Toast.makeText(
+                            activity,
+                            "Không tìm thấy mã lịch hẹn để cập nhật",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
+                    return;
+                }
+
+                updating[0] = true;
+
+                setStatusButtonsEnabled(
+                        statusButtons,
+                        false
+                );
+
+                statusNotice.setText(
+                        "Đang cập nhật trạng thái..."
+                );
+                statusNotice.setTextColor(MUTED);
+                statusNotice.setVisibility(View.VISIBLE);
+
+                scroll.post(() ->
+                        scroll.fullScroll(View.FOCUS_DOWN)
+                );
+
+                JsonObject payload = new JsonObject();
+                payload.addProperty("status", targetStatus);
+
+                SupabaseClient.getInstance()
+                        .getApi()
+                        .updateAdminAppointmentStatus(
+                                "eq." + id,
+                                payload
+                        )
+                        .enqueue(new Callback<List<JsonObject>>() {
+
+                            @Override
+                            public void onResponse(
+                                    Call<List<JsonObject>> call,
+                                    Response<List<JsonObject>> response
+                            ) {
+
+                                if (!isActive()) return;
+
+                                updating[0] = false;
+
+                                boolean dialogOpen =
+                                        dialogHolder[0] != null
+                                                && dialogHolder[0].isShowing();
+
+                                if (dialogOpen) {
+                                    setStatusButtonsEnabled(
+                                            statusButtons,
+                                            true
+                                    );
+                                }
+
+                                if (!response.isSuccessful()) {
+
+                                    String errorText =
+                                            readErrorMessage(response);
+
+                                    if (dialogOpen) {
+                                        statusNotice.setText(
+                                                "Không cập nhật được: "
+                                                        + errorText
+                                        );
+                                        statusNotice.setTextColor(0xFFD16D78);
+                                        statusNotice.setVisibility(
+                                                View.VISIBLE
+                                        );
+                                        scroll.post(() ->
+                                                scroll.fullScroll(
+                                                        View.FOCUS_DOWN
+                                                )
+                                        );
+                                    }
+
+                                    Toast.makeText(
+                                            activity,
+                                            "Cập nhật trạng thái thất bại ("
+                                                    + errorText
+                                                    + ")",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+
+                                    return;
+                                }
+
+                                if (response.body() == null
+                                        || response.body().isEmpty()) {
+
+                                    if (dialogOpen) {
+                                        statusNotice.setText(
+                                                "Không có bản ghi được cập nhật "
+                                                        + "(kiểm tra quyền Supabase/RLS)"
+                                        );
+                                        statusNotice.setTextColor(0xFFD16D78);
+                                        statusNotice.setVisibility(
+                                                View.VISIBLE
+                                        );
+                                        scroll.post(() ->
+                                                scroll.fullScroll(
+                                                        View.FOCUS_DOWN
+                                                )
+                                        );
+                                    }
+
+                                    Toast.makeText(
+                                            activity,
+                                            "Chưa lưu được thay đổi lên Supabase",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+
+                                    return;
+                                }
+
+                                JsonObject updated =
+                                        response.body().get(0);
+
+                                String savedStatus = updated == null
+                                        ? ""
+                                        : get(updated, "status");
+
+                                if (savedStatus.isEmpty()) {
+                                    savedStatus = targetStatus;
+                                }
+
+                                currentStatus[0] = savedStatus;
+                                appointment.addProperty(
+                                        "status",
+                                        savedStatus
+                                );
+
+                                if (dialogOpen) {
+                                    applyStatusBadge(
+                                            modalStatusBadge,
+                                            savedStatus
+                                    );
+                                    refreshStatusButtons.run();
+                                    statusNotice.setText(
+                                            "Đã cập nhật: "
+                                                    + statusLabel(savedStatus)
+                                    );
+                                    statusNotice.setTextColor(TEAL);
+                                    statusNotice.setVisibility(View.VISIBLE);
+                                    scroll.post(() ->
+                                            scroll.fullScroll(
+                                                    View.FOCUS_DOWN
+                                            )
+                                    );
+                                }
+
+                                renderList();
+
+                                Toast.makeText(
+                                        activity,
+                                        "Đã cập nhật trạng thái: "
+                                                + statusLabel(savedStatus),
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+
+                            @Override
+                            public void onFailure(
+                                    Call<List<JsonObject>> call,
+                                    Throwable error
+                            ) {
+
+                                if (!isActive()) return;
+
+                                updating[0] = false;
+
+                                if (dialogHolder[0] != null
+                                        && dialogHolder[0].isShowing()) {
+                                    setStatusButtonsEnabled(
+                                            statusButtons,
+                                            true
+                                    );
+                                    statusNotice.setText(
+                                            "Lỗi kết nối Supabase, vui lòng thử lại"
+                                    );
+                                    statusNotice.setTextColor(0xFFD16D78);
+                                    statusNotice.setVisibility(View.VISIBLE);
+                                    scroll.post(() ->
+                                            scroll.fullScroll(
+                                                    View.FOCUS_DOWN
+                                            )
+                                    );
+                                }
+
+                                Toast.makeText(
+                                        activity,
+                                        "Lỗi kết nối Supabase",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+                        });
+            });
+        }
+
+        refreshStatusButtons.run();
 
         scroll.addView(content);
 
@@ -2077,13 +2357,23 @@ public final class AdminAppointmentsUi {
         // FOOTER CO DINH
         // -------------------------------------
 
+        View footerDivider = new View(activity);
+        footerDivider.setBackgroundColor(BORDER);
+        modal.addView(
+                footerDivider,
+                new LinearLayout.LayoutParams(
+                        -1,
+                        dp(1)
+                )
+        );
+
         LinearLayout footerPanel = column();
 
         footerPanel.setPadding(
                 dp(20),
                 dp(10),
                 dp(20),
-                dp(18)
+                dp(16)
         );
 
         footerPanel.setBackgroundColor(WHITE);
@@ -2115,6 +2405,8 @@ public final class AdminAppointmentsUi {
                 new AlertDialog.Builder(activity)
                         .setView(modal)
                         .create();
+
+        dialogHolder[0] = dialog;
 
         close.setOnClickListener(
                 v -> dialog.dismiss()
@@ -2287,35 +2579,20 @@ public final class AdminAppointmentsUi {
     // 16. NUT TRANG THAI
     // =========================================
 
-    private void addStatusButton(
-            LinearLayout parent,
-            String value,
-            String currentStatus
+    private TextView createStatusButton(
+            LinearLayout parent
     ) {
 
-        boolean selected =
-                value.equals(
-                        normalizeStatus(currentStatus)
-                );
-
         TextView button = text(
-                statusLabel(value),
+                "",
                 12,
-                statusColor(value),
-                selected
+                MUTED,
+                false
         );
 
         button.setGravity(Gravity.CENTER);
-
-        button.setBackground(
-                rounded(
-                        WHITE,
-                        selected
-                                ? statusColor(value)
-                                : BORDER,
-                        11
-                )
-        );
+        button.setClickable(true);
+        button.setFocusable(true);
 
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(
@@ -2331,13 +2608,97 @@ public final class AdminAppointmentsUi {
 
         parent.addView(button, params);
 
-        button.setOnClickListener(
-                v -> Toast.makeText(
-                        activity,
-                        "Chức năng cập nhật trạng thái chưa được kết nối.",
-                        Toast.LENGTH_SHORT
-                ).show()
+        return button;
+    }
+
+    private void styleStatusButton(
+            TextView button,
+            String value,
+            String currentStatus
+    ) {
+
+        boolean selected =
+                value.equals(
+                        normalizeStatus(currentStatus)
+                );
+
+        int fg = statusColor(value);
+        int bg = selected ? statusBackground(value) : WHITE;
+        int stroke = selected ? fg : BORDER;
+
+        button.setText(statusLabel(value));
+        button.setTextColor(fg);
+        button.setTypeface(
+                null,
+                selected ? Typeface.BOLD : Typeface.NORMAL
         );
+        button.setBackground(
+                rounded(
+                        bg,
+                        stroke,
+                        11,
+                        selected ? 1.5f : 1f
+                )
+        );
+    }
+
+    private void setStatusButtonsEnabled(
+            TextView[] buttons,
+            boolean enabled
+    ) {
+
+        for (TextView button : buttons) {
+
+            if (button == null) continue;
+
+            button.setEnabled(enabled);
+            button.setAlpha(enabled ? 1f : 0.6f);
+        }
+    }
+
+    private String readErrorMessage(Response<?> response) {
+
+        if (response == null) return "Không rõ lỗi";
+
+        try {
+
+            if (response.errorBody() != null) {
+
+                String raw = response.errorBody().string();
+
+                if (raw != null && !raw.trim().isEmpty()) {
+
+                    JsonElement parsed = gson.fromJson(
+                            raw,
+                            JsonElement.class
+                    );
+
+                    if (parsed != null && parsed.isJsonObject()) {
+
+                        String msg = get(
+                                parsed.getAsJsonObject(),
+                                "message",
+                                "error",
+                                "hint"
+                        );
+
+                        if (!msg.isEmpty()) {
+                            return msg;
+                        }
+                    }
+                }
+            }
+
+        } catch (Exception ignored) {
+        }
+
+        if (response.code() == 401 || response.code() == 403) {
+            return "Không có quyền cập nhật (HTTP "
+                    + response.code()
+                    + ")";
+        }
+
+        return "HTTP " + response.code();
     }
 
     // =========================================
@@ -2810,6 +3171,15 @@ public final class AdminAppointmentsUi {
             int top
     ) {
 
+        divider(parent, top, 18);
+    }
+
+    private void divider(
+            LinearLayout parent,
+            int top,
+            int bottom
+    ) {
+
         View line = new View(activity);
 
         line.setBackgroundColor(BORDER);
@@ -2821,7 +3191,7 @@ public final class AdminAppointmentsUi {
                 );
 
         params.topMargin = dp(top);
-        params.bottomMargin = dp(18);
+        params.bottomMargin = dp(bottom);
 
         parent.addView(line, params);
     }
@@ -2830,6 +3200,16 @@ public final class AdminAppointmentsUi {
             int fill,
             int stroke,
             int radius
+    ) {
+
+        return rounded(fill, stroke, radius, 1f);
+    }
+
+    private GradientDrawable rounded(
+            int fill,
+            int stroke,
+            int radius,
+            float strokeDp
     ) {
 
         GradientDrawable shape =
@@ -2842,7 +3222,7 @@ public final class AdminAppointmentsUi {
         );
 
         shape.setStroke(
-                dp(1),
+                dp(strokeDp),
                 stroke
         );
 
