@@ -6,6 +6,7 @@ import android.util.Base64;
 
 import com.carely.hospital.data.api.SupabaseClient;
 import com.carely.hospital.data.model.LoginResponse;
+import com.carely.hospital.data.model.Patient;
 import com.carely.hospital.data.model.Profile;
 
 import org.json.JSONObject;
@@ -28,6 +29,12 @@ public class SessionManager {
     private static final String KEY_ROLE       = "role";
     private static final String KEY_FULL_NAME  = "full_name";
     private static final String KEY_INITIALS   = "avatar_initials";
+    private static final String KEY_PHONE        = "phone";
+    private static final String KEY_BLOOD_TYPE   = "blood_type";
+    private static final String KEY_PATIENT_ID   = "patient_id";
+    private static final String KEY_ADDRESS      = "address";
+    private static final String KEY_DEPARTMENT   = "department";
+    private static final String KEY_SPECIALTY    = "specialty";
 
     private final Context appContext;
     private final SharedPreferences prefs;
@@ -124,16 +131,54 @@ public class SessionManager {
         SharedPreferences.Editor editor = prefs.edit();
         if (!isBlank(profile.getFullName())) {
             editor.putString(KEY_FULL_NAME, profile.getFullName().trim());
+            if (!isBlank(profile.getInitials())) {
+                editor.putString(KEY_INITIALS, profile.getInitials().trim());
+            }
         }
         if (!isBlank(profile.getRole())) {
             editor.putString(KEY_ROLE, profile.getRole().trim());
         }
-        if (!isBlank(profile.getInitials())) {
-            editor.putString(KEY_INITIALS, profile.getInitials().trim());
+        if (!isBlank(profile.getPhone())) {
+            editor.putString(KEY_PHONE, profile.getPhone().trim());
+        }
+        if (!isBlank(profile.getDepartment())) {
+            editor.putString(KEY_DEPARTMENT, profile.getDepartment().trim());
+        }
+        if (!isBlank(profile.getSpecialty())) {
+            editor.putString(KEY_SPECIALTY, profile.getSpecialty().trim());
         }
         editor.apply();
     }
 
+    public void savePhone(String phone) {
+        prefs.edit().putString(KEY_PHONE, phone != null ? phone : "").apply();
+    }
+
+    /** Save patient data fetched from patients table */
+    public void savePatient(Patient patient) {
+        if (patient == null) return;
+
+        SharedPreferences.Editor editor = prefs.edit();
+        if (!isBlank(patient.getId())) {
+            editor.putString(KEY_PATIENT_ID, patient.getId());
+        }
+        if (!isBlank(patient.getFullName())) {
+            editor.putString(KEY_FULL_NAME, patient.getFullName());
+        }
+        if (!isBlank(patient.getInitials())) {
+            editor.putString(KEY_INITIALS, patient.getInitials());
+        }
+        if (!isBlank(patient.getPhone())) {
+            editor.putString(KEY_PHONE, patient.getPhone());
+        }
+        if (!isBlank(patient.getBloodType())) {
+            editor.putString(KEY_BLOOD_TYPE, patient.getBloodType());
+        }
+        if (!isBlank(patient.getAddress())) {
+            editor.putString(KEY_ADDRESS, patient.getAddress());
+        }
+        editor.apply();
+    }
     /** Override the role (useful when the profile from DB differs from metadata) */
     public void saveRole(String role) {
         if (isBlank(role)) return;
@@ -150,6 +195,12 @@ public class SessionManager {
     public String getRole()         { return prefs.getString(KEY_ROLE, "patient"); }
     public String getFullName()     { return prefs.getString(KEY_FULL_NAME, ""); }
     public String getInitials()     { return prefs.getString(KEY_INITIALS, ""); }
+    public String getPhone()        { return prefs.getString(KEY_PHONE, ""); }
+    public String getBloodType()    { return prefs.getString(KEY_BLOOD_TYPE, ""); }
+    public String getPatientId()    { return prefs.getString(KEY_PATIENT_ID, ""); }
+    public String getAddress()      { return prefs.getString(KEY_ADDRESS, ""); }
+    public String getDepartment()   { return prefs.getString(KEY_DEPARTMENT, ""); }
+    public String getSpecialty()    { return prefs.getString(KEY_SPECIALTY, ""); }
 
     public boolean isLoggedIn() {
         return !isBlank(getToken());

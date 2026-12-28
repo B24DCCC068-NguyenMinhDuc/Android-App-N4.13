@@ -1,3 +1,4 @@
+
 package com.carely.hospital.data.api;
 
 import com.carely.hospital.AdminOverviewStats;
@@ -228,6 +229,12 @@ public interface SupabaseApi {
     Call<List<JsonObject>> createPrescriptionItems(
             @Body JsonArray items
     );
+    @GET("rest/v1/prescription_items")
+    Call<List<JsonObject>> getMedicineNames(
+            @Query("select") String select,
+            @Query("order") String order,
+            @Query("limit") Integer limit
+    );
 
 
     // ====================================
@@ -237,6 +244,17 @@ public interface SupabaseApi {
     @GET("rest/v1/invoices")
     Call<List<Invoice>> getAllInvoices(
             @Query("select") String select
+    );
+    @GET("rest/v1/invoices")
+    Call<List<JsonObject>> getInvoicesRaw(
+            @Query("select") String select,
+            @Query("order") String order
+    );
+
+    @PATCH("rest/v1/invoices")
+    Call<Void> updateInvoicePaymentStatus(
+            @Query("id") String idFilter,
+            @Body JsonObject body
     );
 
 

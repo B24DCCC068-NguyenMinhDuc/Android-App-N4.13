@@ -5,7 +5,9 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -54,7 +56,7 @@ public class AdminActivity extends BaseActivity {
             R.id.navScheduleLabel,
             R.id.navAdminAppointmentsLabel,
             R.id.navPeopleLabel,
-            R.id.navProfileLabel
+          R.id.navProfileLabel
     };
 
     // ====================================
@@ -82,11 +84,19 @@ public class AdminActivity extends BaseActivity {
         // Avatar Admin
         updateHeaderAvatar();
 
+        // Avatar Admin
         TextView avatar = findViewById(
                 R.id.headerInitials
         );
 
         if (avatar != null) {
+
+            String initials = sessionManager.getInitials();
+
+            if (initials != null &&
+                    !initials.trim().isEmpty()) {
+                avatar.setText(initials);
+            }
 
             avatar.setOnClickListener(
                     v -> showTab(4)
@@ -137,10 +147,7 @@ public class AdminActivity extends BaseActivity {
         for (int i = 0; i < navIds.length; i++) {
 
             final int position = i;
-
-            View nav = findViewById(
-                    navIds[i]
-            );
+            View nav = findViewById(navIds[i]);
 
             if (nav != null) {
 
@@ -159,16 +166,14 @@ public class AdminActivity extends BaseActivity {
 
         if (savedInstanceState != null &&
                 savedInstanceState.getBoolean(
-                        "showing_revenue",
-                        false
+                        "showing_revenue", false
                 )) {
 
             showRevenue();
 
         } else if (savedInstanceState != null &&
                 savedInstanceState.getBoolean(
-                        "showing_departments",
-                        false
+                        "showing_departments", false
                 )) {
 
             showDepartments();
@@ -187,9 +192,7 @@ public class AdminActivity extends BaseActivity {
     // ====================================
 
     @Override
-    protected void onSaveInstanceState(
-            Bundle outState
-    ) {
+    protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
 
         outState.putInt(
@@ -226,7 +229,7 @@ public class AdminActivity extends BaseActivity {
 
         if (tab == 0) {
 
-            // 01 - TONG QUAN
+            // 01 - DASHBOARD TONG QUAN
             getLayoutInflater().inflate(
                     R.layout.content_admin,
                     adminContent,
@@ -336,9 +339,8 @@ public class AdminActivity extends BaseActivity {
             return;
         }
 
-        AdminOverviewUi.showLoading(
-                dashboardRoot
-        );
+        // Hien thi trang thai dang tai
+        AdminOverviewUi.showLoading(dashboardRoot);
 
         String columns =
                 "active_doctors," +
@@ -376,6 +378,7 @@ public class AdminActivity extends BaseActivity {
                                     AdminOverviewStats stats =
                                             response.body().get(0);
 
+                                    // Dua du lieu that len giao dien
                                     AdminOverviewUi.showData(
                                             dashboardRoot,
                                             stats
@@ -397,8 +400,7 @@ public class AdminActivity extends BaseActivity {
 
                                         showToast(
                                                 "Lỗi tải thống kê (HTTP "
-                                                        + response.code()
-                                                        + ")"
+                                                        + response.code() + ")"
                                         );
                                     }
                                 }
@@ -575,7 +577,7 @@ public class AdminActivity extends BaseActivity {
                 R.layout.content_admin_revenue,
                 adminContent,
                 true
-        );
+            );
 
         // Giu nguyen chuc nang doanh thu
         AdminRevenueUi.bind(
@@ -671,6 +673,57 @@ public class AdminActivity extends BaseActivity {
 
     // ====================================
     // 11. CAP NHAT MAU TAB
+    // DANG XUAT
+    // ====================================
+
+    private void setupProfileLogout(View root) {
+
+        if (root instanceof TextView) {
+
+            TextView textView = (TextView) root;
+            CharSequence content = textView.getText();
+
+            if (content != null &&
+                    content.toString()
+                            .trim()
+                            .equalsIgnoreCase("Đăng xuất")) {
+
+                textView.setOnClickListener(
+                        v -> logout()
+                );
+
+                if (textView.getParent() instanceof View) {
+
+                    View parent =
+                            (View) textView.getParent();
+
+                    if (parent != adminContent) {
+
+                        parent.setOnClickListener(
+                                v -> logout()
+                        );
+                    }
+                }
+            }
+        }
+
+        if (root instanceof ViewGroup) {
+
+            ViewGroup group = (ViewGroup) root;
+
+            for (int i = 0;
+                 i < group.getChildCount();
+                 i++) {
+
+                setupProfileLogout(
+                        group.getChildAt(i)
+                );
+            }
+        }
+    }
+
+    // ====================================
+    // MAU THANH DIEU HUONG
     // ====================================
 
     private void updateNavigationColor() {

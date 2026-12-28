@@ -1,5 +1,9 @@
 package com.carely.hospital.data.api;
 
+import com.carely.hospital.data.model.LoginResponse;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -25,8 +29,8 @@ public final class SupabaseClient {
     private static final String TAG = "CarelySupabase";
 
     // ▼▼▼ PASTE YOUR VALUES HERE ▼▼▼
-    private static final String SUPABASE_URL      = "https://qicigspzidduqjnsxfgy.supabase.co/";
-    private static final String SUPABASE_ANON_KEY = "sb_publishable_dRrMihaRKtS8svEwbr7EOg_Y_IRiWvu";
+    public static final String SUPABASE_URL      = "https://qicigspzidduqjnsxfgy.supabase.co/";
+    public static final String SUPABASE_ANON_KEY = "sb_publishable_dRrMihaRKtS8svEwbr7EOg_Y_IRiWvu";
     // ▲▲▲ PASTE YOUR VALUES HERE ▲▲▲
 
     private static final String BASE_URL =
@@ -68,6 +72,10 @@ public final class SupabaseClient {
         }
     }
 
+    public interface TokenListener {
+        void onTokensRefreshed(String accessToken, String refreshToken);
+    }
+
     public interface TokenRefreshListener {
         void onTokenRefreshed(String accessToken, String refreshToken, long expiresAtSeconds);
         void onSessionExpired();
@@ -76,6 +84,10 @@ public final class SupabaseClient {
     private static volatile SupabaseClient instance;
 
     private final SupabaseApi api;
+    private final OkHttpClient httpClient;
+    private final Gson gson = new Gson();
+    private volatile TokenListener tokenListener;
+    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private final OkHttpClient refreshClient;
     private final Object refreshLock = new Object();
 
@@ -155,6 +167,8 @@ public final class SupabaseClient {
                 .addInterceptor(logging)
                 .build();
 
+        this.httpClient = client;
+
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(BASE_URL)
                 .client(client)
@@ -162,6 +176,36 @@ public final class SupabaseClient {
                 .build();
 
         api = retrofit.create(SupabaseApi.class);
+    }
+
+    private boolean refreshSessionBlocking() {
+        String currentRefresh = refreshToken;
+        if (currentRefresh == null || currentRefresh.isEmpty()) return false;
+
+        JsonObject body = new JsonObject();
+        body.addProperty("refresh_token", currentRefresh);
+
+        String base = SUPABASE_URL.endsWith("/") ? SUPABASE_URL : SUPABASE_URL + "/";
+        Request request = new Request.Builder()
+                .url(base + "auth/v1/token?grant_type=refresh_token")
+                .header("apikey", SUPABASE_ANON_KEY)
+                .post(RequestBody.create(body.toString(), JSON))
+                .build();
+
+        try (Response resp = refreshClient.newCall(request).execute()) {
+            if (!resp.isSuccessful() || resp.body() == null) return false;
+            LoginResponse session = gson.fromJson(resp.body().string(), LoginResponse.class);
+            if (session == null || session.getAccessToken() == null) return false;
+
+            accessToken = session.getAccessToken();
+            if (session.getRefreshToken() != null) refreshToken = session.getRefreshToken();
+
+            TokenListener listener = tokenListener;
+            if (listener != null) listener.onTokensRefreshed(accessToken, refreshToken);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static SupabaseClient getInstance() {
@@ -179,6 +223,10 @@ public final class SupabaseClient {
         return api;
     }
 
+    public OkHttpClient getHttpClient() {
+        return httpClient;
+    }
+
     public void setTokenRefreshListener(TokenRefreshListener listener) {
         this.tokenRefreshListener = listener;
     }
@@ -194,6 +242,18 @@ public final class SupabaseClient {
         synchronized (refreshLock) {
             this.accessToken = isBlank(token) ? null : token.trim();
         }
+    }
+
+    public void setRefreshToken(String token) {
+        this.refreshToken = token;
+    }
+
+    public void setTokenListener(TokenListener listener) {
+        this.tokenListener = listener;
+    }
+
+    public void setTokenListener(TokenListener listener) {
+        this.tokenListener = listener;
     }
 
     public String getAccessToken() {

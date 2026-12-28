@@ -35,7 +35,6 @@ import retrofit2.Response;
 
 @SuppressLint("SetTextI18n")
 public class DoctorPatientsController {
-
     public interface OnExamOpenListener {
         void onOpenExam(Appointment appointment);
     }
@@ -293,6 +292,7 @@ public class DoctorPatientsController {
         if (rec.has("vital_signs") && rec.get("vital_signs").isJsonObject()) {
             JsonObject vitals = rec.getAsJsonObject("vital_signs");
             String bp = getStr(vitals, "blood_pressure");
+            if (bp.isEmpty()) bp = getStr(vitals, "bp");
             String hr = getStr(vitals, "heart_rate");
             StringBuilder vitalStr = new StringBuilder();
             if (!bp.isEmpty()) vitalStr.append("HA: ").append(bp);
@@ -307,8 +307,8 @@ public class DoctorPatientsController {
 
         addCardDetail(card, "Phác đồ điều trị", getStr(rec, "notes"));
 
-        if (rec.has("prescriptions") && rec.get("prescriptions").isJsonArray()) {
-            JsonArray prescriptions = rec.getAsJsonArray("prescriptions");
+        JsonArray prescriptions = toJsonArray(rec, "prescriptions");
+        {
             if (prescriptions.size() > 0) {
                 TextView tvMedHeader = new TextView(activity);
                 tvMedHeader.setText("Đơn thuốc đã kê:");
@@ -320,8 +320,8 @@ public class DoctorPatientsController {
                 for (JsonElement presEl : prescriptions) {
                     if (!presEl.isJsonObject()) continue;
                     JsonObject pres = presEl.getAsJsonObject();
-                    if (pres.has("prescription_items") && pres.get("prescription_items").isJsonArray()) {
-                        JsonArray items = pres.getAsJsonArray("prescription_items");
+                    {
+                        JsonArray items = toJsonArray(pres, "prescription_items");
                         for (JsonElement itemEl : items) {
                             if (!itemEl.isJsonObject()) continue;
                             JsonObject item = itemEl.getAsJsonObject();
@@ -342,6 +342,15 @@ public class DoctorPatientsController {
         }
 
         parent.addView(card);
+    }
+
+    private JsonArray toJsonArray(JsonObject obj, String key) {
+        JsonArray result = new JsonArray();
+        if (obj == null || !obj.has(key) || obj.get(key).isJsonNull()) return result;
+        JsonElement el = obj.get(key);
+        if (el.isJsonArray()) return el.getAsJsonArray();
+        if (el.isJsonObject()) result.add(el);
+        return result;
     }
 
     private String getStr(JsonObject obj, String key) {
@@ -453,6 +462,22 @@ public class DoctorPatientsController {
                         appt.getReason().isEmpty() ? "Khám bệnh theo lịch hẹn" : appt.getReason()
                 );
 
+                Button btnConfirm = convertView.findViewById(R.id.btnConfirmAppointment);
+                if (btnConfirm != null) {
+                    boolean isPending = "pending".equalsIgnoreCase(appt.getStatus());
+                    if (isPending) {
+                        btnConfirm.setText("Xác nhận lịch");
+                        btnConfirm.setEnabled(true);
+                        btnConfirm.setAlpha(1.0f);
+                        btnConfirm.setOnClickListener(v -> confirmAppointmentStatus(appt));
+                    } else {
+                        btnConfirm.setText("✓ Đã xác nhận");
+                        btnConfirm.setEnabled(false);
+                        btnConfirm.setAlpha(0.6f);
+                        btnConfirm.setOnClickListener(null);
+                    }
+                }
+
                 Button btnStart = convertView.findViewById(R.id.btnStartExam);
                 btnStart.setOnClickListener(v -> {
                     if (examOpenListener != null) examOpenListener.onOpenExam(appt);
@@ -462,6 +487,31 @@ public class DoctorPatientsController {
         };
 
         lvWaitingPatients.setAdapter(waitingAdapter);
+    }
+
+    private void confirmAppointmentStatus(Appointment appt) {
+        if (appt == null || appt.getId() == null) return;
+
+        Appointment body = new Appointment();
+        body.setStatus("confirmed");
+
+        SupabaseClient.api().updateAppointmentStatus("eq." + appt.getId(), body).enqueue(new Callback<>() {
+            @Override
+            public void onResponse(Call<Void> call, Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(activity, "Đã xác nhận lịch hẹn thành công!", Toast.LENGTH_SHORT).show();
+                    appt.setStatus("confirmed");
+                    if (waitingAdapter != null) waitingAdapter.notifyDataSetChanged();
+                } else {
+                    Toast.makeText(activity, "Không thể xác nhận: " + response.code(), Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Void> call, Throwable t) {
+                Toast.makeText(activity, "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private String buildPatientMeta(Patient patient) {

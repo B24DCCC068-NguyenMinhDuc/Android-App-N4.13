@@ -41,6 +41,12 @@ public class LoginActivity extends BaseActivity {
     // 1. KHOI TAO MAN HINH DANG NHAP
     // ==========================================
 
+    private boolean isLoggingIn = false;
+
+    // ==========================================
+    // 1. KHOI TAO MAN HINH DANG NHAP
+    // ==========================================
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
