@@ -2,52 +2,92 @@
 package com.carely.hospital;
 
 import android.app.Activity;
-import android.app.Dialog;
+import android.app.AlertDialog;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
-public class AdminAppointmentDialog {
+public final class AdminAppointmentDialog {
 
+    private AdminAppointmentDialog() {
+    }
+
+    // Ham tuong thich voi loi goi cu
     public static void show(Activity activity) {
 
-        Dialog dialog = new Dialog(activity);
-
-        dialog.requestWindowFeature(
-                Window.FEATURE_NO_TITLE
-        );
-
-        View root = LayoutInflater.from(activity)
-                .inflate(
-                        R.layout.dialog_admin_appointment,
-                        null
-                );
-
-        dialog.setContentView(root);
-        dialog.setCancelable(true);
-
-        // Dong khi bam vao nen xam
-        root.setOnClickListener(v -> dialog.dismiss());
-
-        // Khong dong khi bam vao the trang
-        View card = root.findViewById(
-                R.id.appointmentCard
-        );
-
-        if (card != null) {
-            card.setOnClickListener(v -> {});
+        if (activity == null ||
+                activity.isFinishing() ||
+                activity.isDestroyed()) {
+            return;
         }
 
-        // Nut X
-        View closeButton = root.findViewById(
-                R.id.dialogApptClose
+        // Su dung XML moi theo Figma
+        View content = activity.getLayoutInflater()
+                .inflate(
+                        R.layout.dialog_admin_appointment,
+                        null,
+                        false
+                );
+
+        // Phien ban cu khong nhan du lieu lich hen
+        // Tranh hien thi thong tin benh nhan mau
+        TextView patient = content.findViewById(
+                R.id.dialogPatientName
+        );
+
+        if (patient != null) {
+            patient.setText(
+                    "Chọn lịch hẹn trong danh sách để xem"
+            );
+        }
+
+        int[] emptyFields = {
+                R.id.dialogAppointmentCode,
+                R.id.dialogPatientDobGender,
+                R.id.dialogPatientPhone,
+                R.id.dialogPatientId,
+                R.id.dialogDoctorName,
+                R.id.dialogDoctorInfo,
+                R.id.dialogAppointmentTime,
+                R.id.dialogLocation,
+                R.id.dialogReason
+        };
+
+        for (int id : emptyFields) {
+            TextView field = content.findViewById(id);
+            if (field != null) {
+                field.setText("Chưa có dữ liệu");
+            }
+        }
+
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(false);
+
+        scroll.addView(
+                content,
+                new ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+        );
+
+        AlertDialog dialog =
+                new AlertDialog.Builder(activity)
+                        .setView(scroll)
+                        .create();
+
+        View closeButton = content.findViewById(
+                R.id.dialogClose
+        );
+
+        View finishButton = content.findViewById(
+                R.id.dialogDone
         );
 
         if (closeButton != null) {
@@ -56,107 +96,27 @@ public class AdminAppointmentDialog {
             );
         }
 
-        // Danh sach trang thai
-        String[] statuses = {
-                "Chờ xác nhận",
-                "Đã xác nhận",
-                "Đã khám",
-                "Đã hủy"
-        };
-
-        int[] colors = {
-                Color.parseColor("#D97706"),
-                Color.parseColor("#0D9488"),
-                Color.parseColor("#2563EB"),
-                Color.parseColor("#F43F63")
-        };
-
-        // ID da dong bo voi XML
-        int[] buttonIds = {
-                R.id.dialogStatusPending,
-                R.id.dialogStatusConfirmed,
-                R.id.dialogStatusDone,
-                R.id.dialogStatusCancelled
-        };
-
-        final String[] selectedStatus = {
-                "Chờ xác nhận"
-        };
-
-        TextView statusLabel = root.findViewById(
-                R.id.dialogApptStatus
-        );
-
-        // Xu ly chon trang thai
-        for (int i = 0; i < buttonIds.length; i++) {
-
-            final int index = i;
-
-            TextView button = root.findViewById(
-                    buttonIds[i]
+        if (finishButton != null) {
+            finishButton.setOnClickListener(
+                    v -> dialog.dismiss()
             );
+        }
 
-            if (button == null) {
-                continue;
+        // Khong cap nhat Supabase tu dialog cu
+        int[] statusButtons = {
+                R.id.dialogBtnPending,
+                R.id.dialogBtnConfirmed,
+                R.id.dialogBtnDone,
+                R.id.dialogBtnCancelled
+        };
+
+        for (int id : statusButtons) {
+            View button = content.findViewById(id);
+            if (button != null) {
+                button.setEnabled(false);
             }
-
-            button.setOnClickListener(v -> {
-
-                selectedStatus[0] = statuses[index];
-
-                if (statusLabel != null) {
-                    statusLabel.setText(
-                            selectedStatus[0]
-                    );
-
-                    statusLabel.setTextColor(
-                            colors[index]
-                    );
-                }
-
-                // To dam nut dang chon
-                for (int j = 0; j < buttonIds.length; j++) {
-
-                    TextView item = root.findViewById(
-                            buttonIds[j]
-                    );
-
-                    if (item != null) {
-                        item.setTypeface(
-                                null,
-                                j == index
-                                        ? Typeface.BOLD
-                                        : Typeface.NORMAL
-                        );
-
-                        item.setAlpha(
-                                j == index ? 1.0f : 0.75f
-                        );
-                    }
-                }
-            });
         }
 
-        // Nut Hoan tat
-        View saveButton = root.findViewById(
-                R.id.dialogApptSave
-        );
-
-        if (saveButton != null) {
-            saveButton.setOnClickListener(v -> {
-
-                Toast.makeText(
-                        activity,
-                        "Trạng thái demo: "
-                                + selectedStatus[0],
-                        Toast.LENGTH_SHORT
-                ).show();
-
-                dialog.dismiss();
-            });
-        }
-
-        // Hien thi dialog
         dialog.show();
 
         Window window = dialog.getWindow();
@@ -164,17 +124,32 @@ public class AdminAppointmentDialog {
         if (window != null) {
 
             window.setBackgroundDrawable(
-                    new ColorDrawable(
-                            Color.TRANSPARENT
-                    )
+                    new ColorDrawable(Color.TRANSPARENT)
             );
 
-            window.setDimAmount(0f);
-            window.setGravity(Gravity.CENTER);
+            window.addFlags(
+                    WindowManager.LayoutParams.FLAG_DIM_BEHIND
+            );
+
+            WindowManager.LayoutParams params =
+                    window.getAttributes();
+
+            params.dimAmount = 0.5f;
+            window.setAttributes(params);
+
+            int screenWidth =
+                    activity.getResources()
+                            .getDisplayMetrics()
+                            .widthPixels;
+
+            int screenHeight =
+                    activity.getResources()
+                            .getDisplayMetrics()
+                            .heightPixels;
 
             window.setLayout(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.MATCH_PARENT
+                    (int) (screenWidth * 0.9f),
+                    (int) (screenHeight * 0.85f)
             );
         }
     }

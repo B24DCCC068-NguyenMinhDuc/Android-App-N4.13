@@ -5,22 +5,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#F8FAFB"
+    android:background="#F7FAF9"
     tools:ignore="HardcodedText">
 
-    <!-- ========================= -->
-    <!-- HEADER DOANH THU -->
-    <!-- ========================= -->
-
+    <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="#FFFFFF"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="#FFFFFF">
 
+        <!-- QUAY LAI -->
         <FrameLayout
             android:id="@+id/revenueBack"
             android:layout_width="48dp"
@@ -33,8 +31,8 @@
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_gravity="center"
-                android:background="@drawable/bg_revenue_back"
                 android:gravity="center"
+                android:background="@drawable/bg_revenue_back"
                 android:text="‹"
                 android:textColor="#0D9488"
                 android:textSize="26sp"/>
@@ -44,15 +42,16 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:text="Doanh thu"
+            android:layout_marginStart="4dp"
+            android:text="Thống kê viện phí"
             android:textColor="#172033"
-            android:textSize="20sp"
+            android:textSize="19sp"
             android:textStyle="bold"/>
 
+        <!-- THONG BAO -->
         <FrameLayout
             android:id="@+id/revenueNotification"
-            android:layout_width="48dp"
+            android:layout_width="44dp"
             android:layout_height="48dp"
             android:clickable="true"
             android:focusable="true"
@@ -63,20 +62,13 @@
                 android:layout_height="23dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_revenue_bell"
-                android:contentDescription="Chuông thông báo"/>
-
-            <View
-                android:layout_width="7dp"
-                android:layout_height="7dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="9dp"
-                android:layout_marginEnd="9dp"
-                android:background="#F43F63"/>
+                android:contentDescription="Biểu tượng thông báo"/>
         </FrameLayout>
 
+        <!-- AVATAR -->
         <FrameLayout
             android:id="@+id/revenueAvatar"
-            android:layout_width="48dp"
+            android:layout_width="44dp"
             android:layout_height="48dp"
             android:clickable="true"
             android:focusable="true"
@@ -86,9 +78,9 @@
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:layout_gravity="center"
-                android:background="@drawable/bg_revenue_avatar"
                 android:gravity="center"
-                android:text="JL"
+                android:background="@drawable/bg_revenue_avatar"
+                android:text="AD"
                 android:textColor="#087F75"
                 android:textSize="13sp"
                 android:textStyle="bold"/>
@@ -99,12 +91,9 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#E8EDF0"/>
+        android:background="#E7EEEC"/>
 
-    <!-- ========================= -->
-    <!-- NOI DUNG TRANG -->
-    <!-- ========================= -->
-
+    <!-- NOI DUNG -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -116,744 +105,292 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="18dp"
-            android:paddingEnd="18dp"
-            android:paddingTop="17dp"
-            android:paddingBottom="24dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="20dp"
+            android:paddingBottom="28dp">
 
             <!-- TIEU DE -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Viện phí &amp; doanh thu"
+                android:text="Tổng quan hoạt động"
                 android:textColor="#172033"
                 android:textSize="22sp"
                 android:textStyle="bold"/>
 
-            <!-- PHU DE VA BO LOC -->
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:text="Số ca đã khám và doanh thu thực tế từ Supabase"
+                android:textColor="#8190A2"
+                android:textSize="12sp"/>
+
+            <!-- BO LOC THOI GIAN -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="17dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Theo dõi tài chính bệnh viện"
-                    android:textColor="#8190A2"
-                    android:textSize="11sp"/>
+                    android:text="Khoảng thời gian"
+                    android:textColor="#172033"
+                    android:textSize="14sp"
+                    android:textStyle="bold"/>
 
                 <FrameLayout
                     android:id="@+id/revenueMonthFilter"
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
-                    android:minWidth="116dp"
+                    android:minWidth="145dp"
                     android:clickable="true"
                     android:focusable="true"
-                    android:contentDescription="Chọn tháng">
+                    android:contentDescription="Chọn thời gian thống kê">
 
                     <TextView
                         android:id="@+id/revenueMonthText"
                         android:layout_width="match_parent"
-                        android:layout_height="34dp"
+                        android:layout_height="38dp"
                         android:layout_gravity="center"
-                        android:background="@drawable/bg_appt_outline"
                         android:gravity="center"
-                        android:text="Tháng 6, 2024   ▾"
-                        android:textColor="#172033"
-                        android:textSize="12sp"/>
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:background="@drawable/bg_appt_outline"
+                        android:text="Tất cả thời gian ▾"
+                        android:textColor="#0D9488"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
                 </FrameLayout>
             </LinearLayout>
 
-            <!-- =================================== -->
-            <!-- THE DOANH THU VA CHI PHI -->
-            <!-- =================================== -->
-
+            <!-- HAI CHI SO UC26 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="13dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:baselineAligned="false">
+
+                <!-- DOANH THU -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="112dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="10dp"
+                    android:orientation="vertical"
+                    android:padding="13dp"
+                    android:background="@drawable/bg_revenue_mint">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Doanh thu đã thu"
+                        android:textColor="#087F75"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:id="@+id/revenueTotalIncome"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Đang tải..."
+                        android:textColor="#172033"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="12sp"
+                        android:autoSizeMaxTextSize="21sp"
+                        android:autoSizeStepGranularity="1sp"/>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Hóa đơn đã thanh toán"
+                        android:textColor="#087F75"
+                        android:textSize="10sp"/>
+                </LinearLayout>
+
+                <!-- SO CA KHAM -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="112dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="13dp"
+                    android:background="@drawable/bg_revenue_card">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Số ca đã khám"
+                        android:textColor="#718096"
+                        android:textSize="12sp"
+                        android:textStyle="bold"/>
+
+                    <TextView
+                        android:id="@+id/revenueTotalExpense"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="Đang tải..."
+                        android:textColor="#172033"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:maxLines="1"/>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Lịch hẹn hoàn thành"
+                        android:textColor="#8190A2"
+                        android:textSize="10sp"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- BIEU DO DOANH THU -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:background="@drawable/bg_revenue_card"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="16dp"
-                android:paddingBottom="12dp">
+                android:padding="16dp">
 
-                <!-- TIEU DE -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Doanh thu &amp; chi phí"
+                    android:text="Biểu đồ doanh thu"
                     android:textColor="#172033"
                     android:textSize="17sp"
                     android:textStyle="bold"/>
 
-                <!-- PHU DE VA CHU GIAI -->
-                <LinearLayout
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="7dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="6 tháng đầu năm 2024"
-                        android:textColor="#8490A0"
-                        android:textSize="11sp"/>
-
-                    <!-- CHU GIAI DOANH THU -->
-                    <View
-                        android:layout_width="9dp"
-                        android:layout_height="9dp"
-                        android:background="@drawable/bg_revenue_legend"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="Doanh thu"
-                        android:textColor="#8190A2"
-                        android:textSize="10sp"/>
-
-                    <!-- CHU GIAI CHI PHI -->
-                    <View
-                        android:layout_width="16dp"
-                        android:layout_height="2dp"
-                        android:layout_marginStart="16dp"
-                        android:background="#F43F65"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="Chi phí"
-                        android:textColor="#8190A2"
-                        android:textSize="10sp"/>
-
-                </LinearLayout>
+                    android:layout_marginTop="4dp"
+                    android:text="Doanh thu 6 tháng"
+                    android:textColor="#8190A2"
+                    android:textSize="12sp"/>
 
                 <!-- DON VI -->
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="13dp"
-                    android:text="Nghìn USD"
-                    android:textColor="#8490A0"
-                    android:textSize="10sp"/>
+                    android:text="Đơn vị: VNĐ"
+                    android:textColor="#8190A2"
+                    android:textSize="11sp"/>
 
-                <!-- ================================= -->
-                <!-- BIEU DO COT: 150 100 50 0 -->
-                <!-- ================================= -->
-
-                <FrameLayout
+                <!-- NOI VE BIEU DO TU JAVA -->
+                <LinearLayout
+                    android:id="@+id/revenueChartContainer"
                     android:layout_width="match_parent"
-                    android:layout_height="161dp"
-                    android:layout_marginTop="6dp">
+                    android:layout_height="180dp"
+                    android:layout_marginTop="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center">
 
-                    <!-- TRUC 150 -->
-                    <LinearLayout
+                    <TextView
                         android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:layout_marginTop="0dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="Đang tải biểu đồ..."
+                        android:textColor="#8190A2"
+                        android:textSize="12sp"/>
+                </LinearLayout>
 
-                        <TextView
-                            android:layout_width="32dp"
-                            android:layout_height="wrap_content"
-                            android:text="150"
-                            android:textColor="#8490A0"
-                            android:textSize="10sp"/>
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1"
-                            android:background="#E3E9EF"/>
-                    </LinearLayout>
-
-                    <!-- TRUC 100 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:layout_marginTop="42dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="32dp"
-                            android:layout_height="wrap_content"
-                            android:text="100"
-                            android:textColor="#8490A0"
-                            android:textSize="10sp"/>
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1"
-                            android:background="#E3E9EF"/>
-                    </LinearLayout>
-
-                    <!-- TRUC 50 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:layout_marginTop="84dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="32dp"
-                            android:layout_height="wrap_content"
-                            android:text="50"
-                            android:textColor="#8490A0"
-                            android:textSize="10sp"/>
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1"
-                            android:background="#E3E9EF"/>
-                    </LinearLayout>
-
-                    <!-- TRUC 0 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="18dp"
-                        android:layout_marginTop="126dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="32dp"
-                            android:layout_height="wrap_content"
-                            android:text="0"
-                            android:textColor="#8490A0"
-                            android:textSize="10sp"/>
-
-                        <View
-                            android:layout_width="0dp"
-                            android:layout_height="1dp"
-                            android:layout_weight="1"
-                            android:background="#E3E9EF"/>
-                    </LinearLayout>
-
-                    <!-- ================================= -->
-                    <!-- 6 COT DOANH THU -->
-                    <!-- TAT CA CUNG CHAM TRUC 0 -->
-                    <!-- ================================= -->
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="126dp"
-                        android:layout_marginStart="32dp"
-                        android:layout_marginTop="9dp"
-                        android:orientation="horizontal"
-                        android:baselineAligned="false">
-
-                        <!-- THANG 1 -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:gravity="bottom|center_horizontal">
-
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="61dp"
-                                android:background="@drawable/bg_revenue_bar"/>
-                        </LinearLayout>
-
-                        <!-- THANG 2 -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:gravity="bottom|center_horizontal">
-
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="72dp"
-                                android:background="@drawable/bg_revenue_bar"/>
-                        </LinearLayout>
-
-                        <!-- THANG 3 -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:gravity="bottom|center_horizontal">
-
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="79dp"
-                                android:background="@drawable/bg_revenue_bar"/>
-                        </LinearLayout>
-
-                        <!-- THANG 4 -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:gravity="bottom|center_horizontal">
-
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="91dp"
-                                android:background="@drawable/bg_revenue_bar"/>
-                        </LinearLayout>
-
-                        <!-- THANG 5 -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:gravity="bottom|center_horizontal">
-
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="96dp"
-                                android:background="@drawable/bg_revenue_bar"/>
-                        </LinearLayout>
-
-                        <!-- THANG 6 -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:orientation="vertical"
-                            android:gravity="bottom|center_horizontal">
-
-                            <View
-                                android:layout_width="22dp"
-                                android:layout_height="108dp"
-                                android:background="@drawable/bg_revenue_bar"/>
-                        </LinearLayout>
-
-                    </LinearLayout>
-
-                    <!-- ================================= -->
-                    <!-- NHAN T1 T2 T3 T4 T5 T6 -->
-                    <!-- ================================= -->
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="20dp"
-                        android:layout_marginStart="32dp"
-                        android:layout_marginTop="139dp"
-                        android:orientation="horizontal"
-                        android:baselineAligned="false">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="T1"
-                            android:textColor="#8490A0"
-                            android:textSize="11sp"/>
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="T2"
-                            android:textColor="#8490A0"
-                            android:textSize="11sp"/>
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="T3"
-                            android:textColor="#8490A0"
-                            android:textSize="11sp"/>
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="T4"
-                            android:textColor="#8490A0"
-                            android:textSize="11sp"/>
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="T5"
-                            android:textColor="#8490A0"
-                            android:textSize="11sp"/>
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="T6"
-                            android:textColor="#8490A0"
-                            android:textSize="11sp"/>
-
-                    </LinearLayout>
-
-                </FrameLayout>
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Chạm vào cột để xem doanh thu của từng tháng"
+                    android:textColor="#8190A2"
+                    android:textSize="11sp"/>
             </LinearLayout>
 
-            <!-- ================================= -->
-            <!-- TONG DOANH THU VA TONG CHI PHI -->
-            <!-- ================================= -->
-
+            <!-- HOA DON VIEN PHI -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="horizontal"
-                android:baselineAligned="false">
-
-                <!-- TONG DOANH THU -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="88dp"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="12dp"
-                    android:background="@drawable/bg_revenue_mint"
-                    android:orientation="vertical"
-                    android:paddingStart="13dp"
-                    android:paddingEnd="13dp"
-                    android:paddingTop="11dp"
-                    android:paddingBottom="8dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Tổng doanh thu"
-                        android:textColor="#087F75"
-                        android:textSize="11sp"/>
-
-                    <TextView
-                        android:id="@+id/revenueTotalIncome"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="$128,450"
-                        android:textColor="#172033"
-                        android:textSize="23sp"
-                        android:textStyle="bold"
-                        android:includeFontPadding="false"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
-                        android:text="↗ +12.4%"
-                        android:textColor="#087F75"
-                        android:textSize="10sp"/>
-                </LinearLayout>
-
-                <!-- TONG CHI PHI -->
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="88dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_revenue_card"
-                    android:orientation="vertical"
-                    android:paddingStart="13dp"
-                    android:paddingEnd="13dp"
-                    android:paddingTop="11dp"
-                    android:paddingBottom="8dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Tổng chi phí"
-                        android:textColor="#8190A2"
-                        android:textSize="11sp"/>
-
-                    <TextView
-                        android:id="@+id/revenueTotalExpense"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="$76,210"
-                        android:textColor="#172033"
-                        android:textSize="23sp"
-                        android:textStyle="bold"
-                        android:includeFontPadding="false"/>
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Tháng này"
-                        android:textColor="#8190A2"
-                        android:textSize="10sp"/>
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <!-- ================================= -->
-            <!-- HOA DON VIEN PHI -->
-            <!-- ================================= -->
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Bảng quản lý hóa đơn viện phí"
-                android:textColor="#172033"
-                android:textSize="16sp"
-                android:textStyle="bold"/>
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Hóa đơn viện phí"
+                    android:textColor="#172033"
+                    android:textSize="17sp"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Gần đây"
+                    android:textColor="#8190A2"
+                    android:textSize="11sp"/>
+            </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="3 hóa đơn gần nhất"
+                android:text="Tối đa 3 hóa đơn theo thời gian đã chọn"
                 android:textColor="#8190A2"
                 android:textSize="11sp"/>
 
-            <!-- DANH SACH 3 HOA DON -->
+            <!-- MO UC24 VA UC25 -->
+            <TextView
+                android:id="@+id/openAdminInvoices"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="10dp"
+                android:gravity="center"
+                android:background="@drawable/bg_revenue_mint"
+                android:text="Xem tất cả hóa đơn  ›"
+                android:textColor="#0D9488"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:contentDescription="Mở quản lý hóa đơn UC24 và UC25"
+                android:clickable="true"
+                android:focusable="true"/>
+
+            <!-- DANH SACH HOA DON DONG -->
             <LinearLayout
+                android:id="@+id/revenueInvoiceContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_revenue_card"
+                android:layout_marginTop="2dp"
                 android:orientation="vertical"
                 android:paddingStart="12dp"
-                android:paddingEnd="12dp">
+                android:paddingEnd="12dp"
+                android:background="@drawable/bg_revenue_card">
 
-                <!-- HOA DON 1 -->
-                <LinearLayout
+                <!-- JAVA SE THAY NOI DUNG NAY -->
+                <TextView
                     android:id="@+id/revenueInvoice1"
                     android:layout_width="match_parent"
-                    android:layout_height="72dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Hóa đơn Nguyễn Minh Anh">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="HĐ-0248"
-                            android:textColor="#8190A2"
-                            android:textSize="10sp"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="Nguyễn Minh Anh"
-                            android:textColor="#172033"
-                            android:textSize="13sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="Khám tổng quát"
-                            android:textColor="#8190A2"
-                            android:textSize="10sp"/>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="107dp"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="end"
-                            android:text="$150"
-                            android:textColor="#172033"
-                            android:textSize="15sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:background="@drawable/bg_appt_confirmed"
-                            android:gravity="center"
-                            android:paddingVertical="4dp"
-                            android:text="Đã thanh toán"
-                            android:textColor="#087F75"
-                            android:textSize="10sp"/>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EDF0F2"/>
-
-                <!-- HOA DON 2 -->
-                <LinearLayout
-                    android:id="@+id/revenueInvoice2"
-                    android:layout_width="match_parent"
-                    android:layout_height="72dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Hóa đơn Trần Quốc Huy">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="HĐ-0247"
-                            android:textColor="#8190A2"
-                            android:textSize="10sp"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="Trần Quốc Huy"
-                            android:textColor="#172033"
-                            android:textSize="13sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="Xét nghiệm máu"
-                            android:textColor="#8190A2"
-                            android:textSize="10sp"/>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="107dp"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="end"
-                            android:text="$85"
-                            android:textColor="#172033"
-                            android:textSize="15sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:gravity="center"
-                            android:text="Chưa thu"
-                            android:textColor="#C58A16"
-                            android:textSize="10sp"/>
-                    </LinearLayout>
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="#EDF0F2"/>
-
-                <!-- HOA DON 3 -->
-                <LinearLayout
-                    android:id="@+id/revenueInvoice3"
-                    android:layout_width="match_parent"
-                    android:layout_height="72dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:contentDescription="Hóa đơn Lê Thu Hà">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="HĐ-0246"
-                            android:textColor="#8190A2"
-                            android:textSize="10sp"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="Lê Thu Hà"
-                            android:textColor="#172033"
-                            android:textSize="13sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:text="Siêu âm bụng"
-                            android:textColor="#8190A2"
-                            android:textSize="10sp"/>
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="107dp"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="end"
-                            android:text="$120"
-                            android:textColor="#172033"
-                            android:textSize="15sp"
-                            android:textStyle="bold"/>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:background="@drawable/bg_appt_confirmed"
-                            android:gravity="center"
-                            android:paddingVertical="4dp"
-                            android:text="Đã thanh toán"
-                            android:textColor="#087F75"
-                            android:textSize="10sp"/>
-                    </LinearLayout>
-                </LinearLayout>
-
+                    android:layout_height="wrap_content"
+                    android:padding="20dp"
+                    android:gravity="center"
+                    android:text="Đang tải hóa đơn..."
+                    android:textColor="#8190A2"
+                    android:textSize="12sp"/>
             </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
-
 </LinearLayout>
