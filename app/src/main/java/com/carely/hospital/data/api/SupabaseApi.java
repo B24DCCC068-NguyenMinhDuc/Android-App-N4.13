@@ -2,7 +2,6 @@
 package com.carely.hospital.data.api;
 
 import com.carely.hospital.AdminOverviewStats;
-
 import com.carely.hospital.data.model.Appointment;
 import com.carely.hospital.data.model.DoctorSchedule;
 import com.carely.hospital.data.model.Invoice;

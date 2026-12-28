@@ -90,6 +90,8 @@ public final class AdminRevenueUi {
     // 1. KHOI TAO GIAO DIEN
     // =====================================
 
+    private static List<JsonObject> loadedInvoices = new ArrayList<>();
+
     public static void bind(
             Activity activity,
             View root,

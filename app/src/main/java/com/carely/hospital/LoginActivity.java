@@ -1,3 +1,4 @@
+
 package com.carely.hospital;
 
 import android.content.Intent;
@@ -34,12 +35,6 @@ public class LoginActivity extends BaseActivity {
 
     private AuthRepository authRepository;
     private final ExecutorService authExecutor = Executors.newSingleThreadExecutor();
-
-    private boolean isLoggingIn = false;
-
-    // ==========================================
-    // 1. KHOI TAO MAN HINH DANG NHAP
-    // ==========================================
 
     private boolean isLoggingIn = false;
 

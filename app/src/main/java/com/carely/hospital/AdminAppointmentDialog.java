@@ -4,6 +4,7 @@ package com.carely.hospital;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.view.View;
 import android.view.ViewGroup;
@@ -117,6 +118,7 @@ public final class AdminAppointmentDialog {
             }
         }
 
+        // Hien thi dialog
         dialog.show();
 
         Window window = dialog.getWindow();
