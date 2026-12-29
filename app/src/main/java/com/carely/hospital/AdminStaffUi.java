@@ -865,7 +865,6 @@ public final class AdminStaffUi {
         if (chip == null) {
             return;
         }
-    }
 
         chip.setBackgroundResource(
                 selected

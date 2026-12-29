@@ -1,10 +1,8 @@
 package com.carely.hospital.data.api;
 
-import com.carely.hospital.data.model.LoginResponse;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-
 import android.util.Log;
+
+import com.google.gson.Gson;
 
 import org.json.JSONObject;
 
@@ -37,7 +35,7 @@ public final class SupabaseClient {
             SUPABASE_URL.endsWith("/") ? SUPABASE_URL : SUPABASE_URL + "/";
 
     private static final MediaType JSON_MEDIA_TYPE =
-            MediaType.parse("application/json; charset=utf-8");
+            MediaType.get("application/json; charset=utf-8");
 
     public enum RefreshResult {
         SUCCESS,
@@ -87,7 +85,6 @@ public final class SupabaseClient {
     private final OkHttpClient httpClient;
     private final Gson gson = new Gson();
     private volatile TokenListener tokenListener;
-    private static final MediaType JSON = MediaType.get("application/json; charset=utf-8");
     private final OkHttpClient refreshClient;
     private final Object refreshLock = new Object();
 
@@ -178,36 +175,6 @@ public final class SupabaseClient {
         api = retrofit.create(SupabaseApi.class);
     }
 
-    private boolean refreshSessionBlocking() {
-        String currentRefresh = refreshToken;
-        if (currentRefresh == null || currentRefresh.isEmpty()) return false;
-
-        JsonObject body = new JsonObject();
-        body.addProperty("refresh_token", currentRefresh);
-
-        String base = SUPABASE_URL.endsWith("/") ? SUPABASE_URL : SUPABASE_URL + "/";
-        Request request = new Request.Builder()
-                .url(base + "auth/v1/token?grant_type=refresh_token")
-                .header("apikey", SUPABASE_ANON_KEY)
-                .post(RequestBody.create(body.toString(), JSON))
-                .build();
-
-        try (Response resp = refreshClient.newCall(request).execute()) {
-            if (!resp.isSuccessful() || resp.body() == null) return false;
-            LoginResponse session = gson.fromJson(resp.body().string(), LoginResponse.class);
-            if (session == null || session.getAccessToken() == null) return false;
-
-            accessToken = session.getAccessToken();
-            if (session.getRefreshToken() != null) refreshToken = session.getRefreshToken();
-
-            TokenListener listener = tokenListener;
-            if (listener != null) listener.onTokensRefreshed(accessToken, refreshToken);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     public static SupabaseClient getInstance() {
         if (instance == null) {
             synchronized (SupabaseClient.class) {
@@ -245,11 +212,9 @@ public final class SupabaseClient {
     }
 
     public void setRefreshToken(String token) {
-        this.refreshToken = token;
-    }
-
-    public void setTokenListener(TokenListener listener) {
-        this.tokenListener = listener;
+        synchronized (refreshLock) {
+            this.refreshToken = isBlank(token) ? null : token.trim();
+        }
     }
 
     public void setTokenListener(TokenListener listener) {
@@ -304,8 +269,8 @@ public final class SupabaseClient {
             verifyPayload.put("password", currentPassword);
 
             RequestBody verifyBody = RequestBody.create(
-                    JSON_MEDIA_TYPE,
-                    verifyPayload.toString()
+                    verifyPayload.toString(),
+                    JSON_MEDIA_TYPE
             );
 
             Request verifyReq = new Request.Builder()
@@ -377,8 +342,8 @@ public final class SupabaseClient {
             updatePayload.put("password", newPassword);
 
             RequestBody updateBody = RequestBody.create(
-                    JSON_MEDIA_TYPE,
-                    updatePayload.toString()
+                    updatePayload.toString(),
+                    JSON_MEDIA_TYPE
             );
 
             Request updateReq = new Request.Builder()
@@ -404,6 +369,10 @@ public final class SupabaseClient {
                     TokenRefreshListener listener = this.tokenRefreshListener;
                     if (listener != null) {
                         listener.onTokenRefreshed(verifiedAccess, finalRefresh, verifiedExpiresAt);
+                    }
+                    TokenListener legacyListener = this.tokenListener;
+                    if (legacyListener != null) {
+                        legacyListener.onTokensRefreshed(verifiedAccess, finalRefresh);
                     }
                     return AuthActionResult.ok();
                 }
@@ -480,8 +449,8 @@ public final class SupabaseClient {
             payload.put("email", email.trim());
 
             RequestBody reqBody = RequestBody.create(
-                    JSON_MEDIA_TYPE,
-                    payload.toString()
+                    payload.toString(),
+                    JSON_MEDIA_TYPE
             );
 
             Request req = new Request.Builder()
@@ -559,8 +528,8 @@ public final class SupabaseClient {
                     payload.put("refresh_token", currentRefresh);
 
                     RequestBody reqBody = RequestBody.create(
-                            JSON_MEDIA_TYPE,
-                            payload.toString()
+                            payload.toString(),
+                            JSON_MEDIA_TYPE
                     );
 
                     Request refreshReq = new Request.Builder()
@@ -630,11 +599,16 @@ public final class SupabaseClient {
 
         TokenRefreshListener listener = this.tokenRefreshListener;
         if (listener != null) {
-            if (result == RefreshResult.SUCCESS && notifyAccess != null) {
+            if (result == RefreshResult.SUCCESS && !isBlank(notifyAccess)) {
                 listener.onTokenRefreshed(notifyAccess, notifyRefresh, notifyExpiresAt);
             } else if (sessionExpired) {
                 listener.onSessionExpired();
             }
+        }
+
+        TokenListener legacyListener = this.tokenListener;
+        if (legacyListener != null && result == RefreshResult.SUCCESS && !isBlank(notifyAccess)) {
+            legacyListener.onTokensRefreshed(notifyAccess, notifyRefresh);
         }
 
         return result;

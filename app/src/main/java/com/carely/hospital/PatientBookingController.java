@@ -485,7 +485,7 @@ public class PatientBookingController {
         EditText etSymptoms = activity.findViewById(R.id.etSymptoms);
         String symptoms = etSymptoms != null ? etSymptoms.getText().toString().trim() : "";
 
-        String fullIsoDateTime = selectedDateStr + "T" + selectedTimeSlot + ":00Z";
+        String fullIsoDateTime = selectedDateStr + "T" + selectedTimeSlot + ":00+07:00";
 
         Appointment newAppt = new Appointment();
         newAppt.setPatientId(patientId);

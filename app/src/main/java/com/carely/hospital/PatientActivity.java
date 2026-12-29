@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.LinearLayout;
 
 import com.carely.hospital.data.SessionManager;
 import com.carely.hospital.data.api.SupabaseClient;
